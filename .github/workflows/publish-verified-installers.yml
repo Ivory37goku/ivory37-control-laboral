@@ -11,6 +11,7 @@ permissions:
   contents: write
 
 concurrency:
+  cancel-in-progress: true
   group: publish-control-laboral-3.3.13
 
 jobs:
@@ -24,31 +25,33 @@ jobs:
       VERSION: '3.3.13'
       BUILD_COMMIT: '172f663aafd18c9f08331a4700a0a2a2347ac8ed'
       WINDOWS_RUN: '46191153363'
-      ANDROID_RUN: '46191153368'
     steps:
       - name: Validate and download build artifacts
         shell: bash
         run: |
-          for run in "$WINDOWS_RUN" "$ANDROID_RUN"; do
-            gh api "repos/$GH_REPO/actions/runs/$run" | jq -e --arg commit "$BUILD_COMMIT" '.head_sha == $commit and .head_branch == "main" and .conclusion == "success"'
-          done
+          gh api "repos/$GH_REPO/actions/runs/$WINDOWS_RUN" | jq -e --arg commit "$BUILD_COMMIT" '.head_sha == $commit and .head_branch == "main" and .conclusion == "success"'
           gh run download "$WINDOWS_RUN" --name 'control-laboral-windows-setup' --dir windows
-          gh run download "$ANDROID_RUN" --name 'control-laboral-debug-apk' --dir android
           shopt -s nullglob
           windows=(windows/*.exe)
-          android=(android/*.apk)
-          [[ ${#windows[@]} -eq 1 && ${#android[@]} -eq 1 ]]
+          [[ ${#windows[@]} -eq 1 ]]
           mkdir assets
           mv "${windows[0]}" "assets/control-laboral-$VERSION-windows.exe"
-          mv "${android[0]}" "assets/control-laboral-$VERSION-android-debug.apk"
       - name: Publish GitHub Release
         shell: bash
         run: |
-          gh release create "v$VERSION" assets/* --target "$BUILD_COMMIT" --title "Control Laboral $VERSION" --latest=false --notes-file - <<EOF
+          cat > release-notes.md <<EOF
           Incluye exportación Excel, calendario BOE, almacenamiento IndexedDB en la PWA y recordatorios por horario. Compilación de la rama main 3.3.13, anterior a los instaladores de referencia 3.3.23.
 
           - **Windows (.exe):** instalador de esta compilación.
-          - **Android (.apk):** compilación de pruebas con firma de depuración. Usa un entorno de prueba. Una instalación existente con una firma diferente no se puede actualizar con este APK.
 
-          [Compilación Windows](https://github.com/$GH_REPO/actions/runs/$WINDOWS_RUN) · [Compilación Android](https://github.com/$GH_REPO/actions/runs/$ANDROID_RUN)
+          [Compilación Windows](https://github.com/$GH_REPO/actions/runs/$WINDOWS_RUN)
           EOF
+          apk="$(basename "$(ls assets/*.exe)" -windows.exe)-android-debug.apk"
+          if gh release view "v$VERSION" --json assets --jq '.assets[].name' > published-assets.txt; then
+            if grep -Fxq "$apk" published-assets.txt; then
+              gh release delete-asset "v$VERSION" "$apk" --yes
+            fi
+            gh release edit "v$VERSION" --notes-file release-notes.md
+          else
+            gh release create "v$VERSION" assets/* --target "$BUILD_COMMIT" --title "Control Laboral $VERSION" --latest=false --notes-file release-notes.md
+          fi
