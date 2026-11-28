@@ -78,7 +78,7 @@ ipcMain.handle('ivory37:save-file', async (event, fileName, mimeType, encoded) =
   if (!isTrustedAppDocument(event.senderFrame?.url || '') || typeof encoded !== 'string'
     || encoded.length > (12 * 1024 * 1024 * 4 / 3) + 16 || !/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) return false;
   const mime = String(mimeType || '').split(';', 1)[0].trim().toLowerCase();
-  const extensions = { 'application/json': 'json', 'text/csv': 'csv', 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' };
+  const extensions = { 'application/json': 'json', 'text/csv': 'csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx', 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' };
   if (!Object.hasOwn(extensions, mime)) return false;
   const safeName = String(fileName || 'backup.json').replace(/[\u0000-\u001f\\/:*?"<>|]/g, '_').trim().slice(0, 120) || 'backup.json';
   const bytes = Buffer.from(encoded, 'base64');

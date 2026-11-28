@@ -66,6 +66,22 @@
       if (pending.size) return api.flush();
     }
   };
+  function readEarlierIndexedDb() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('control-laboral', 1);
+      let missing = false;
+      request.onupgradeneeded = () => { missing = true; request.transaction.abort(); };
+      request.onerror = () => { if (missing) resolve(null); else reject(request.error); };
+      request.onblocked = () => reject(new Error('Cierra las otras ventanas para recuperar la copia anterior.'));
+      request.onsuccess = () => {
+        const previous = request.result;
+        const tx = previous.transaction('snapshots', 'readonly');
+        const lookup = tx.objectStore('snapshots').get(mainKey);
+        tx.oncomplete = () => { previous.close(); resolve(lookup.result ?? null); };
+        tx.onabort = () => { previous.close(); reject(tx.error); };
+      };
+    });
+  }
   api.ready = (async () => {
     database = await new Promise((resolve, reject) => {
       const request = indexedDB.open('control-laboral-durable-v1', 1);
@@ -83,6 +99,12 @@
     for (let index = 0; index < legacy.length; index++) {
       const key = legacy.key(index);
       if (key && owned(key) && !values.has(key)) migration.set(key, legacy.getItem(key));
+    }
+    const earlierFlag = mainKey + '_indexeddb';
+    if (!values.has(mainKey) && !migration.has(mainKey) && legacy.getItem(earlierFlag) === '1') {
+      const earlier = await readEarlierIndexedDb();
+      if (earlier === null) throw new Error('No se pudo recuperar la copia de IndexedDB anterior.');
+      migration.set(mainKey, earlier);
     }
     if (migration.size) {
       await transaction('readwrite', store => { for (const [key, value] of migration) store.put(value, key); });

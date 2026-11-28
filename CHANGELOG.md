@@ -1,5 +1,9 @@
 # Cambios
 
+## 3.3.24 — Informes Excel y festivos del BOE
+
+- Exportación XLSX y calendario BOE de 2026 y 2027 incorporados a la base 3.3.23.
+
 ## 3.3.23 — Abonos y resolución de conflictos
 
 - Edición, eliminación e historial recuperable de abonos.

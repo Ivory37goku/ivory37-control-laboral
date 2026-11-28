@@ -10,8 +10,8 @@ android {
         applicationId 'com.ivory37.controllaboral'
         minSdk 24
         targetSdk 34
-        versionCode 32
-        versionName '3.3.23'
+        versionCode 33
+        versionName '3.3.24'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
@@ -19,8 +19,6 @@ android {
     testBuildType 'audit'
     buildTypes {
         release {
-            // Conserva la identidad de las APK anteriores; no es una clave nueva para Play Store.
-            signingConfig signingConfigs.debug
             debuggable false
             jniDebuggable false
         }

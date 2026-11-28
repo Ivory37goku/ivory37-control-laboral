@@ -8,7 +8,7 @@
   window.IVORY37AppReady = false;
 
   const KEY = '工V龱尺ㄚ㇌7_data_v1';
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.23';
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.24';
   const backupTools = window.IVORY37BackupTools;
   const themeTools = window.IVORY37Theme;
   const NOTIF_KEY = '工V龱尺ㄚ㇌7_reminder';
@@ -1732,6 +1732,40 @@
     });
   }
 
+  function importHolidaysModal() {
+    const { regions, sources, forRegion } = window.IVORY37Holidays;
+    const preferred = setting('holiday_region');
+    const currentYear = String(new Date().getFullYear());
+    const years = Object.keys(sources);
+    const defaultYear = years.includes(currentYear) ? currentYear : years[years.length - 1];
+    const options = regions.map((region) => '<option' + (region === preferred ? ' selected' : '') + '>' + esc(region) + '</option>').join('');
+    const yearOptions = years.map((year) => '<option' + (year === defaultYear ? ' selected' : '') + '>' + year + '</option>').join('');
+    const links = years.map((year) => '<a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-' + sources[year] + '" target="_blank" rel="noopener">BOE ' + year + '</a>').join(' · ');
+    openModal({
+      title: 'Importar festivos del BOE',
+      saveText: 'Importar festivos',
+      body: '<div class="form-grid"><label class="field"><span>Comunidad o territorio</span><select class="input" id="holiday-region"><option value="">Elige un territorio</option>' + options + '</select></label><label class="field"><span>Año</span><select class="input" id="holiday-year">' + yearOptions + '</select></label></div><p class="hint">Se añadirán los festivos nacionales y autonómicos en las fechas libres. Añade los festivos municipales por separado. ' + links + '</p>',
+      onSave: () => {
+        const region = $('#holiday-region').value;
+        const year = $('#holiday-year').value;
+        const holidays = forRegion(year, region);
+        if (!holidays.length) { toast('Elige un territorio y un año disponibles.', 'warn'); return false; }
+        const occupied = new Set(data.ausencias.map((item) => item.fecha));
+        const created = new Date().toISOString();
+        let added = 0;
+        for (const { date, label } of holidays) {
+          if (occupied.has(date)) continue;
+          const id = uid();
+          data.ausencias.push({ id, grupo: id, fecha: date, tipo: 'festivo', concepto: label, notas: 'BOE-A-' + sources[year], creado: created });
+          occupied.add(date);
+          added++;
+        }
+        setSetting('holiday_region', region);
+        return persist(added ? added + ' festivos añadidos al calendario.' : 'Todos los festivos coinciden con fechas ya anotadas.');
+      }
+    });
+  }
+
   function calendarModal(id, selectedDate) {
     const existing = id ? data.ausencias.find((item) => String(item.id) === String(id)) : null;
     if (id && !existing) return;
@@ -1934,7 +1968,7 @@
 
   function openReportModal() {
     const today = dateKey(new Date()); const from = today.slice(0, 7) + '-01';
-    openModal({ title: 'Informe por periodo', hideSave: true, body: '<div class="form-grid"><label class="field"><span>Desde</span><input class="input" id="report-from" type="date" value="' + esc(from) + '"></label><label class="field"><span>Hasta</span><input class="input" id="report-to" type="date" value="' + esc(today) + '"></label></div><label class="switch"><input type="checkbox" id="report-summary"><span><b>Solo resumen</b><small>Sin filas de jornadas, incidencias ni viajes en el PDF.</small></span></label><label class="switch"><input type="checkbox" id="report-private" checked><span><b>Ocultar notas privadas</b></span></label><div class="hint-row"><button class="btn primary" type="button" data-action="report-pdf"><svg class="i" aria-hidden="true"><use href="#i-print"></use></svg> Guardar como PDF</button><button class="btn ghost" type="button" data-action="report-csv"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Exportar CSV</button></div>' });
+    openModal({ title: 'Informe por periodo', hideSave: true, body: '<div class="form-grid"><label class="field"><span>Desde</span><input class="input" id="report-from" type="date" value="' + esc(from) + '"></label><label class="field"><span>Hasta</span><input class="input" id="report-to" type="date" value="' + esc(today) + '"></label></div><label class="switch"><input type="checkbox" id="report-summary"><span><b>Solo resumen</b><small>Sin filas de jornadas, incidencias ni viajes en el PDF.</small></span></label><label class="switch"><input type="checkbox" id="report-private" checked><span><b>Ocultar notas privadas</b></span></label><div class="hint-row"><button class="btn primary" type="button" data-action="report-pdf"><svg class="i" aria-hidden="true"><use href="#i-print"></use></svg> Guardar como PDF</button><button class="btn ghost" type="button" data-action="report-csv"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Exportar CSV</button><button class="btn ghost" type="button" data-action="report-xlsx">Exportar Excel</button></div>' });
   }
 
   function readReportRange() {
@@ -1943,18 +1977,36 @@
     return { from, to, summary: Boolean($('#report-summary')?.checked), privateNotes: Boolean($('#report-private')?.checked) };
   }
 
-  function exportCSV(from, to) {
+  function reportRows(from, to) {
     const rows = [['Tipo', 'Fecha', 'Entrada', 'Salida', 'Pausa no computable (min)', 'Horas normales', 'Horas extra', 'Tarifa normal €/h', 'Tarifa extra €/h', 'Estado', 'Extras pagadas', 'Concepto', 'Importe €', 'Notas']];
     data.jornadas.filter((j) => j.fecha >= from && j.fecha <= to).slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((j) => {
       const confirmed = j.estado === 'confirmado';
-      rows.push(['Jornada', j.fecha, j.entrada, j.salida, String(j.descanso_minutos || 0), String(j.horas_normales).replace('.', ','), String(j.horas_extra).replace('.', ','), confirmed ? String(rateOn(j.fecha, 'normal')).replace('.', ',') : '', confirmed ? String(rateOn(j.fecha, 'extra')).replace('.', ',') : '', j.estado, j.pagado_extras ? 'Sí' : 'No', '', confirmed ? String(round2(j.horas_normales * rateOn(j.fecha, 'normal') + hoursToBill(j) * rateOn(j.fecha, 'extra'))).replace('.', ',') : '', j.notas]);
+      rows.push(['Jornada', j.fecha, j.entrada, j.salida, Number(j.descanso_minutos || 0), Number(j.horas_normales), Number(j.horas_extra), confirmed ? Number(rateOn(j.fecha, 'normal')) : '', confirmed ? Number(rateOn(j.fecha, 'extra')) : '', j.estado, j.pagado_extras ? 'Sí' : 'No', '', confirmed ? Number(round2(j.horas_normales * rateOn(j.fecha, 'normal') + hoursToBill(j) * rateOn(j.fecha, 'extra'))) : '', j.notas]);
     });
     data.ausencias.filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push(['Incidencia · ' + calendarLabel(item.tipo), item.fecha, '', '', '', '', '', '', '', '', '', item.concepto, '', item.notas]));
-    data.viajes.filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push(['Viaje/dieta', item.fecha, '', '', '', '', '', '', '', item.pagado ? 'Cobrado' : 'Pendiente', '', item.concepto, String(item.importe).replace('.', ','), item.notas]));
-    effectivePayments().filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push([item.tipo === 'nomina_auto' ? 'Nómina automática' : 'Pago manual', item.fecha, '', '', '', String(item.horas_normales_mes).replace('.', ','), String(item.horas_extra_mes).replace('.', ','), '', '', item.confirmado ? 'Confirmado' : 'Pendiente', '', item.concepto, String(item.importe).replace('.', ','), '']));
-    const orderedRows = [rows[0]].concat(rows.slice(1).sort((a, b) => String(a[1]).localeCompare(String(b[1]))));
-    const csv = window.IVORY37Reports.toCsv(orderedRows);
-    download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'informe_' + from + '_' + to + '.csv', function (saved) { toast(saved ? (window.IVORY37DesktopBridge ? 'CSV guardado en la ubicación elegida.' : 'CSV guardado. Elige Descargas para encontrarlo.') : 'No se guardó el CSV.', saved ? 'info' : 'warn'); });
+    data.viajes.filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push(['Viaje/dieta', item.fecha, '', '', '', '', '', '', '', item.pagado ? 'Cobrado' : 'Pendiente', '', item.concepto, Number(item.importe), item.notas]));
+    effectivePayments().filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push([item.tipo === 'nomina_auto' ? 'Nómina automática' : 'Pago manual', item.fecha, '', '', '', Number(item.horas_normales_mes), Number(item.horas_extra_mes), '', '', item.confirmado ? 'Confirmado' : 'Pendiente', '', item.concepto, Number(item.importe), '']));
+    return [rows[0]].concat(rows.slice(1).sort((a, b) => String(a[1]).localeCompare(String(b[1]))));
+  }
+
+  function exportReport(from, to, format, privateNotes) {
+    const rows = reportRows(from, to);
+    if (privateNotes) rows.slice(1).forEach(row => { row[13] = ''; });
+    const workbook = window.IVORY37Spreadsheet;
+    const excel = format === 'xlsx';
+    const label = excel ? 'Excel' : 'CSV';
+    try {
+      const content = excel ? workbook.create(rows) : window.IVORY37Reports.toCsv(
+        rows.map((row) => row.map((value) => typeof value === 'number' ? String(value).replace('.', ',') : value))
+      );
+      const blob = new Blob([content], { type: excel ? workbook.mime : 'text/csv;charset=utf-8' });
+      download(blob, 'informe_' + from + '_' + to + '.' + format, (saved) => {
+        toast(saved ? 'Informe ' + label + ' guardado.' : 'No se guardó el informe ' + label + '.', saved ? 'info' : 'warn');
+      });
+    } catch (error) {
+      console.error(error);
+      toast('No se pudo preparar el informe ' + label + '.', 'error');
+    }
   }
 
   function exportEncryptedBackup() {
@@ -2148,19 +2200,30 @@
   }
 
   function reminderTick() {
-    if (demoMode) return;
+    if (demoMode || !data || loadError || setting('reminders_enabled', '0') !== '1') return;
     if (window.AndroidBridge && typeof window.AndroidBridge.configureReminders === 'function') return;
-    if (setting('reminders_enabled', '0') !== '1') return;
     if (notificationState() !== 'Activados') return;
-    const now = new Date(); const hour = now.getHours(); const minute = now.getMinutes();
-    if (minute !== 0 || (hour !== 8 && hour !== 16)) return;
-    const key = dateKey(now) + '-' + hour;
-    let seen = null; try { seen = localStorage.getItem(NOTIF_KEY); } catch (err) {}
-    if (seen === key) return;
-    try { localStorage.setItem(NOTIF_KEY, key); } catch (err) {}
-    const today = data.jornadas.find((j) => j.fecha === dateKey(now));
-    if (hour === 8 && (!today || !today.entrada)) notify('Recordatorio de entrada', 'Son las 08:00.');
-    if (hour === 16 && today && today.entrada && !today.salida) notify('Recordatorio de salida', 'Son las 16:00.');
+    const schedule = scheduleWindow();
+    if (!schedule) return;
+    const now = new Date();
+    const today = dateKey(now);
+    const previous = dateKey(addDays(now, -1));
+    const workday = now.getDay() !== 0 && now.getDay() !== 6 && !calendarEntryOn(today);
+    const reminder = window.IVORY37Reminders.due(schedule, now.getHours() * 60 + now.getMinutes(),
+      jornadaForDate(today), jornadaForDate(previous), workday);
+    if (!reminder) return;
+    const date = reminder.previous ? previous : today;
+    const key = date + '-' + reminder.kind;
+    try {
+      const seen = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
+      if (seen[reminder.kind] === key) return;
+      localStorage.setItem(NOTIF_KEY, JSON.stringify({ ...seen, [reminder.kind]: key }));
+    } catch (error) {
+      // Las versiones anteriores guardaban una cadena sin estructura.
+      try { localStorage.setItem(NOTIF_KEY, JSON.stringify({ [reminder.kind]: key })); }
+      catch (_) { return; }
+    }
+    notify('Recordatorio de ' + reminder.kind, 'Hora prevista: ' + reminder.time + '.');
   }
 
   document.addEventListener('click', (event) => {
@@ -2178,6 +2241,7 @@
         break;
       }
       case 'new-calendar-entry': calendarModal(); break;
+      case 'import-holidays': importHolidaysModal(); break;
       case 'edit-calendar': calendarModal(id); break;
       case 'delete-calendar': { const item = data.ausencias.find((row) => String(row.id) === String(id)); if (item) { const group = String(item.grupo || item.id); confirmAction('Eliminar incidencia', 'Se quitará ' + calendarLabel(item.tipo) + ' del periodo que comienza el ' + fmtDate(item.fecha) + '.', 'Eliminar', () => { data.ausencias = data.ausencias.filter((row) => String(row.grupo || row.id) !== group); persist('Incidencia eliminada'); }, true); } break; }
       case 'load-rate': loadRateVersion(el.dataset.date); break;
@@ -2185,7 +2249,8 @@
       case 'merge-shift-conflict': mergeShiftConflict(id); break;
       case 'resolve-conflict': { const restore = el.dataset.choice === 'restore'; confirmAction(restore ? 'Restaurar la otra versión' : 'Conservar la versión aplicada', restore ? 'La versión alternativa sustituirá el registro actual en tus dispositivos.' : 'Se mantendrá el registro aplicado y se cerrará esta revisión.', restore ? 'Restaurar versión' : 'Conservar versión', () => { if (cloudSync?.resolveConflict(id, restore)) toast('Revisión guardada y sincronización programada.'); else toast('No se encontró el conflicto.', 'warn'); }); break; }
       case 'report-pdf': { const range = readReportRange(); if (range) { closeModal(); printReport(range.from, range.to, range); } break; }
-      case 'report-csv': { const range = readReportRange(); if (range) { closeModal(); exportCSV(range.from, range.to); } break; }
+      case 'report-csv':
+      case 'report-xlsx': { const range = readReportRange(); if (range) { closeModal(); exportReport(range.from, range.to, action === 'report-xlsx' ? 'xlsx' : 'csv', range.privateNotes); } break; }
       case 'print': openReportModal(); break;
       case 'export-csv': openReportModal(); break;
       case 'enter-demo':
@@ -2481,6 +2546,8 @@
       if (target && !target.hidden) { target.focus(); target.scrollIntoView({ block: 'center' }); }
     }
     setInterval(tick, 1000); setInterval(reminderTick, 30000);
+    window.addEventListener('focus', reminderTick);
+    reminderTick();
     if (loadError) { setTimeout(() => toast('No se pudieron leer los datos o tienen fechas no válidas. No se ha sobrescrito nada: importa un backup correcto.', 'error'), 500); }
     else if (!data.jornadas.length && !data.viajes.length && !data.pagos.length && !data.ausencias.length) { setTimeout(() => toast('Empieza fichando la entrada o crea una jornada.', 'info'), 700); }
     else if (!setting('user_name')) { setTimeout(() => toast('Completa tu perfil en Ajustes → Mi perfil.', 'info'), 900); }

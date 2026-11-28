@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0f0d">
-  <meta name="app-version" content="3.3.23">
+  <meta name="app-version" content="3.3.24">
 <meta name="description" content="Control de jornadas, horas extra, viajes y nóminas. Funciona sin conexión y sincroniza tus dispositivos con tu cuenta.">
 <meta name="application-name" content="Control Laboral">
 <meta property="og:title" content="Control Laboral">
@@ -1924,6 +1924,7 @@ body::before {
           <div class="chart-head"><div><h2>Calendario e incidencias</h2><p class="hint" style="margin:3px 0 0">Registra descansos, vacaciones, bajas y festivos. No modifica jornadas ni calcula derechos salariales.</p></div><button class="btn ghost sm" type="button" data-action="new-calendar-entry"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg> Añadir fecha</button></div>
           <label class="field"><span>Consultar un día</span><input type="date" class="input" id="calendar-inspect"></label>
           <div id="calendar-day-detail"></div>
+          <p><button class="btn ghost sm" type="button" data-action="import-holidays">Importar festivos del BOE</button></p>
           <div class="list" id="calendar-list"></div>
           <div class="empty" id="calendar-empty" hidden></div>
         </article>
@@ -2234,6 +2235,10 @@ body::before {
 <script src="./backup-tools.js"></script>
 <script src="./theme-tools.js"></script>
 <script src="./overtime-tools.js"></script>
+<script src="./vendor/fflate.js"></script>
+<script src="./holidays.js"></script>
+<script src="./spreadsheet.js"></script>
+<script src="./reminders.js"></script>
 <script src="./app.js"></script>
 
 <script src="./pwa.js"></script>
