@@ -1,5 +1,12 @@
 # Cambios
 
+## 3.3.13 — Informes Excel, calendario autonómico y avisos por horario
+
+- Exportación de informes a Excel (.xlsx) y a CSV.
+- Importación de festivos nacionales y autonómicos del BOE para 2026 y 2027.
+- Recordatorios basados en el horario habitual, incluidos turnos nocturnos.
+- Migración de datos de la PWA a IndexedDB con recuperación local.
+
 ## 3.3.12 — Guardado, nóminas, Windows sin conexión y blindaje de seguridad
 
 - Guardar una jornada, un viaje o una nómina con la sincronización en curso aplica la edición al registro actual y avisa si los mismos campos cambiaron en otro dispositivo.

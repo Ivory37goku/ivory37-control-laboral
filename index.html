@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0f0d">
-  <meta name="app-version" content="3.3.12">
+  <meta name="app-version" content="3.3.13">
 <meta name="description" content="Control de jornadas, horas extra, viajes y nóminas. Funciona sin conexión y sincroniza tus dispositivos con tu cuenta.">
 <meta name="application-name" content="Control Laboral">
 <meta property="og:title" content="Control Laboral">
@@ -1665,6 +1665,7 @@ body::before {
 
         <article class="card" style="margin-bottom:16px">
           <div class="chart-head"><div><h2>Calendario e incidencias</h2><p class="hint" style="margin:3px 0 0">Registra descansos, vacaciones, bajas y festivos. No modifica jornadas ni calcula derechos salariales.</p></div><button class="btn ghost sm" type="button" data-action="new-calendar-entry"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg> Añadir fecha</button></div>
+          <p><button class="btn ghost sm" type="button" data-action="import-holidays">Importar festivos del BOE</button></p>
           <div class="list" id="calendar-list"></div>
           <div class="empty" id="calendar-empty" hidden></div>
         </article>
@@ -1884,7 +1885,7 @@ body::before {
             <button class="btn ghost" type="button" data-action="request-notif"><svg class="i" aria-hidden="true"><use href="#i-bell"></use></svg> Activar recordatorios</button>
             <span class="muted small" id="notif-state">Sin comprobar</span>
           </div>
-          <p class="hint" style="margin:8px 0 0">Aviso a las 08:00 si no has fichado y a las 16:00 si no has cerrado la jornada. Requiere que la app esté abierta.</p>
+          <p class="hint" style="margin:8px 0 0">Los avisos siguen tu horario habitual y requieren que la app esté abierta. La entrada se avisa en días laborables sin incidencia. También se avisa al final de los turnos nocturnos abiertos.</p>
         </article>
 
         <p class="muted small" style="margin-top:18px">Versión <span id="app-version"></span> · Datos locales y sincronización opcional · Funciona sin conexión</p>
@@ -1967,6 +1968,11 @@ body::before {
 <script src="./backup-tools.js"></script>
 <script src="./theme-tools.js"></script>
 <script src="./overtime-tools.js"></script>
+<script src="./vendor/fflate.js"></script>
+<script src="./app-storage.js"></script>
+<script src="./holidays.js"></script>
+<script src="./reminders.js"></script>
+<script src="./spreadsheet.js"></script>
 <script src="./app.js"></script>
 
 <script src="./pwa.js"></script>

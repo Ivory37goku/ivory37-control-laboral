@@ -54,7 +54,8 @@
 
   function readJson(key, fallback) {
     try {
-      var value = localStorage.getItem(key);
+      var storage = key === LOCAL_KEY && window.IVORY37AppStorage?.active;
+      var value = storage ? storage.read() : localStorage.getItem(key);
       return value ? JSON.parse(value) : fallback;
     } catch (_) {
       return fallback;
@@ -62,7 +63,11 @@
   }
 
   function writeJson(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); }
+    try {
+      var storage = key === LOCAL_KEY && window.IVORY37AppStorage?.active;
+      if (storage) storage.write(JSON.stringify(value));
+      else localStorage.setItem(key, JSON.stringify(value));
+    }
     catch (error) { console.warn('No se pudo guardar el estado local de sincronización:', error); }
   }
 
@@ -667,7 +672,6 @@
   window.addEventListener('ivory37:cloud-data', function (event) {
     if (!event.detail) return;
     var current = normalizeData(event.detail);
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(current)); }
-    catch (error) { console.error('No se pudo guardar la copia local sincronizada:', error); }
+    writeJson(LOCAL_KEY, current);
   });
 })();

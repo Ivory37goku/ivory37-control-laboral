@@ -2,11 +2,16 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.12';
+const RELEASE_VERSION = '3.3.13';
 const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-stable-clock-in';
 const ASSETS = [
   './',
   './index.html',
+  './vendor/fflate.js',
+  './app-storage.js',
+  './holidays.js',
+  './reminders.js',
+  './spreadsheet.js',
   './app.js',
   './rates.js',
   './calendar.js',

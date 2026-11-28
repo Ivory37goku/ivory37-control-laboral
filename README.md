@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-3.3.12-a6d94a?labelColor=0a0f0d">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-3.3.13-a6d94a?labelColor=0a0f0d">
   <img alt="PWA offline" src="https://img.shields.io/badge/PWA-instalable%20%7C%20offline-a6d94a?labelColor=0a0f0d">
   <img alt="Seguridad auditada" src="https://img.shields.io/badge/seguridad-CSP%20%7C%20RLS%20%7C%20MitM%20Shield-1f392d?labelColor=0a0f0d">
   <img alt="Tests" src="https://img.shields.io/badge/tests-66%20aprobados-a6d94a?labelColor=0a0f0d">
@@ -99,7 +99,7 @@ El proyecto implementa un estándar estricto de seguridad técnica:
 | Plataforma | Tipo | Estado | Modo de uso |
 | :--- | :--- | :--- | :--- |
 | **Web & PWA** | Aplicación Web Progresiva | Lista | [Abrir en navegador](https://ivory37goku.github.io/ivory37-control-laboral/) / Instalar desde el navegador |
-| **Windows** | Instalador Setup (.exe) | Listo | Empaquetado con Electron (`desktop-dist/Control Laboral Setup 3.3.12.exe`) |
+| **Windows** | Instalador Setup (.exe) | Listo | Empaquetado con Electron (`desktop-dist/Control Laboral Setup 3.3.13.exe`) |
 | **Android** | Paquete APK (.apk) | Listo | Compilado con WebViewAssetLoader local (`android-app/app/build/outputs/apk/debug/app-debug.apk`) |
 
 ---

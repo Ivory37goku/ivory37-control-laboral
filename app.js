@@ -2,7 +2,7 @@
   'use strict';
 
   const KEY = '工V龱尺ㄚ㇌7_data_v1';
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.12';
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.13';
   const backupTools = window.IVORY37BackupTools;
   const themeTools = window.IVORY37Theme;
   const NOTIF_KEY = '工V龱尺ㄚ㇌7_reminder';
@@ -139,8 +139,20 @@
     return invalid(obj.jornadas) || invalid(obj.viajes) || invalid(obj.pagos) || invalid(obj.ausencias);
   }
 
+  function readSnapshot() {
+    const storage = window.IVORY37AppStorage?.active;
+    return storage ? storage.read() : localStorage.getItem(KEY);
+  }
+
+  function writeSnapshot(raw) {
+    const storage = window.IVORY37AppStorage?.active;
+    if (storage) storage.write(raw);
+    else localStorage.setItem(KEY, raw);
+  }
+
   function loadData() {
-    try { const raw = localStorage.getItem(KEY); if (raw) { const parsed = JSON.parse(raw); if (hasInvalidDates(parsed)) { loadError = true; console.error('Hay fechas no válidas en los datos guardados; no se han sobrescrito.'); return normalize({}); } return normalize(parsed); } } catch (err) { loadError = true; console.error('No se pudo leer el almacenamiento local:', err); }
+    if (loadError) return normalize({});
+    try { const raw = readSnapshot(); if (raw) { const parsed = JSON.parse(raw); if (hasInvalidDates(parsed)) { loadError = true; console.error('Hay fechas no válidas en los datos guardados; no se han sobrescrito.'); return normalize({}); } return normalize(parsed); } } catch (err) { loadError = true; console.error('No se pudo leer el almacenamiento local:', err); }
     return normalize({});
   }
 
@@ -204,7 +216,7 @@
   }
   function ensureInternalBackup() {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = readSnapshot();
       if (!raw) return;
       const today = dateKey(new Date());
       if (localStorage.getItem(KEY + '_backup_date') === today && localStorage.getItem(KEY + '_backup')) return;
@@ -269,7 +281,7 @@
   function persist(message) {
     if (loadError) { toast('No se pudieron leer tus datos guardados. Importa un backup o usa «Borrar todo».', 'error'); return false; }
     let previous = null;
-    try { previous = localStorage.getItem(KEY); } catch (err) { console.error('No se pudo leer la copia previa:', err); }
+    try { previous = readSnapshot(); } catch (err) { console.error('No se pudo leer la copia previa:', err); }
     const restorePrevious = () => {
       if (previous) {
         try { data = normalize(JSON.parse(previous)); return; } catch (err) { console.error('No se pudo recuperar la copia previa:', err); }
@@ -279,8 +291,8 @@
     };
     try { syncPayrolls(); }
     catch (err) { console.error('syncPayrolls:', err); restorePrevious(); toast('Error al recalcular las nóminas.', 'error'); return false; }
-    try { localStorage.setItem(KEY, JSON.stringify(data)); }
-    catch (err) { console.error(err); restorePrevious(); toast('No se pudo guardar. Libera espacio o exporta un backup.', 'error'); return false; }
+    try { writeSnapshot(JSON.stringify(data)); }
+    catch (err) { console.error(err); restorePrevious(); toast('No se pudo guardar. Si tienes otra pestaña abierta, vuelve a cargar la aplicación antes de editar.', 'error'); return false; }
     window.IVORY37CloudSync?.queue(data);
     mirrorNativeStorage();
     renderAll(); updateStorageUsage(); if (message) toast(message);
@@ -853,7 +865,7 @@
     let img; try { img = new Image(); } catch (err) { logoRatioProbe = false; return; }
     const reset = () => { logoRatioProbe = false; };
     const timer = setTimeout(reset, 4000);
-    img.onload = () => { clearTimeout(timer); logoRatioProbe = false; if (setting('custom_logo') !== logo) return; setSetting('logo_ratio', String(round2(img.width / Math.max(1, img.height)))); try { localStorage.setItem(KEY, JSON.stringify(data)); window.IVORY37CloudSync?.queue(data); } catch (err) {} applyBranding(); renderLogoPreview(); };
+    img.onload = () => { clearTimeout(timer); logoRatioProbe = false; if (setting('custom_logo') !== logo) return; setSetting('logo_ratio', String(round2(img.width / Math.max(1, img.height)))); try { writeSnapshot(JSON.stringify(data)); window.IVORY37CloudSync?.queue(data); } catch (err) {} applyBranding(); renderLogoPreview(); };
     img.onerror = () => { clearTimeout(timer); logoRatioProbe = false; };
     img.src = logo;
   }
@@ -1077,6 +1089,40 @@
     });
   }
 
+  function importHolidaysModal() {
+    const { regions, sources, forRegion } = window.IVORY37Holidays;
+    const preferred = setting('holiday_region');
+    const currentYear = String(new Date().getFullYear());
+    const years = Object.keys(sources);
+    const defaultYear = years.includes(currentYear) ? currentYear : years[years.length - 1];
+    const options = regions.map((region) => '<option' + (region === preferred ? ' selected' : '') + '>' + esc(region) + '</option>').join('');
+    const yearOptions = years.map((year) => '<option' + (year === defaultYear ? ' selected' : '') + '>' + year + '</option>').join('');
+    const links = years.map((year) => '<a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-' + sources[year] + '" target="_blank" rel="noopener">BOE ' + year + '</a>').join(' · ');
+    openModal({
+      title: 'Importar festivos del BOE',
+      saveText: 'Importar festivos',
+      body: '<div class="form-grid"><label class="field"><span>Comunidad o territorio</span><select class="input" id="holiday-region"><option value="">Elige un territorio</option>' + options + '</select></label><label class="field"><span>Año</span><select class="input" id="holiday-year">' + yearOptions + '</select></label></div><p class="hint">Se añadirán los festivos nacionales y autonómicos en las fechas libres. Añade los festivos municipales por separado. ' + links + '</p>',
+      onSave: () => {
+        const region = $('#holiday-region').value;
+        const year = $('#holiday-year').value;
+        const holidays = forRegion(year, region);
+        if (!holidays.length) { toast('Elige un territorio y un año disponibles.', 'warn'); return false; }
+        const occupied = new Set(data.ausencias.map((item) => item.fecha));
+        const created = new Date().toISOString();
+        let added = 0;
+        for (const { date, label } of holidays) {
+          if (occupied.has(date)) continue;
+          const id = uid();
+          data.ausencias.push({ id, grupo: id, fecha: date, tipo: 'festivo', concepto: label, notas: 'BOE-A-' + sources[year], creado: created });
+          occupied.add(date);
+          added++;
+        }
+        setSetting('holiday_region', region);
+        return persist(added ? added + ' festivos añadidos al calendario.' : 'Todos los festivos coinciden con fechas ya anotadas.');
+      }
+    });
+  }
+
   function calendarModal(id) {
     const existing = id ? data.ausencias.find((item) => String(item.id) === String(id)) : null;
     if (id && !existing) return;
@@ -1255,7 +1301,7 @@
   function markBackupSaved(payload) {
     setSetting('last_backup', dateKey(new Date()));
     try {
-      localStorage.setItem(KEY, JSON.stringify(data));
+      writeSnapshot(JSON.stringify(data));
       window.IVORY37CloudSync?.queue(data);
       mirrorNativeStorage();
       renderDataTools(); renderSetup();
@@ -1278,7 +1324,7 @@
 
   function openReportModal() {
     const today = dateKey(new Date()); const from = today.slice(0, 7) + '-01';
-    openModal({ title: 'Informe por periodo', hideSave: true, body: '<div class="form-grid"><label class="field"><span>Desde</span><input class="input" id="report-from" type="date" value="' + esc(from) + '"></label><label class="field"><span>Hasta</span><input class="input" id="report-to" type="date" value="' + esc(today) + '"></label></div><p class="hint">El informe incluye jornadas, tarifas aplicadas, incidencias y viajes del periodo elegido.</p><div class="hint-row"><button class="btn primary" type="button" data-action="report-pdf"><svg class="i" aria-hidden="true"><use href="#i-print"></use></svg> Guardar como PDF</button><button class="btn ghost" type="button" data-action="report-csv"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Exportar CSV</button></div>' });
+    openModal({ title: 'Informe por periodo', hideSave: true, body: '<div class="form-grid"><label class="field"><span>Desde</span><input class="input" id="report-from" type="date" value="' + esc(from) + '"></label><label class="field"><span>Hasta</span><input class="input" id="report-to" type="date" value="' + esc(today) + '"></label></div><p class="hint">El informe incluye jornadas, tarifas aplicadas, incidencias y viajes del periodo elegido.</p><div class="hint-row"><button class="btn primary" type="button" data-action="report-pdf"><svg class="i" aria-hidden="true"><use href="#i-print"></use></svg> Guardar como PDF</button><button class="btn ghost" type="button" data-action="report-csv"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Exportar CSV</button><button class="btn ghost" type="button" data-action="report-xlsx">Exportar Excel</button></div>' });
   }
 
   function readReportRange() {
@@ -1287,18 +1333,35 @@
     return { from, to };
   }
 
-  function exportCSV(from, to) {
+  function reportRows(from, to) {
     const rows = [['Tipo', 'Fecha', 'Entrada', 'Salida', 'Pausa no computable (min)', 'Horas normales', 'Horas extra', 'Tarifa normal €/h', 'Tarifa extra €/h', 'Estado', 'Extras pagadas', 'Concepto', 'Importe €', 'Notas']];
     data.jornadas.filter((j) => j.fecha >= from && j.fecha <= to).slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((j) => {
       const confirmed = j.estado === 'confirmado';
-      rows.push(['Jornada', j.fecha, j.entrada, j.salida, String(j.descanso_minutos || 0), String(j.horas_normales).replace('.', ','), String(j.horas_extra).replace('.', ','), confirmed ? String(rateOn(j.fecha, 'normal')).replace('.', ',') : '', confirmed ? String(rateOn(j.fecha, 'extra')).replace('.', ',') : '', j.estado, j.pagado_extras ? 'Sí' : 'No', '', confirmed ? String(round2(j.horas_normales * rateOn(j.fecha, 'normal') + j.horas_extra * rateOn(j.fecha, 'extra'))).replace('.', ',') : '', j.notas]);
+      rows.push(['Jornada', j.fecha, j.entrada, j.salida, Number(j.descanso_minutos || 0), Number(j.horas_normales), Number(j.horas_extra), confirmed ? Number(rateOn(j.fecha, 'normal')) : '', confirmed ? Number(rateOn(j.fecha, 'extra')) : '', j.estado, j.pagado_extras ? 'Sí' : 'No', '', confirmed ? Number(round2(j.horas_normales * rateOn(j.fecha, 'normal') + j.horas_extra * rateOn(j.fecha, 'extra'))) : '', j.notas]);
     });
     data.ausencias.filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push(['Incidencia · ' + calendarLabel(item.tipo), item.fecha, '', '', '', '', '', '', '', '', '', item.concepto, '', item.notas]));
-    data.viajes.filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push(['Viaje/dieta', item.fecha, '', '', '', '', '', '', '', item.pagado ? 'Cobrado' : 'Pendiente', '', item.concepto, String(item.importe).replace('.', ','), item.notas]));
-    effectivePayments().filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push([item.tipo === 'nomina_auto' ? 'Nómina automática' : 'Pago manual', item.fecha, '', '', '', String(item.horas_normales_mes).replace('.', ','), String(item.horas_extra_mes).replace('.', ','), '', '', item.confirmado ? 'Confirmado' : 'Pendiente', '', item.concepto, String(item.importe).replace('.', ','), '']));
-    const orderedRows = [rows[0]].concat(rows.slice(1).sort((a, b) => String(a[1]).localeCompare(String(b[1]))));
-    const csv = window.IVORY37Reports.toCsv(orderedRows);
-    download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'informe_' + from + '_' + to + '.csv', function (saved) { toast(saved ? (window.IVORY37DesktopBridge ? 'CSV guardado en la ubicación elegida.' : 'CSV guardado. Elige Descargas para encontrarlo.') : 'No se guardó el CSV.', saved ? 'info' : 'warn'); });
+    data.viajes.filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push(['Viaje/dieta', item.fecha, '', '', '', '', '', '', '', item.pagado ? 'Cobrado' : 'Pendiente', '', item.concepto, Number(item.importe), item.notas]));
+    effectivePayments().filter((item) => item.fecha >= from && item.fecha <= to).forEach((item) => rows.push([item.tipo === 'nomina_auto' ? 'Nómina automática' : 'Pago manual', item.fecha, '', '', '', Number(item.horas_normales_mes), Number(item.horas_extra_mes), '', '', item.confirmado ? 'Confirmado' : 'Pendiente', '', item.concepto, Number(item.importe), '']));
+    return [rows[0]].concat(rows.slice(1).sort((a, b) => String(a[1]).localeCompare(String(b[1]))));
+  }
+
+  function exportReport(from, to, format) {
+    const rows = reportRows(from, to);
+    const workbook = window.IVORY37Spreadsheet;
+    const excel = format === 'xlsx';
+    const label = excel ? 'Excel' : 'CSV';
+    try {
+      const content = excel ? workbook.create(rows) : window.IVORY37Reports.toCsv(
+        rows.map((row) => row.map((value) => typeof value === 'number' ? String(value).replace('.', ',') : value))
+      );
+      const blob = new Blob([content], { type: excel ? workbook.mime : 'text/csv;charset=utf-8' });
+      download(blob, 'informe_' + from + '_' + to + '.' + format, (saved) => {
+        toast(saved ? 'Informe ' + label + ' guardado.' : 'No se guardó el informe ' + label + '.', saved ? 'info' : 'warn');
+      });
+    } catch (error) {
+      console.error(error);
+      toast('No se pudo preparar el informe ' + label + '.', 'error');
+    }
   }
 
   function importJSON(file) {
@@ -1309,7 +1372,7 @@
         const parsed = backupTools.parse(reader.result, isDateKey);
         confirmAction('Restaurar copia', 'Se sustituirán los datos actuales.', 'Restaurar', () => {
           const previous = data; const previousLoadError = loadError;
-          try { try { localStorage.setItem(KEY + '_backup', JSON.stringify(previous)); } catch (err) {} data = normalize(parsed); syncPayrolls(); localStorage.setItem(KEY, JSON.stringify(data)); window.IVORY37CloudSync?.queue(data); }
+          try { try { localStorage.setItem(KEY + '_backup', JSON.stringify(previous)); } catch (err) {} data = normalize(parsed); syncPayrolls(); writeSnapshot(JSON.stringify(data)); window.IVORY37CloudSync?.queue(data); }
           catch (err) { data = previous; loadError = previousLoadError; toast('No se pudo guardar la copia. Tus datos actuales siguen intactos.', 'error'); return; }
           loadError = false; applyBranding(); renderAll(); renderAjustes(); window.IVORY37CloudSync?.init(data); window.IVORY37CloudSync?.queue(data); toast('Datos restaurados.');
         });
@@ -1329,7 +1392,7 @@
         const parsed = JSON.parse(raw);
         if (hasInvalidDates(parsed)) throw new Error('Fecha');
         data = normalize(parsed); syncPayrolls();
-        localStorage.setItem(KEY, JSON.stringify(data));
+        writeSnapshot(JSON.stringify(data));
         window.IVORY37CloudSync?.queue(data);
         loadError = false; applyBranding(); renderAll(); renderAjustes(); window.IVORY37CloudSync?.init(data); window.IVORY37CloudSync?.queue(data);
         toast('Copia restaurada.');
@@ -1374,23 +1437,36 @@
   }
 
   function notify(title, body) { try { if ('Notification' in window && Notification.permission === 'granted') { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SHOW_NOTIFICATION', title, body }); else new Notification(title, { body: body }); } } catch (err) {} }
-  function requestNotifications() { if (!('Notification' in window)) { toast('Este navegador no admite notificaciones.', 'error'); return; } Notification.requestPermission().then((p) => { if (p === 'granted') { toast('Recordatorios activados.'); } else { toast('Permiso denegado.', 'warn'); } renderNotifState(); }).catch(() => { toast('No se pudo activar.', 'warn'); }); }
+  function requestNotifications() { if (!('Notification' in window)) { toast('Este navegador no admite notificaciones.', 'error'); return; } Notification.requestPermission().then((p) => { if (p === 'granted') { toast('Recordatorios activados.'); reminderTick(); } else { toast('Permiso denegado.', 'warn'); } renderNotifState(); }).catch(() => { toast('No se pudo activar.', 'warn'); }); }
 
   function reminderTick() {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    const now = new Date(); const hour = now.getHours(); const minute = now.getMinutes();
-    if (minute !== 0 || (hour !== 8 && hour !== 16)) return;
-    const key = dateKey(now) + '-' + hour;
-    let seen = null; try { seen = localStorage.getItem(NOTIF_KEY); } catch (err) {}
-    if (seen === key) return;
-    try { localStorage.setItem(NOTIF_KEY, key); } catch (err) {}
-    const today = data.jornadas.find((j) => j.fecha === dateKey(now));
-    if (hour === 8 && (!today || !today.entrada)) notify('Recordatorio de entrada', 'Son las 08:00.');
-    if (hour === 16 && today && today.entrada && !today.salida) notify('Recordatorio de salida', 'Son las 16:00.');
+    if (!data || loadError || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const schedule = scheduleWindow();
+    if (!schedule) return;
+    const now = new Date();
+    const today = dateKey(now);
+    const previous = dateKey(addDays(now, -1));
+    const workday = now.getDay() !== 0 && now.getDay() !== 6 && !calendarEntryOn(today);
+    const reminder = window.IVORY37Reminders.due(schedule, now.getHours() * 60 + now.getMinutes(),
+      jornadaForDate(today), jornadaForDate(previous), workday);
+    if (!reminder) return;
+    const date = reminder.previous ? previous : today;
+    const key = date + '-' + reminder.kind;
+    try {
+      const seen = JSON.parse(localStorage.getItem(NOTIF_KEY) || '{}');
+      if (seen[reminder.kind] === key) return;
+      localStorage.setItem(NOTIF_KEY, JSON.stringify({ ...seen, [reminder.kind]: key }));
+    } catch (error) {
+      // Las versiones anteriores guardaban una cadena sin estructura.
+      try { localStorage.setItem(NOTIF_KEY, JSON.stringify({ [reminder.kind]: key })); }
+      catch (_) { return; }
+    }
+    notify('Recordatorio de ' + reminder.kind, 'Hora prevista: ' + reminder.time + '.');
   }
 
   document.addEventListener('click', (event) => {
     const el = event.target.closest('[data-action]'); if (!el) return;
+    if (!data) return;
     const action = el.dataset.action; const id = el.dataset.id;
     if (action === 'tab') { showTab(el.dataset.tab); return; } if (action === 'close-modal') { closeModal(); return; }
     switch (action) {
@@ -1398,13 +1474,15 @@
       case 'clock-out': clockOut(); break;
       case 'save-profile': { const name = $('#cfg-user-name').value.trim().slice(0, 40); const role = $('#cfg-user-role').value.trim().slice(0, 40); setSetting('user_name', name); setSetting('user_role', role || 'Control laboral'); applyBranding(); persist('Perfil guardado'); break; }
       case 'new-calendar-entry': calendarModal(); break;
+      case 'import-holidays': importHolidaysModal(); break;
       case 'edit-calendar': calendarModal(id); break;
       case 'delete-calendar': { const item = data.ausencias.find((row) => String(row.id) === String(id)); if (item) { const group = String(item.grupo || item.id); confirmAction('Eliminar incidencia', 'Se quitará ' + calendarLabel(item.tipo) + ' del periodo que comienza el ' + fmtDate(item.fecha) + '.', 'Eliminar', () => { data.ausencias = data.ausencias.filter((row) => String(row.grupo || row.id) !== group); persist('Incidencia eliminada'); }, true); } break; }
       case 'load-rate': loadRateVersion(el.dataset.date); break;
       case 'delete-rate': deleteRateVersion(el.dataset.date); break;
       case 'resolve-conflict': { const restore = el.dataset.choice === 'restore'; confirmAction(restore ? 'Restaurar la otra versión' : 'Conservar la versión aplicada', restore ? 'La versión alternativa sustituirá el registro actual en tus dispositivos.' : 'Se mantendrá el registro aplicado y se cerrará esta revisión.', restore ? 'Restaurar versión' : 'Conservar versión', () => { if (window.IVORY37CloudSync?.resolveConflict(id, restore)) toast('Revisión guardada y sincronización programada.'); else toast('No se encontró el conflicto.', 'warn'); }); break; }
       case 'report-pdf': { const range = readReportRange(); if (range) { closeModal(); printReport(range.from, range.to); } break; }
-      case 'report-csv': { const range = readReportRange(); if (range) { closeModal(); exportCSV(range.from, range.to); } break; }
+      case 'report-csv':
+      case 'report-xlsx': { const range = readReportRange(); if (range) { closeModal(); exportReport(range.from, range.to, action === 'report-xlsx' ? 'xlsx' : 'csv'); } break; }
       case 'print': openReportModal(); break;
       case 'export-csv': openReportModal(); break;
       case 'export-json': exportJSON(); break;
@@ -1548,27 +1626,41 @@
   }
 
   window.addEventListener('ivory37:cloud-data', (event) => {
-    if (!event.detail || loadError) return;
+    if (!event.detail || loadError || !data) return;
     try {
       data = normalize(event.detail);
       syncPayrolls();
-      localStorage.setItem(KEY, JSON.stringify(data));
+      writeSnapshot(JSON.stringify(data));
       applyBranding(); renderAll(); renderAjustes(); updateStorageUsage();
       window.IVORY37CloudSync?.queue(data);
       mirrorNativeStorage();
     } catch (err) { console.error('No se pudo aplicar la sincronización en la app:', err); }
   });
 
-  function init() {
+  async function init() {
     const hash = location.hash.slice(1); if (['dashboard', 'jornadas', 'viajes', 'pagos', 'ajustes'].includes(hash)) ui.tab = hash;
     ui.today = dateKey(new Date());
     restoreNativeStorage();
+    if (!nativeStorageBridge() && window.IVORY37AppStorage) {
+      try {
+        const migration = localStorage.getItem(KEY + '_indexeddb') === '1';
+        window.IVORY37AppStorage.active = await window.IVORY37AppStorage.open(KEY, localStorage, window.indexedDB);
+        if (!window.IVORY37AppStorage.active && migration && localStorage.getItem(KEY) === null) loadError = true;
+      } catch (error) {
+        console.warn('No se pudo abrir IndexedDB.', error);
+        try {
+          if (localStorage.getItem(KEY + '_indexeddb') === '1' && localStorage.getItem(KEY) === null) loadError = true;
+        } catch (_) { loadError = true; }
+      }
+    }
     ensureInternalBackup();
     data = loadData(); applyBranding(); probeLogoRatio();
-    if (!loadError) { try { syncPayrolls(); localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) { console.warn(err); } }
+    if (!loadError) { try { syncPayrolls(); writeSnapshot(JSON.stringify(data)); } catch (err) { console.warn(err); } }
     const verEl = $('#app-version'); if (verEl) verEl.textContent = APP_VERSION;
     ui.hour = new Date().getHours(); showTab(ui.tab); renderAll(); renderAjustes(); updateStorageUsage(); autoFichaje(); tick();
     setInterval(tick, 1000); setInterval(reminderTick, 30000);
+    window.addEventListener('focus', reminderTick);
+    reminderTick();
     if (loadError) { setTimeout(() => toast('No se pudieron leer los datos o tienen fechas no válidas. No se ha sobrescrito nada: importa un backup correcto.', 'error'), 500); }
     else if (!data.jornadas.length && !data.viajes.length && !data.pagos.length && !data.ausencias.length) { setTimeout(() => toast('Empieza fichando la entrada o crea una jornada.', 'info'), 700); }
     else if (!setting('user_name')) { setTimeout(() => toast('Completa tu perfil en Ajustes → Mi perfil.', 'info'), 900); }

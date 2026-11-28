@@ -13,3 +13,8 @@ jobs:
           node-version: '22'
       - name: Run quality checks
         run: npm run check
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
