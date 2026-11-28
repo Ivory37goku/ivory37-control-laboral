@@ -61,3 +61,14 @@ test('CSV escapes formulas hidden behind invisible Unicode characters', () => {
   }
   assert.equal(reports.csvCell('Factura normal'), '"Factura normal"');
 });
+
+test('calendar ranges keep each local day across Spanish clock changes and leap day', () => {
+  const spans = [
+    ['2026-03-28', '2026-03-30', ['2026-03-28', '2026-03-29', '2026-03-30']],
+    ['2026-10-24', '2026-10-26', ['2026-10-24', '2026-10-25', '2026-10-26']],
+    ['2028-02-28', '2028-03-01', ['2028-02-28', '2028-02-29', '2028-03-01']]
+  ];
+  for (const [from, to, expected] of spans) {
+    assert.deepEqual(Array.from(calendar.datesInRange(from, to, parse, key, add, 3)), expected);
+  }
+});
