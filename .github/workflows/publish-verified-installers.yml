@@ -30,8 +30,7 @@ jobs:
         shell: bash
         run: |
           for run in "$WINDOWS_RUN" "$ANDROID_RUN"; do
-            gh api "repos/$GH_REPO/actions/runs/$run" | jq -e --arg commit "$BUILD_COMMIT" \\
-              '.head_sha == $commit and .head_branch == "main" and .conclusion == "success"'
+            gh api "repos/$GH_REPO/actions/runs/$run" | jq -e --arg commit "$BUILD_COMMIT" '.head_sha == $commit and .head_branch == "main" and .conclusion == "success"'
           done
           gh run download "$WINDOWS_RUN" --name 'control-laboral-windows-setup' --dir windows
           gh run download "$ANDROID_RUN" --name 'control-laboral-debug-apk' --dir android
@@ -45,8 +44,7 @@ jobs:
       - name: Publish GitHub Release
         shell: bash
         run: |
-          gh release create "v$VERSION" assets/* --target "$BUILD_COMMIT" \\
-            --title "Control Laboral $VERSION" --latest=false --notes-file - <<EOF
+          gh release create "v$VERSION" assets/* --target "$BUILD_COMMIT" --title "Control Laboral $VERSION" --latest=false --notes-file - <<EOF
           Incluye exportación Excel, calendario BOE, almacenamiento IndexedDB en la PWA y recordatorios por horario. Compilación de la rama main 3.3.13, anterior a los instaladores de referencia 3.3.23.
 
           - **Windows (.exe):** instalador de esta compilación.
