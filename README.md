@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  Código documentado <strong>3.3.23</strong>
+  Código documentado <strong>3.3.24</strong>
   &nbsp;·&nbsp; <a href="LICENSE">Licencia MIT</a>
   &nbsp;·&nbsp; Creado por <strong>工V龱尺ㄚ㇌7</strong>
 </p>
@@ -170,7 +170,7 @@ En noviembre, el ejemplo muestra **9,00 h extra**, un valor de **177,21 €** a 
 
 ### Android
 
-Instala la **APK** de la entrega que vayas a utilizar. Android puede solicitar autorización para instalarla desde el navegador o el gestor de archivos.
+Descarga [Control Laboral 3.3.24 para Android](https://github.com/Ivory37goku/ivory37-control-laboral/releases/tag/v3.3.24). La firma cambió en esta versión. Si Android no permite actualizar, exporta y verifica una copia antes de desinstalar la app anterior. Android puede solicitar autorización para instalarla desde el navegador o el gestor de archivos.
 
 Para actualizar, instala la APK nueva sobre la aplicación existente **con la misma firma**. La interfaz está incluida en el paquete y puede abrirse sin conexión. La actualización del diseño y de las funciones requiere una APK nueva.
 
@@ -249,7 +249,7 @@ La cuenta de sincronización es opcional. La aplicación también puede usarse e
 | **Sesiones y recuperación** | Las copias nativas excluyen tokens; se comprueba la cuenta antes y después de las peticiones y se descartan respuestas de sesión antiguas. |
 | **Interfaz y permisos** | CSP restrictiva. Windows deniega cámara, micrófono, ubicación y otros permisos no utilizados; conserva avisos locales. |
 | **Dependencias npm** | Cero avisos conocidos en la auditoría completa de la 3.3.17, incluidas las dependencias de compilación. |
-| **APK para uso personal** | Depuración desactivada y certificado verificado como compatible con la 3.3.16. Se mantiene la clave heredada; no es una nueva firma de producción. |
+| **APK de producción** | Depuración desactivada. La 3.3.24 usa un certificado nuevo. |
 
 **Qué se ha probado.** Además de las pruebas automáticas, se recorrieron fichaje, edición, viajes, las cinco pantallas, notas HTML y restauración en Electron y una APK aislada de auditoría. En el emulador se comprobó la actualización 3.3.15 → 3.3.16 y el reinicio sin red conservando datos ficticios. Esto no sustituye la verificación en un teléfono físico ni pruebas completas con cuentas reales del servicio Auth.
 
@@ -258,7 +258,7 @@ La cuenta de sincronización es opcional. La aplicación también puede usarse e
 
 - La comprobación de contraseñas filtradas de Supabase requiere Pro y **está desactivada** por la decisión de mantener el plan gratuito.
 - CAPTCHA y MFA de la cuenta administradora **no están activados**. Requieren integración o configuración adicional; no se presentan como protecciones ya disponibles.
-- El instalador Windows no tiene certificado de editor. La APK conserva la clave heredada para actualizar las instalaciones existentes; distribuir a terceros o publicar en Play Store requiere preparar la firma correspondiente.
+- El instalador Windows no tiene certificado de editor. La 3.3.24 usa una clave nueva para la instalación fuera de Play Store.
 - Las sesiones persistentes y los backups de datos personales necesitan un dispositivo protegido. Las copias JSON no están cifradas.
 - La auditoría npm no incluye por sí sola el SDK Supabase distribuido como archivo, AndroidX ni el WebView del sistema. Cero avisos conocidos no significa ausencia garantizada de vulnerabilidades.
 
