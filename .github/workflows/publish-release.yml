@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +19,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;37.0.0'
       - name: Preparar y verificar el APK de producción
         shell: bash
         env:
@@ -29,7 +32,6 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           [[ "$(node -p 'require("./package.json").version')" == "$version" ]]
           apk="downloads/control-laboral-$version-android.apk"
-          sdkmanager 'build-tools;37.0.0'
           tools="$ANDROID_HOME/build-tools/37.0.0"
           if [[ ! -s "$apk" ]]; then
             if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ]]; then
