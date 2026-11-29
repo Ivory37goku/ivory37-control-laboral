@@ -2,7 +2,21 @@ plugins {
     id 'com.android.application'
 }
 
+def releaseKeystore = providers.environmentVariable('ANDROID_KEYSTORE_FILE')
+def releasePassword = providers.environmentVariable('ANDROID_KEYSTORE_PASSWORD')
+
 android {
+    signingConfigs {
+        if (releaseKeystore.isPresent()) {
+            release {
+                storeFile file(releaseKeystore.get())
+                storeType 'PKCS12'
+                storePassword releasePassword.get()
+                keyAlias 'control-laboral'
+                keyPassword releasePassword.get()
+            }
+        }
+    }
     namespace 'com.ivory37.controllaboral'
     compileSdk 36
     buildToolsVersion "37.0.0"
@@ -20,6 +34,9 @@ android {
     testBuildType 'audit'
     buildTypes {
         release {
+            if (releaseKeystore.isPresent()) {
+                signingConfig signingConfigs.release
+            }
             debuggable false
             jniDebuggable false
         }
