@@ -114,4 +114,85 @@ test('can restore a shift draft and distribute a payment across extras and milea
   const stored = await page.evaluate(key => JSON.parse(window.IVORY37Storage.getItem(key)), key);
   assert.equal(stored.jornadas.find(row => row.id === 'jornada-antigua').pagado_extras, true);
   assert.ok(stored.viajes.find(row => row.id === 'viaje').pagado);
+  await page.getByText('Historial de repartos', { exact: true }).click();
+  await page.locator('#income-splits').getByRole('button', { name: 'Deshacer reparto' }).click();
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  const reverted = await page.evaluate(key => JSON.parse(window.IVORY37Storage.getItem(key)), key);
+  assert.equal(reverted.jornadas.find(row => row.id === 'jornada-antigua').pagado_extras, false);
+  assert.equal(reverted.viajes.find(row => row.id === 'viaje').pagado, 0);
+});
+
+test('shows a weekly overnight shift, applies an overtime rule and records a month reopening', async t => {
+  const { page, url } = await openApp(t);
+  await page.addInitScript(({ key }) => {
+    if (localStorage.getItem(key + '_extra_test')) return;
+    localStorage.setItem(key + '_extra_test', '1');
+    localStorage.setItem(key, JSON.stringify({
+      jornadas: [{ id: 'noche', fecha: '2026-10-31', entrada: '22:00', salida: '04:00',
+        horas_normales: 6, estado: 'confirmado' }],
+      ausencias: [{ id: 'festivo', fecha: '2026-11-01', tipo: 'festivo', concepto: 'Festivo de prueba' }],
+      ajustes: [{ clave: 'auto_fichaje', valor: '0' }]
+    }));
+  }, { key });
+  await page.goto(url + '/#jornadas');
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  await page.getByText('Vista semanal', { exact: true }).click();
+  await page.locator('#week-reference').fill('2026-10-31');
+  const week = page.locator('#weekly-shifts');
+  await week.getByText(/2,00 h este día/).waitFor();
+  await week.getByText(/4,00 h este día/).waitFor();
+  await week.getByText(/domingo.*Festivo/i).waitFor();
+  await page.getByRole('button', { name: 'Regla de horas extra' }).click();
+  await page.locator('#rule-limit').fill('4');
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await week.getByRole('button', { name: 'Abrir jornada' }).first().click();
+  await page.getByRole('button', { name: 'Aplicar regla de extras' }).click();
+  assert.match(await page.locator('#f-extra').inputValue(), /^2(?:,00)?$/);
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await page.locator('[data-action="tab"][data-tab="pagos"]:visible').first().click();
+  await page.locator('#closing-month').fill('2026-10');
+  await page.getByRole('button', { name: 'Comparar con la nómina' }).click();
+  await page.locator('#compare-extras').fill('120');
+  await page.locator('#delta-extras').filter({ hasText: 'Diferencia' }).waitFor();
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Marcar mes revisado' }).click();
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Reabrir con motivo' }).click();
+  await page.locator('#review-reason').fill('Corregir el parte de horas');
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await page.getByText('Historial del cierre', { exact: true }).click();
+  await page.getByText(/Corregir el parte de horas/).waitFor();
+});
+
+test('reuses a mileage route, warns on a duplicate and includes the trip in its project', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  await page.goto(url + '/#viajes');
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  await page.locator('[data-action="new-trip"]:visible').first().click();
+  await page.locator('#t-concepto').fill('Almacén a obra');
+  await page.locator('#t-importe').fill('18');
+  await page.locator('#trip-km').fill('22,5');
+  await page.locator('#trip-project').fill('Obra del norte');
+  await page.locator('#trip-favorite').check();
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await page.locator('[data-action="new-trip"]:visible').first().click();
+  await page.locator('#trip-route').selectOption({ index: 1 });
+  assert.equal(await page.locator('#trip-km').inputValue(), '22,5');
+  await page.locator('#t-importe').fill('18');
+  await page.locator('#modal-save').click();
+  await page.locator('#trip-warning').filter({ hasText: 'Ya existe un viaje parecido' }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await page.locator('[data-action="tab"][data-tab="pagos"]:visible').first().click();
+  await page.getByText('Horas y viajes por obra o empresa', { exact: true }).click();
+  const project = page.locator('#monthly-closing .incident-row').filter({ hasText: 'Obra del norte' });
+  await project.waitFor();
+  assert.match(await project.textContent(), /22,5.* km.*18,00/);
 });

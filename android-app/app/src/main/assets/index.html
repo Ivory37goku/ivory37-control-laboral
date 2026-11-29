@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1015">
-  <meta name="app-version" content="3.3.29">
+  <meta name="app-version" content="3.3.30">
 <meta name="description" content="Control de jornadas, horas extra, viajes y nóminas. Funciona sin conexión y sincroniza tus dispositivos con tu cuenta.">
 <meta name="application-name" content="Control Laboral">
 <meta property="og:title" content="Control Laboral">
@@ -1914,7 +1914,7 @@ body::before {
 
       <!-- ============ JORNADAS ============ -->
       <section class="panel" data-tab-panel="jornadas" hidden>
-        <label class="field"><span>Filtrar por mes</span><input class="input" type="month" id="jornadas-month"></label><label class="field"><span>Empresa, obra o proyecto</span><input class="input" type="search" id="jornadas-project"></label><button class="btn ghost sm" type="button" data-action="save-shift-template">Crear plantilla de jornada</button><button class="btn ghost sm" type="button" data-action="export-project-hours">Exportar horas por proyecto</button>
+        <label class="field"><span>Filtrar por mes</span><input class="input" type="month" id="jornadas-month"></label><label class="field"><span>Empresa, obra o proyecto</span><input class="input" type="search" id="jornadas-project"></label><button class="btn ghost sm" type="button" data-action="save-shift-template">Crear plantilla de jornada</button><button class="btn ghost sm" type="button" data-action="extra-rule">Regla de horas extra</button><button class="btn ghost sm" type="button" data-action="export-project-hours">Exportar horas por proyecto</button>
         <header class="page-head">
           <div><p class="eyebrow">Registro</p><h1>Jornadas</h1></div>
           <div class="head-actions">
@@ -1925,6 +1925,13 @@ body::before {
           </div>
         </header>
         <p class="hint" style="margin:-10px 0 14px">Las jornadas provisionales no se incluyen en nóminas ni en importes pendientes hasta confirmarlas.</p>
+
+        <details class="card">
+          <summary>Vista semanal</summary>
+          <label class="field"><span>Elige un día de la semana</span><input class="input" type="date" id="week-reference"></label>
+          <p class="hint">En turnos nocturnos se muestran los minutos de cada fecha y sus tarifas. Las pausas sin hora registrada se indican aparte.</p>
+          <div id="weekly-shifts"></div>
+        </details>
 
         <article class="card" style="margin-bottom:16px">
           <div class="chart-head"><div><h2>Calendario e incidencias</h2><p class="hint" style="margin:3px 0 0">Registra descansos, vacaciones, bajas y festivos. No modifica jornadas ni calcula derechos salariales.</p></div><button class="btn ghost sm" type="button" data-action="new-calendar-entry"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg> Añadir fecha</button></div>
@@ -2006,6 +2013,7 @@ body::before {
           <article class="card">
             <div class="chart-head"><h2>Nóminas</h2><span class="badge muted">Automáticas y manuales</span></div>
             <button type="button" class="btn ghost sm" data-action="split-income">Repartir un ingreso</button>
+            <div id="income-splits"></div>
             <div class="list" id="payroll-list"></div>
           </article>
           <article class="card">

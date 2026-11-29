@@ -320,3 +320,10 @@
 .incident-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 0; }
 .incident-row p { margin: 0; }
 #review-queue summary { cursor: pointer; padding: 8px 0; }
+
+#weekly-shifts .row + .row { margin-top: 8px; }
+#weekly-shifts .row .main { min-width: 0; }
+#weekly-shifts .incident-row { justify-content: space-between; }
+#income-splits summary, #monthly-closing summary, [data-tab-panel="jornadas"] details > summary { cursor: pointer; padding-block: 8px; font-weight: 700; }
+#monthly-closing > details { margin-top: 12px; }
+#trip-warning:not(:empty) { color: var(--warn); }

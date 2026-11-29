@@ -1,4 +1,9 @@
 # Cambios
+## 3.3.30 — Control semanal, cobros y cierre mensual
+
+- Añade historial y deshacer repartos, comparación de nómina y cierre con motivo de reapertura.
+- Añade vista semanal, detalle nocturno por fecha, reglas de extras y trayectos habituales con resumen por obra.
+
 ## 3.3.29 — Incidencias, borradores y reparto de ingresos
 
 - Añade revisión de fichajes, desglose de horas y tarifas, recuperación de jornadas y reparto de cobros.
