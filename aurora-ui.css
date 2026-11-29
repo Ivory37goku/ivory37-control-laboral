@@ -165,3 +165,51 @@
   .period-bar meter { width: 100%; }
   .aurora-refined > .dash-overtime { margin-bottom: var(--dashboard-gap); }
 }
+
+/* Paleta de Gestión Clientes aplicada a fichajes, jornadas y pagos. */
+@media screen {
+  body.aurora-polished {
+    --bg:#0b1015;
+    --panel:#111a21;
+    --panel-raised:#16222b;
+    --text:#eef4f6;
+    --muted:#8fa4ae;
+    --line:rgba(130,205,225,.15);
+    --line-soft:rgba(130,205,225,.08);
+    --ok:#a6d94a;
+    --warn:#ffb53a;
+    --bad:#ff6b4a;
+    --radius:14px;
+    background:radial-gradient(900px 480px at 90% 0%,rgba(var(--brand-rgb),.09),transparent 65%),var(--bg);
+  }
+  body.aurora-polished :is(.sidebar,.tabbar) { background:#10171d; }
+  body.aurora-polished :is(.nav,.tabbar) button.active {
+    color:var(--brand);
+    background:linear-gradient(90deg,rgba(var(--brand-rgb),.17),transparent);
+    box-shadow:inset 3px 0 var(--brand);
+  }
+  body.aurora-polished .panel .card,
+  body.aurora-polished .modal-panel {
+    background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 42%),var(--panel);
+    border-color:var(--line);
+    border-radius:var(--radius);
+  }
+  body.aurora-polished .panel.aurora-refined .dash-hero {
+    background:radial-gradient(ellipse at 14% 0%,rgba(255,181,58,.13),transparent 65%),var(--panel-raised);
+    border-color:var(--line);
+  }
+  body.aurora-polished .aurora-refined .dash-hero-today {
+    background:var(--panel);
+    border-color:var(--line);
+  }
+  body.aurora-polished :is(.input,.field input,.field select,.field textarea) {
+    background:var(--bg);
+    border-color:var(--line);
+    color:var(--text);
+  }
+  body.aurora-polished :is(.row,.metric,.qa-btn) { border-color:var(--line); }
+  body.aurora-polished :is(.btn,.input,.nav button,.tabbar button):focus-visible {
+    outline:2px solid var(--brand);
+    outline-offset:3px;
+  }
+}

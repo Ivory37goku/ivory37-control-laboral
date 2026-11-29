@@ -2,8 +2,8 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.25';
-const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-stable-clock-in';
+const RELEASE_VERSION = '3.3.26';
+const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-basalt';
 const ASSETS = [
   './',
   './index.html',

@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.26 — Diseño unificado
+
+- Actualiza la paleta, la navegación y los formularios para que coincidan con Gestión Clientes y Creaciones.
+
 
 ## 3.3.25 — Avisos solo en días laborables
 

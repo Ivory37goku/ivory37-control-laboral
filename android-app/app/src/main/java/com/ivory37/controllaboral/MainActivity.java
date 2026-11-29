@@ -67,10 +67,10 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Window window = getWindow();
-        window.setStatusBarColor(Color.rgb(10, 15, 13));
-        window.setNavigationBarColor(Color.rgb(10, 15, 13));
+        window.setStatusBarColor(Color.rgb(11, 16, 21));
+        window.setNavigationBarColor(Color.rgb(11, 16, 21));
 
-        int background = Color.rgb(10, 15, 13);
+        int background = Color.rgb(11, 16, 21);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(background);
 
@@ -93,7 +93,7 @@ public final class MainActivity extends Activity {
         loading.addView(logo, new LinearLayout.LayoutParams(logoSize, logoSize));
         TextView loadingTitle = new TextView(this);
         loadingTitle.setText("Control Laboral");
-        loadingTitle.setTextColor(Color.rgb(245, 241, 230));
+        loadingTitle.setTextColor(Color.rgb(238, 244, 246));
         loadingTitle.setTextSize(25);
         loadingTitle.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         loadingTitle.setGravity(Gravity.CENTER);
@@ -105,7 +105,7 @@ public final class MainActivity extends Activity {
         loading.addView(loadingTitle, titleParams);
         TextView loadingSubtitle = new TextView(this);
         loadingSubtitle.setText("JORNADAS · NÓMINAS");
-        loadingSubtitle.setTextColor(Color.rgb(165, 175, 154));
+        loadingSubtitle.setTextColor(Color.rgb(143, 164, 174));
         loadingSubtitle.setTextSize(11);
         loadingSubtitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
@@ -253,7 +253,7 @@ public final class MainActivity extends Activity {
         if (showingLocalFailure) return;
         showingLocalFailure = true;
         String errorPage = "<!doctype html><html lang='es'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Error de carga</title>"
-                + "<body style='margin:0;background:#0a0f0d;color:#f5f1e6;font:16px sans-serif;padding:32px'><h1>No se pudo abrir Control Laboral</h1>"
+                + "<body style='margin:0;background:#0b1015;color:#eef4f6;font:16px sans-serif;padding:32px'><h1>No se pudo abrir Control Laboral</h1>"
                 + "<p>No se pudieron cargar los archivos instalados. Tus datos guardados se conservan.</p>"
                 + "<button onclick='location.reload()' style='padding:12px 18px;border:0;border-radius:10px;background:#a6d94a;color:#14200e;font-weight:bold'>Reintentar</button></body></html>";
         view.loadDataWithBaseURL("https://" + LOCAL_HOST + "/", errorPage, "text/html", "UTF-8", null);
