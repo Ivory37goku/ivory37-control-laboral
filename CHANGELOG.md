@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.28 — Nuevo resumen de jornada
+
+- Da prioridad al fichaje y a las acciones de jornada. La actividad del periodo queda debajo de los indicadores.
+
 ## 3.3.27 — Diseño unificado
 
 - Actualiza la paleta, la navegación y los formularios para que coincidan con Gestión Clientes y Creaciones.

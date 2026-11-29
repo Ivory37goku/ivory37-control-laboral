@@ -58,3 +58,19 @@ test('migrates a legacy snapshot, preserves existing dates and downloads numeric
   assert.doesNotMatch(sheet, /<f>/);
   assert.deepEqual(errors, []);
 });
+
+test('keeps the new clock panel first and can clock in from a narrow screen', async (t) => {
+  const { page, url } = await openApp(t, { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
+  await page.goto(url);
+  await page.getByRole('heading', { name: 'Resumen de tu jornada' }).waitFor();
+  const clock = page.getByRole('button', { name: 'Fichar entrada' });
+  const clockBox = await clock.boundingBox();
+  const periodBox = await page.locator('#dashboard-period').boundingBox();
+  assert.ok(clockBox && periodBox && clockBox.y + clockBox.height < periodBox.y);
+  assert.ok(clockBox.y + clockBox.height < 780);
+  assert.equal(await page.locator('#hero-today-hours').evaluate(el => getComputedStyle(el).color), 'rgb(255, 181, 58)');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await clock.click();
+  await page.getByRole('button', { name: 'Fichar salida' }).waitFor();
+  assert.equal(await page.locator('#hero-clock-state').getAttribute('data-state'), 'working');
+});
