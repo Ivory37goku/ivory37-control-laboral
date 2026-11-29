@@ -8,7 +8,7 @@
   window.IVORY37AppReady = false;
 
   const KEY = '工V龱尺ㄚ㇌7_data_v1';
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.24';
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.25';
   const backupTools = window.IVORY37BackupTools;
   const themeTools = window.IVORY37Theme;
   const NOTIF_KEY = '工V龱尺ㄚ㇌7_reminder';
@@ -174,9 +174,11 @@
     if (demoMode) return;
     if (window.AndroidBridge && typeof window.AndroidBridge.configureReminders === 'function' && data) {
       const schedule = scheduleWindow() || { startMin: 480, endMin: 960 }; const today = dateKey(new Date());
+      const holidays = [...new Set(data.ausencias.filter(item => item.tipo === 'festivo' && item.fecha >= today)
+        .map(item => item.fecha))];
       const shift = data.jornadas.find(row => row.fecha === today && !row.salida) || data.jornadas.find(row => row.fecha === today);
       window.AndroidBridge.configureReminders(JSON.stringify({ enabled: setting('reminders_enabled', '0') === '1',
-        start: schedule.startMin, end: schedule.endMin, date: today, entered: Boolean(shift && shift.entrada), exited: Boolean(shift && shift.salida) }));
+        start: schedule.startMin, end: schedule.endMin, date: today, holidays, entered: Boolean(shift && shift.entrada), exited: Boolean(shift && shift.salida) }));
     }
     const bridge = nativeStorageBridge();
     if (!bridge || typeof bridge.saveLocalStorage !== 'function') return;
@@ -2208,7 +2210,9 @@
     const now = new Date();
     const today = dateKey(now);
     const previous = dateKey(addDays(now, -1));
-    const workday = now.getDay() !== 0 && now.getDay() !== 6 && !calendarEntryOn(today);
+    const incidence = calendarEntryOn(today);
+    if (!window.IVORY37Reminders.allowsReminders(now.getDay(), incidence?.tipo)) return;
+    const workday = !incidence;
     const reminder = window.IVORY37Reminders.due(schedule, now.getHours() * 60 + now.getMinutes(),
       jornadaForDate(today), jornadaForDate(previous), workday);
     if (!reminder) return;

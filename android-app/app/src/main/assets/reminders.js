@@ -1,6 +1,10 @@
 (function (root) {
   'use strict';
 
+  function allowsReminders(weekday, incidenceType) {
+    return weekday !== 0 && weekday !== 6 && incidenceType !== 'festivo';
+  }
+
   function due(schedule, minute, today, previous, workday) {
     const within = (target) => minute >= target && minute < target + 30;
     if (schedule.overnight && within(schedule.endMin) && previous?.entrada && !previous.salida) {
@@ -16,5 +20,5 @@
     return null;
   }
 
-  root.IVORY37Reminders = { due };
+  root.IVORY37Reminders = { allowsReminders, due };
 })(typeof window === 'undefined' ? globalThis : window);

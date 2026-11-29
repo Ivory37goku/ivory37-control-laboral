@@ -2,7 +2,7 @@ name: Publicar instaladores finales
 
 on:
   push:
-    tags: ['v3.3.24']
+    tags: ['v3.3.25']
 
 permissions:
   contents: read
@@ -46,11 +46,11 @@ jobs:
           if ($uninstaller.Count -ne 1) { throw "No se encontró el desinstalador" }
           $uninstall = Start-Process -FilePath $uninstaller[0].FullName -ArgumentList "/S" -Wait -PassThru
           if ($uninstall.ExitCode -ne 0 -or (Test-Path $appPath)) { throw "No se completó la desinstalación" }
-          Copy-Item $installer[0].FullName "${{ runner.temp }}/control-laboral-3.3.24-windows.exe"
+          Copy-Item $installer[0].FullName "${{ runner.temp }}/control-laboral-3.3.25-windows.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: windows-release
-          path: ${{ runner.temp }}/control-laboral-3.3.24-windows.exe
+          path: ${{ runner.temp }}/control-laboral-3.3.25-windows.exe
           if-no-files-found: error
 
   publish:
@@ -69,11 +69,11 @@ jobs:
           path: release-assets
       - name: Publicar EXE y APK
         run: |
-          apk="downloads/control-laboral-3.3.24-android.apk"
-          exe="release-assets/control-laboral-3.3.24-windows.exe"
+          apk="downloads/control-laboral-3.3.25-android.apk"
+          exe="release-assets/control-laboral-3.3.25-windows.exe"
           test -s "$apk" && test -s "$exe"
-          gh release create "$GITHUB_REF_NAME" "$exe" "$apk" --verify-tag --latest --title "Control Laboral 3.3.24" --notes-file - <<'NOTES'
-          Versión completa basada en 3.3.23. Incluye el instalador Windows verificado y el APK Android de producción.
+          gh release create "$GITHUB_REF_NAME" "$exe" "$apk" --verify-tag --latest --title "Control Laboral 3.3.25" --notes-file - <<'NOTES'
+          Los avisos de fichaje se omiten en sábado, domingo y fechas marcadas como festivas. Incluye el instalador Windows verificado y el APK Android de producción.
 
-          El APK usa un certificado nuevo. Si Android rechaza instalarlo encima de tu copia anterior, exporta y comprueba tu copia de seguridad antes de desinstalar. Después, instala el APK y restaura los datos.
+          El APK conserva el certificado de la versión 3.3.24.
           NOTES

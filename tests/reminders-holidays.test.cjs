@@ -29,3 +29,11 @@ test('schedule reminders handle overnight shifts, holidays and the catch-up boun
   assert.equal(due(overnight, 1320, null, null, false), null);
   assert.deepEqual(due(overnight, 1329, null, null, true), { kind: 'entrada', time: '22:00', previous: false });
 });
+
+test('weekends and recorded holidays block every time of day', () => {
+  const { allowsReminders } = globalThis.IVORY37Reminders;
+  assert.equal(allowsReminders(6), false);
+  assert.equal(allowsReminders(0), false);
+  assert.equal(allowsReminders(3, 'festivo'), false);
+  assert.equal(allowsReminders(3), true);
+});

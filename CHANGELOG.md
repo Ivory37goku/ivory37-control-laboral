@@ -1,5 +1,9 @@
 # Cambios
 
+## 3.3.25 — Avisos solo en días laborables
+
+- Silencia los recordatorios de fichaje en sábado, domingo y festivos anotados en el calendario, incluso con Android cerrado.
+
 ## 3.3.24 — Informes Excel y festivos del BOE
 
 - Exportación XLSX y calendario BOE de 2026 y 2027 incorporados a la base 3.3.23.
