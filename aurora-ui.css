@@ -316,3 +316,7 @@
     .shift-readout { grid-template-columns:62px minmax(0,1fr); }
   }
 }
+
+.incident-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 0; }
+.incident-row p { margin: 0; }
+#review-queue summary { cursor: pointer; padding: 8px 0; }

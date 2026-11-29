@@ -8,7 +8,7 @@
   window.IVORY37AppReady = false;
 
   const KEY = '工V龱尺ㄚ㇌7_data_v1';
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.28';
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.29';
   const backupTools = window.IVORY37BackupTools;
   const themeTools = window.IVORY37Theme;
   const NOTIF_KEY = '工V龱尺ㄚ㇌7_reminder';
@@ -647,17 +647,56 @@
     }
   }
 
+  function shiftIncidents(rows) {
+    const counts = new Map();
+    const overlapping = new Set();
+    const intervals = [];
+    for (const row of rows) {
+      counts.set(row.fecha, (counts.get(row.fecha) || 0) + 1);
+      const start = Date.parse(row.fecha + 'T' + row.entrada + ':00Z');
+      const duration = row.entrada && row.salida ? minutesBetween(row.entrada, row.salida) : 0;
+      if (Number.isFinite(start) && duration > 0) intervals.push({ row, start, end: start + duration * 60000 });
+    }
+    intervals.sort((a, b) => a.start - b.start);
+    let latest;
+    for (const entry of intervals) {
+      if (latest && latest.end > entry.start) {
+        overlapping.add(latest.row);
+        overlapping.add(entry.row);
+      }
+      if (!latest || entry.end > latest.end) latest = entry;
+    }
+    const now = new Date();
+    const yesterday = dateKey(addDays(now, -1));
+    return rows.map(row => {
+      const reasons = [];
+      if (row.estado === 'provisional') reasons.push('provisional');
+      if (row.entrada && !row.salida && row.fecha < yesterday) reasons.push('sin fichaje de salida');
+      if (row.pausa_desde && (row.salida || row.fecha < yesterday)) reasons.push('pausa sin cerrar');
+      if (overlapping.has(row)) reasons.push('horario solapado');
+      else if (counts.get(row.fecha) > 1) reasons.push('varios registros en el día');
+      if (shiftCrossesClockChange(row)) reasons.push('cruza un cambio de hora local');
+      return { row, reasons };
+    }).filter(issue => issue.reasons.length).sort((a, b) => b.row.fecha.localeCompare(a.row.fecha));
+  }
+
+  function incidentRows(incidents) {
+    return incidents.map(({ row, reasons }) => '<div class="incident-row"><p><strong>' +
+      esc(fmtDate(row.fecha)) + '</strong> · ' + esc(reasons.join(', ')) +
+      '</p><button class="btn ghost sm" type="button" data-action="edit-jornada" data-id="' + esc(row.id) +
+      '">Corregir jornada</button></div>').join('');
+  }
+
   function renderReviewQueue() {
     const host = $('#review-queue');
     if (!host) return;
-    const counts = new Map();
-    for (const row of data.jornadas) counts.set(row.fecha, (counts.get(row.fecha) || 0) + 1);
-    const rows = data.jornadas.filter(row => row.estado === 'provisional' || (row.entrada && !row.salida) || counts.get(row.fecha) > 1).sort((a, b) => b.fecha.localeCompare(a.fecha));
+    const incidents = shiftIncidents(data.jornadas);
     const unpaidTrips = data.viajes.filter(row => !row.pagado).length;
-    host.hidden = !rows.length && !unpaidTrips;
-    host.innerHTML = '<h2>Pendientes</h2>'
-      + rows.slice(0, 8).map(row => '<p><button class="btn ghost sm" type="button" data-action="edit-jornada" data-id="' + esc(row.id) + '">' + esc(fmtDate(row.fecha)) + ' · ' + (row.entrada && !row.salida ? 'Sin salida' : counts.get(row.fecha) > 1 ? 'Varios registros' : 'Provisional') + '</button></p>').join('')
-      + (unpaidTrips ? '<button class="btn ghost sm" type="button" data-action="tab" data-tab="viajes">' + unpaidTrips + ' viajes pendientes de cobro</button>' : '');
+    host.hidden = !incidents.length && !unpaidTrips;
+    host.innerHTML = '<h2>Incidencias de fichaje</h2>' +
+      (incidents.length ? '<details><summary>' + incidents.length + ' jornadas por revisar</summary>' +
+        incidentRows(incidents) + '</details>' : '<p class="muted">No hay incidencias de fichaje.</p>') +
+      (unpaidTrips ? '<button class="btn ghost sm" type="button" data-action="tab" data-tab="viajes">' + unpaidTrips + ' viajes pendientes de cobro</button>' : '');
   }
 
   function renderDashboard() {
@@ -938,18 +977,19 @@
     const summary = monthlyFigures(month);
     const { stats, rows, trips, expected, received, cash } = summary;
     const comparison = comparisonMonth ? monthlyFigures(comparisonMonth) : null;
-    const review = rows.map(row => {
-      const reasons = [];
-      if (row.estado === 'provisional') reasons.push('provisional');
-      if (row.entrada && !row.salida) reasons.push('sin salida');
-      if (rows.some(other => other !== row && other.fecha === row.fecha)) reasons.push('varios registros en el día');
-      if (shiftCrossesClockChange(row)) reasons.push('cruza un cambio de hora local');
-      return { row, reasons };
-    }).filter(item => item.reasons.length);
+    const review = shiftIncidents(data.jornadas).filter(issue => issue.row.fecha.startsWith(month));
     host.innerHTML = '<div class="page-head"><div><h2>Cierre mensual</h2><p class="muted">Importes por mes trabajado</p></div><label class="field"><span>Mes</span><input class="input" type="month" id="closing-month" value="' + esc(month) + '"></label></div>'
       + '<div class="form-grid">' + [['Días registrados', stats.days], ['Horas normales', fmtHours(stats.normal)], ['Horas extra', fmtHours(stats.extra)], ['Viajes y dietas', fmtMoney(trips.reduce((sum, row) => sum + row.importe, 0))], ['Previsto', fmtMoney(expected)], ['Cobrado por este trabajo', fmtMoney(received)], ['Ingresado en este mes', fmtMoney(cash)], ['Diferencia', fmtMoney(round2(expected - received))]].map(([label, value]) => '<div class="row"><span>' + label + '</span><strong>' + esc(value) + '</strong></div>').join('') + '</div>'
-      + '<h3>Jornadas por revisar</h3>' + (review.length ? review.map(({ row, reasons }) => '<button type="button" class="btn ghost sm" data-action="edit-jornada" data-id="' + esc(row.id) + '">' + esc(fmtDate(row.fecha) + ' · ' + reasons.join(', ')) + '</button>').join(' ') : '<p class="muted">Sin jornadas abiertas, provisionales o repetidas.</p>')
-      + '<details><summary>Desglose de jornadas y tarifas</summary>' + rows.map(row => '<p><button type="button" class="btn ghost sm" data-action="edit-jornada" data-id="' + esc(row.id) + '">' + esc(fmtDate(row.fecha)) + '</button> ' + esc(fmtHours(row.horas_normales) + ' × ' + fmtMoney(rateOn(row.fecha, 'normal')) + ' · ' + fmtHours(row.horas_extra) + ' extra × ' + fmtMoney(rateOn(row.fecha, 'extra'))) + '</p>').join('') + '</details>';
+      + '<h3>Jornadas por revisar</h3>' + (review.length ? incidentRows(review) : '<p class="muted">Sin incidencias en este mes.</p>')
+      + '<details><summary>Cómo se calculan las horas y los importes</summary>' + rows.map(row => {
+        const normalRate = rateOn(row.fecha, 'normal');
+        const extraRate = rateOn(row.fecha, 'extra');
+        const extra = hoursToBill(row);
+        return '<div class="incident-row"><button type="button" class="btn ghost sm" data-action="edit-jornada" data-id="' + esc(row.id) + '">' +
+          esc(fmtDate(row.fecha)) + '</button><p>' + esc(fmtHours(row.horas_normales) + ' × ' + fmtMoney(normalRate) +
+          ' = ' + fmtMoney(round2(row.horas_normales * normalRate)) + ' de horas normales · ' + fmtHours(extra) +
+          ' × ' + fmtMoney(extraRate) + ' = ' + fmtMoney(round2(extra * extraRate)) + ' de extras facturables') + '</p></div>';
+      }).join('') + '</details>';
     host.insertAdjacentHTML('beforeend', '<label class="field"><span>Comparar con otro mes</span><input class="input" type="month" id="closing-compare" value="' + esc(comparisonMonth) + '"></label>'
       + (comparison ? '<p><strong>' + esc(fmtMonth(comparisonMonth)) + '</strong> · ' + esc(fmtHours(comparison.stats.normal + comparison.stats.extra) + ' trabajadas · ' + fmtMoney(comparison.received) + ' cobrados · ' + fmtMoney(round2(comparison.expected - comparison.received)) + ' de diferencia') + '</p>' : '')
       + '<button class="btn ghost sm" type="button" data-action="export-closing">Guardar paquete del mes</button> <button class="btn ghost sm" type="button" data-action="month-correction">Añadir corrección al mes</button>');
@@ -1089,6 +1129,69 @@
         return false;
       } : null
     });
+  }
+
+  function splitIncomeModal() {
+    const pendingPayrolls = () => effectivePayments().filter(row =>
+      row.tipo === 'nomina_auto' && !row.confirmado && round2(row.importe - paidPayroll(row)) > 0);
+    const pendingItems = () => [
+      ...data.jornadas.filter(row => row.estado === 'confirmado' && !row.pagado_extras && hoursToBill(row) > 0)
+        .map(row => ({ key: 'extra:' + row.id, amount: round2(hoursToBill(row) * rateOn(row.fecha, 'extra')), row, extra: true })),
+      ...data.viajes.filter(row => !row.pagado && row.importe > 0)
+        .map(row => ({ key: 'trip:' + row.id, amount: round2(row.importe), row, extra: false }))
+    ].filter(item => item.amount > 0);
+    const initial = pendingItems();
+    const options = pendingPayrolls().map(row => '<option value="' + esc(row.id) + '">' +
+      esc(row.concepto + ' · ' + fmtMoney(round2(row.importe - paidPayroll(row))) + ' pendiente') + '</option>').join('');
+    openModal({
+      title: 'Repartir un ingreso', saveText: 'Registrar reparto',
+      body: '<p>Aplica una parte del ingreso a nómina y marca las horas extra o viajes que el ingreso cubre por completo.</p>' +
+        '<div class="form-grid"><label class="field"><span>Fecha de cobro</span><input class="input" id="split-date" type="date" value="' + dateKey(new Date()) + '"></label>' +
+        '<label class="field"><span>Importe total recibido</span><input class="input" id="split-total" inputmode="decimal"></label>' +
+        '<label class="field"><span>Nómina</span><select class="input" id="split-payroll"><option value="">Sin abono</option>' + options + '</select></label>' +
+        '<label class="field"><span>Importe para nómina</span><input class="input" id="split-payroll-amount" inputmode="decimal" value="0"></label></div>' +
+        '<fieldset><legend>Extras y viajes cobrados</legend>' + initial.map(item => '<label class="incident-row"><input type="checkbox" data-split-item="' + esc(item.key) +
+          '"> ' + esc(fmtDate(item.row.fecha) + ' · ' + (item.extra ? 'Horas extra' : item.row.concepto || 'Viaje') + ' · ' + fmtMoney(item.amount)) + '</label>').join('') + '</fieldset>' +
+        '<p id="split-progress" aria-live="polite"></p>',
+      onSave() {
+        const date = $('#split-date').value;
+        const received = round2(num($('#split-total').value, -1));
+        const payrollAmount = round2(num($('#split-payroll-amount').value, -1));
+        const payrollId = $('#split-payroll').value;
+        const payroll = pendingPayrolls().find(row => String(row.id) === payrollId);
+        const current = new Map(pendingItems().map(item => [item.key, item]));
+        const selected = Array.from(document.querySelectorAll('[data-split-item]:checked'), input => current.get(input.dataset.splitItem));
+        if (selected.some(item => !item || item.amount !== initial.find(old => old.key === item.key)?.amount)) {
+          toast('Un concepto cambió. Vuelve a abrir el reparto.', 'warn'); return false;
+        }
+        if (!isDateKey(date) || received <= 0 || payrollAmount < 0 || (payrollAmount > 0 &&
+          (!payroll || payrollAmount > round2(payroll.importe - paidPayroll(payroll))))) {
+          toast('Comprueba la fecha, los importes y el saldo de la nómina.', 'error'); return false;
+        }
+        const assigned = round2(payrollAmount + selected.reduce((sum, item) => sum + item.amount, 0));
+        if (assigned !== received) {
+          toast('Reparte exactamente ' + fmtMoney(received) + '. Has asignado ' + fmtMoney(assigned) + '.', 'warn'); return false;
+        }
+        if (payrollAmount > 0) {
+          payroll.abonos = [...(payroll.abonos || []), { id: uid(), fecha: date, importe: payrollAmount }];
+          payroll.manual_edit = true;
+        }
+        for (const item of selected) {
+          if (item.extra) Object.assign(item.row, { pagado_extras: true, fecha_pago_extras: date });
+          else Object.assign(item.row, { pagado: 1, fecha_pago: date });
+        }
+        return persist('Ingreso repartido: ' + fmtMoney(assigned));
+      }
+    });
+    const report = () => {
+      const chosen = [...document.querySelectorAll('[data-split-item]:checked')].map(input => input.dataset.splitItem);
+      const assigned = round2(num($('#split-payroll-amount').value, 0) +
+        initial.filter(item => chosen.includes(item.key)).reduce((sum, item) => sum + item.amount, 0));
+      $('#split-progress').textContent = 'Asignado: ' + fmtMoney(assigned) + ' · Por repartir: ' +
+        fmtMoney(round2(num($('#split-total').value, 0) - assigned));
+    };
+    document.querySelectorAll('#split-total, #split-payroll-amount, [data-split-item]').forEach(input => input.addEventListener('input', report));
+    report();
   }
 
   function renderPagos() {
@@ -1584,6 +1687,38 @@
     });
   }
 
+  const shiftDraftStorage = () => demoMode ? localStorage : window.localStorage;
+  function shiftDraftKey(id) { return KEY + '_shift_draft_' + (id || 'new'); }
+
+  function wireShiftDraft(id, item) {
+    const body = $('#modal-body');
+    if (!body) return;
+    const base = JSON.stringify([item.fecha, item.entrada, item.salida, item.horas_normales, item.horas_extra, item.descanso_minutos, item.estado, item.notas, item.interrupciones, item.proyectos]);
+    const key = shiftDraftKey(id);
+    const fields = [...body.querySelectorAll('input[id], textarea[id], select[id]')].filter(input => input.id !== 'choose-template');
+    let saved;
+    try { saved = JSON.parse(shiftDraftStorage().getItem(key) || 'null'); } catch (_) { /* Drafts are optional. */ }
+    const capture = () => {
+      try { shiftDraftStorage().setItem(key, JSON.stringify({ base, values: Object.fromEntries(fields.map(input => [input.id, input.value])) })); }
+      catch (_) { /* The main form still works. */ }
+    };
+    if (saved?.base === base && saved.values) {
+      const button = document.createElement('button');
+      button.className = 'btn ghost sm';
+      button.type = 'button';
+      button.textContent = 'Recuperar borrador de jornada';
+      body.prepend(button);
+      button.addEventListener('click', () => {
+        for (const input of fields) if (typeof saved.values[input.id] === 'string') input.value = saved.values[input.id];
+        capture();
+        button.remove();
+      });
+    }
+    for (const field of fields) field.addEventListener('input', capture);
+    body.querySelectorAll('#calc-hours, #apply-shift-template, #choose-template').forEach(control =>
+      control.addEventListener(control.tagName === 'SELECT' ? 'change' : 'click', () => queueMicrotask(capture)));
+  }
+
   function jornadaModal(id) {
     if (id == null || id === '') {
       const existingToday = jornadaForDate(dateKey(new Date()));
@@ -1677,7 +1812,14 @@
           if (j.salida) delete j.pausa_desde;
           if (extrasChanged) { j.pagado_extras = false; j.fecha_pago_extras = ''; }
         } else data.jornadas.push({ id: uid(), pagado_extras: false, fecha_pago_extras: '', creado: new Date().toISOString(), ...payload, auto: false, backfill: false });
-        return persist(isNew ? 'Jornada creada' : 'Jornada actualizada');
+        const finish = saved => {
+          if (saved) {
+            try { shiftDraftStorage().removeItem(shiftDraftKey(id)); } catch (_) { /* Optional draft storage. */ }
+          }
+          return saved;
+        };
+        const saved = persist(isNew ? 'Jornada creada' : 'Jornada actualizada');
+        return saved && typeof saved.then === 'function' ? saved.then(finish) : finish(saved);
       },
       onDelete: record ? () => {
         const current = editableRecord('jornadas', id);
@@ -1687,6 +1829,7 @@
         return persist('Jornada eliminada');
       } : null
     });
+    wireShiftDraft(id, item);
     $('#choose-template')?.addEventListener('change', event => {
       const chosen = event.target.value === '' ? null : templates[Number(event.target.value)];
       if (!chosen) return;
@@ -1896,7 +2039,7 @@
   function pendingModal() {
     const unpaidExtras = data.jornadas.filter((j) => j.estado === 'confirmado' && hoursToBill(j) > 0 && !j.pagado_extras); const extraHours = round2(unpaidExtras.reduce((sum, j) => sum + hoursToBill(j), 0)); const extraTotal = round2(unpaidExtras.reduce((sum, j) => sum + hoursToBill(j) * rateOn(j.fecha, 'extra'), 0));
     const pendingTrips = data.viajes.filter((v) => !v.pagado); const tripTotal = round2(pendingTrips.reduce((sum, v) => sum + v.importe, 0));
-    const pendingPayrolls = effectivePayments().filter((p) => p.tipo === 'nomina_auto' && !p.confirmado); const payrollTotal = round2(pendingPayrolls.reduce((sum, p) => sum + p.importe, 0));
+    const pendingPayrolls = effectivePayments().filter((p) => p.tipo === 'nomina_auto' && !p.confirmado && p.importe > paidPayroll(p)); const payrollTotal = round2(pendingPayrolls.reduce((sum, p) => sum + p.importe - paidPayroll(p), 0));
     const total = round2(payrollTotal + extraTotal + tripTotal);
     const rows = [
       { label: 'Nóminas sin confirmar', detail: pendingPayrolls.length === 1 ? '1 nómina' : pendingPayrolls.length + ' nóminas', value: payrollTotal },
@@ -2322,6 +2465,7 @@
         break;
       }
       case 'compensate-extra': compensateExtra(id); break;
+      case 'split-income': splitIncomeModal(); break;
       case 'mark-extra-paid': { const j = data.jornadas.find((x) => String(x.id) === String(id)); if (j && hoursToBill(j) > 0) { j.pagado_extras = true; j.fecha_pago_extras = dateKey(new Date()); persist('Extras pagadas'); } break; }
       case 'mark-extra-unpaid': { const j = data.jornadas.find((x) => String(x.id) === String(id)); if (j) { j.pagado_extras = false; j.fecha_pago_extras = ''; persist('Extras a pendiente'); } break; }
       case 'edit-extra-payment': extraPaymentModal(el.dataset.month); break;

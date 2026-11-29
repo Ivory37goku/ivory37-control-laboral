@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.29 — Incidencias, borradores y reparto de ingresos
+
+- Añade revisión de fichajes, desglose de horas y tarifas, recuperación de jornadas y reparto de cobros.
+
 ## 3.3.28 — Nuevo resumen de jornada
 
 - Da prioridad al fichaje y a las acciones de jornada. La actividad del periodo queda debajo de los indicadores.
