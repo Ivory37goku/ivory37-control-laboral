@@ -1,5 +1,5 @@
 # Cambios
-## 3.3.26 — Diseño unificado
+## 3.3.27 — Diseño unificado
 
 - Actualiza la paleta, la navegación y los formularios para que coincidan con Gestión Clientes y Creaciones.
 
