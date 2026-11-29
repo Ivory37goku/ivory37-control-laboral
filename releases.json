@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "repository": "Ivory37goku/ivory37-control-laboral",
+  "releases": [
+    {
+      "tag_name": "v3.3.30",
+      "published_at": "2026-11-29T18:58:33Z",
+      "body": "**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.29...v3.3.30",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.30-android.apk",
+          "state": "uploaded",
+          "size": 1324967,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.30/control-laboral-3.3.30-android.apk"
+        },
+        {
+          "name": "control-laboral-3.3.30-windows.exe",
+          "state": "uploaded",
+          "size": 121670607,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.30/control-laboral-3.3.30-windows.exe"
+        }
+      ]
+    },
+    {
+      "tag_name": "v3.3.29",
+      "published_at": "2026-11-29T18:01:03Z",
+      "body": "**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.28...v3.3.29",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.29-android.apk",
+          "state": "uploaded",
+          "size": 1320871,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.29/control-laboral-3.3.29-android.apk"
+        },
+        {
+          "name": "control-laboral-3.3.29-windows.exe",
+          "state": "uploaded",
+          "size": 121665538,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.29/control-laboral-3.3.29-windows.exe"
+        }
+      ]
+    },
+    {
+      "tag_name": "v3.3.28",
+      "published_at": "2026-11-29T13:33:40Z",
+      "body": "**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.27...v3.3.28",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.28-android.apk",
+          "state": "uploaded",
+          "size": 1316775,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.28/control-laboral-3.3.28-android.apk"
+        },
+        {
+          "name": "control-laboral-3.3.28-windows.exe",
+          "state": "uploaded",
+          "size": 121663785,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.28/control-laboral-3.3.28-windows.exe"
+        }
+      ]
+    },
+    {
+      "tag_name": "v3.3.27",
+      "published_at": "2026-11-29T13:23:18Z",
+      "body": "**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.26...v3.3.27",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.27-android.apk",
+          "state": "uploaded",
+          "size": 1316775,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.27/control-laboral-3.3.27-android.apk"
+        },
+        {
+          "name": "control-laboral-3.3.27-windows.exe",
+          "state": "uploaded",
+          "size": 121663165,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.27/control-laboral-3.3.27-windows.exe"
+        }
+      ]
+    },
+    {
+      "tag_name": "v3.3.25",
+      "published_at": "2026-11-29T08:06:31Z",
+      "body": "Los avisos de fichaje se omiten en sábado, domingo y fechas marcadas como festivas. Incluye el instalador Windows verificado y el APK Android de producción.\n\nEl APK conserva el certificado de la versión 3.3.24.\n",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.25-android.apk",
+          "state": "uploaded",
+          "size": 1316775,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.25/control-laboral-3.3.25-android.apk"
+        },
+        {
+          "name": "control-laboral-3.3.25-windows.exe",
+          "state": "uploaded",
+          "size": 121662659,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.25/control-laboral-3.3.25-windows.exe"
+        }
+      ]
+    },
+    {
+      "tag_name": "v3.3.24",
+      "published_at": "2026-11-28T21:45:58Z",
+      "body": "Versión completa basada en 3.3.23. Incluye el instalador Windows verificado y el APK Android de producción.\n\nEl APK usa un certificado nuevo. Si Android rechaza instalarlo encima de tu copia anterior, exporta y comprueba tu copia de seguridad antes de desinstalar. Después, instala el APK y restaura los datos.\n",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.24-android.apk",
+          "state": "uploaded",
+          "size": 1312679,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.24/control-laboral-3.3.24-android.apk"
+        },
+        {
+          "name": "control-laboral-3.3.24-windows.exe",
+          "state": "uploaded",
+          "size": 121662613,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.24/control-laboral-3.3.24-windows.exe"
+        }
+      ]
+    },
+    {
+      "tag_name": "v3.3.13",
+      "published_at": "2026-11-28T21:32:13Z",
+      "body": "Incluye exportación Excel, calendario BOE, almacenamiento IndexedDB en la PWA y recordatorios por horario. Compilación de la rama main 3.3.13, anterior a los instaladores de referencia 3.3.23.\n\n- **Windows (.exe):** instalador de esta compilación.\n\n[Compilación Windows](https://github.com/Ivory37goku/ivory37-control-laboral/actions/runs/46191153363)\n",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.13-windows.exe",
+          "state": "uploaded",
+          "size": 121638354,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.13/control-laboral-3.3.13-windows.exe"
+        }
+      ]
+    },
+    {
+      "tag_name": "v2.2.5",
+      "published_at": "2026-11-07T13:00:19Z",
+      "body": "Cobrado, A cobrar, Horas extra y Valor extras. A cobrar = extras + viajes; la nómina sin confirmar va aparte en Pagos. Gráfica de horas extra con eje 0–450, barras y total a cobrar. README y licencia MIT actualizados.",
+      "assets": []
+    },
+    {
+      "tag_name": "v2.2.1",
+      "published_at": "2026-11-07T12:29:37Z",
+      "body": "Migración de backups antiguos (app_logo, nombre, claves duplicadas), limpieza segura de autogeneradas y gráfico de pendientes sin meses vacíos. Verificado con un backup real de 230 jornadas.",
+      "assets": []
+    }
+  ]
+}
