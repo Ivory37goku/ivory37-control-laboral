@@ -2,12 +2,12 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.30';
+const RELEASE_VERSION = '3.3.31';
 const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-resumen-fichaje';
 const ASSETS = [
   './',
   './index.html',
-  './aurora-ui.css',
+  './aurora-ui.css?v=' + RELEASE_VERSION,
   './app.js',
   './vendor/fflate.js',
   './holidays.js',
@@ -37,7 +37,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (event) => {

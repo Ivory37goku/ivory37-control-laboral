@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1015">
-  <meta name="app-version" content="3.3.30">
+  <meta name="app-version" content="3.3.31">
 <meta name="description" content="Control de jornadas, horas extra, viajes y nóminas. Funciona sin conexión y sincroniza tus dispositivos con tu cuenta.">
 <meta name="application-name" content="Control Laboral">
 <meta property="og:title" content="Control Laboral">
@@ -1650,7 +1650,7 @@ body::before {
 @media(max-width:360px){.aurora-refined #hero-manual-action .i{display:none}.aurora-refined .today-clock-actions .btn{white-space:normal;font-size:11px}}
 
 </style>
-<link rel="stylesheet" href="./aurora-ui.css">
+<link rel="stylesheet" href="./aurora-ui.css?v=3.3.31">
 </head>
 <body class="aurora-polished">
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -1768,23 +1768,23 @@ body::before {
         </div>
 
         <section class="dash-metrics" aria-label="Indicadores de cobro y horas">
-          <article class="card dash-metric" style="--tone:var(--brand)">
+          <article class="card dash-metric finance-collected">
             <div class="dash-metric-head"><span class="kpi-mini-icon"><svg class="i" aria-hidden="true"><use href="#i-wallet"></use></svg></span><h2>Cobrado</h2></div>
             <strong id="kpi-collected">0,00 €</strong>
             <div class="kpi-hero-spark" id="kpi-hero-spark" aria-hidden="true"></div>
           </article>
-          <article class="card dash-metric" style="--tone:#ffb53a">
+          <article class="card dash-metric finance-pending">
             <div class="dash-metric-head"><span class="kpi-mini-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"></use></svg></span><h2>Pendiente</h2></div>
             <strong id="kpi-pending">0,00 €</strong>
             <button class="kpi-link" type="button" data-action="pending-detail">Ver desglose</button>
           </article>
-          <article class="card dash-metric" style="--tone:#2de2c8">
+          <article class="card dash-metric finance-overtime">
             <div class="dash-metric-head"><span class="kpi-mini-icon"><svg class="i" aria-hidden="true"><use href="#i-bolt"></use></svg></span><h2>Horas extra</h2></div>
             <strong id="kpi-extra">0,00 h</strong>
             <small>Confirmadas</small>
             <span class="flag" id="kpi-est-flag" hidden>Estimación activa</span>
           </article>
-          <article class="card dash-metric" style="--tone:#eef4f6">
+          <article class="card dash-metric finance-overtime-value">
             <div class="dash-metric-head"><span class="kpi-mini-icon"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg></span><h2>Valor de extras</h2></div>
             <strong id="kpi-extra-value">0,00 €</strong>
             <small>Según tarifa histórica</small>
@@ -1992,17 +1992,17 @@ body::before {
         </header>
 
         <div class="kpis">
-          <article class="card kpi" style="--tone:#f87171">
+          <article class="card kpi finance-payroll">
             <div class="kpi-top"><span>Nóminas pendientes</span><span class="kpi-ico"><svg class="i"><use href="#i-clock"></use></svg></span></div>
             <strong id="sum-pending-payrolls">0,00 €</strong>
             <small id="sum-pending-payrolls-sub">—</small>
           </article>
-          <article class="card kpi" style="--tone:#fbbf24">
+          <article class="card kpi finance-overtime">
             <div class="kpi-top"><span>Extras pendientes</span><span class="kpi-ico"><svg class="i"><use href="#i-bolt"></use></svg></span></div>
             <strong id="sum-pending-extras">0,00 €</strong>
             <small id="sum-pending-extras-sub">—</small>
           </article>
-          <article class="card kpi" style="--tone:#34d399">
+          <article class="card kpi finance-collected">
             <div class="kpi-top"><span>Cobrado</span><span class="kpi-ico"><svg class="i"><use href="#i-check"></use></svg></span></div>
             <strong id="sum-paid">0,00 €</strong>
             <small>Nóminas + extras + viajes</small>
@@ -2010,13 +2010,13 @@ body::before {
         </div>
 
         <div class="grid-2">
-          <article class="card">
+          <article class="card payment-detail finance-payroll">
             <div class="chart-head"><h2>Nóminas</h2><span class="badge muted">Automáticas y manuales</span></div>
             <button type="button" class="btn ghost sm" data-action="split-income">Repartir un ingreso</button>
             <div id="income-splits"></div>
             <div class="list" id="payroll-list"></div>
           </article>
-          <article class="card">
+          <article class="card payment-detail finance-overtime">
             <div class="chart-head"><h2>Horas extra</h2><span class="badge muted" id="extras-total">—</span></div>
             <div class="list" id="extras-list"></div>
           </article>

@@ -300,6 +300,7 @@
   body.aurora-polished .panel.aurora-refined .dash-metric:first-child {
     min-height:0;
     background:var(--panel);
+    background:color-mix(in srgb,var(--panel) 86%,var(--tone));
     border:1px solid var(--line);
     border-top:2px solid var(--tone);
   }
@@ -327,3 +328,30 @@
 #income-splits summary, #monthly-closing summary, [data-tab-panel="jornadas"] details > summary { cursor: pointer; padding-block: 8px; font-weight: 700; }
 #monthly-closing > details { margin-top: 12px; }
 #trip-warning:not(:empty) { color: var(--warn); }
+
+
+.finance-collected { --tone:#b4e86a; }
+.finance-pending { --tone:#ffc067; }
+.finance-overtime { --tone:#43e4d3; }
+.finance-overtime-value { --tone:#d8b5ff; }
+.finance-payroll { --tone:#8ab9ff; }
+
+body.aurora-polished .aurora-refined .dash-metric-head .kpi-mini-icon {
+  color:var(--tone);
+  background:color-mix(in srgb,var(--tone) 16%,transparent);
+}
+
+.panel[data-tab-panel="pagos"] :is(.kpi,.payment-detail) {
+  border-top:2px solid var(--tone);
+}
+.panel[data-tab-panel="pagos"] .kpi {
+  background:var(--panel);
+  background:color-mix(in srgb,var(--panel) 86%,var(--tone));
+}
+.panel[data-tab-panel="pagos"] :is(.kpi > strong,.payment-detail h2) { color:var(--tone); }
+.panel[data-tab-panel="pagos"] .kpi-top span:first-child { white-space:normal; }
+.panel[data-tab-panel="pagos"] .kpi-ico { flex-shrink:0; }
+
+.aurora-refined .cash-payroll { background:#8ab9ff; }
+.aurora-refined .cash-extras { background:#43e4d3; }
+.aurora-refined .cash-trips { background:#ff9a86; }

@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.31 — Indicadores de horas y pagos
+
+- Diferencia los indicadores del resumen y de Pagos con colores propios y aplica la misma paleta a la gráfica de flujo de caja.
+
 ## 3.3.30 — Control semanal, cobros y cierre mensual
 
 - Añade historial y deshacer repartos, comparación de nómina y cierre con motivo de reapertura.
