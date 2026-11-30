@@ -341,10 +341,10 @@ body.aurora-polished .aurora-refined .dash-metric-head .kpi-mini-icon {
   background:color-mix(in srgb,var(--tone) 16%,transparent);
 }
 
-.panel[data-tab-panel="pagos"] :is(.kpi,.payment-detail) {
+body.aurora-polished .panel[data-tab-panel="pagos"] .card:is(.kpi,.payment-detail) {
   border-top:2px solid var(--tone);
 }
-.panel[data-tab-panel="pagos"] .kpi {
+body.aurora-polished .panel[data-tab-panel="pagos"] .card.kpi {
   background:var(--panel);
   background:color-mix(in srgb,var(--panel) 86%,var(--tone));
 }

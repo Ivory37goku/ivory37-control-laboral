@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.32 — Contraste en las tarjetas de Pagos
+
+- Aplica el color de cada categoría al borde y al fondo de sus tarjetas, además de a las cifras.
+
 ## 3.3.31 — Indicadores de horas y pagos
 
 - Diferencia los indicadores del resumen y de Pagos con colores propios y aplica la misma paleta a la gráfica de flujo de caja.
