@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.33 — Publicación de las tarjetas de Pagos
+
+- Incluye los colores del resumen, las tarjetas de Pagos y la gráfica en el instalador firmado.
+
 ## 3.3.32 — Contraste en las tarjetas de Pagos
 
 - Aplica el color de cada categoría al borde y al fondo de sus tarjetas, además de a las cifras.
