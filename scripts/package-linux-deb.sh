@@ -14,10 +14,10 @@ mkdir -p package/DEBIAN package/opt/control-laboral package/usr/bin package/usr/
 find squashfs-root -mindepth 1 -maxdepth 1 ! -name AppRun ! -name usr ! -name '*.desktop' ! -name '*.png' ! -name .DirIcon -exec cp -a -t package/opt/control-laboral {} +
 find package -type d -exec chmod 755 {} +
 chmod 4755 package/opt/control-laboral/chrome-sandbox
-install -m 644 squashfs-root/control-laboral.png package/usr/share/icons/hicolor/512x512/apps/
+install -m 644 squashfs-root/ivory37-control-laboral.png package/usr/share/icons/hicolor/512x512/apps/
 sed -e 's@^Exec=.*@Exec=/usr/bin/control-laboral@' -e '/^X-AppImage-Version=/d' squashfs-root/control-laboral.desktop > package/usr/share/applications/control-laboral.desktop
 chmod 644 package/usr/share/applications/control-laboral.desktop
-ln -s /opt/control-laboral/control-laboral package/usr/bin/control-laboral
+ln -s /opt/control-laboral/ivory37-control-laboral package/usr/bin/control-laboral
 cat > package/DEBIAN/control <<CONTROL
 Package: control-laboral
 Version: $version
