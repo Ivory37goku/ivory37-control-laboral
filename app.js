@@ -8,7 +8,7 @@
   window.IVORY37AppReady = false;
 
   const KEY = '工V龱尺ㄚ㇌7_data_v1';
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.33';
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.34';
   const backupTools = window.IVORY37BackupTools;
   const themeTools = window.IVORY37Theme;
   const NOTIF_KEY = '工V龱尺ㄚ㇌7_reminder';

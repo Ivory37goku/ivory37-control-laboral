@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.34 — Linux e iPhone
+
+- Publicación del instalador AppImage para Linux x64 y acceso a la app web instalable en iPhone.
+
 ## 3.3.33 — Publicación de las tarjetas de Pagos
 
 - Incluye los colores del resumen, las tarjetas de Pagos y la gráfica en el instalador firmado.

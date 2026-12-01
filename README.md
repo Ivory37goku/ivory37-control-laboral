@@ -51,6 +51,12 @@ Control Laboral reúne el tiempo trabajado y el seguimiento económico en un pan
 </p>
 
 <a id="novedades"></a>
+
+## Linux e iPhone
+
+- **Linux x86-64.** Descarga el archivo `.AppImage` de la última publicación y ábrelo después de darle permiso de ejecución. Si tu distribución no tiene FUSE, puedes ejecutarlo con `--appimage-extract-and-run`.
+- **iPhone o iPad.** Abre la [app web](https://ivory37goku.github.io/ivory37-control-laboral/) en Safari, pulsa **Compartir** y elige **Añadir a pantalla de inicio**. Se instala como app web. Los avisos en segundo plano de Android dependen de su integración nativa.
+
 ## Una jornada más clara. Una base más cuidada.
 
 La **3.3.23** permite editar y eliminar abonos, recuperar correcciones anteriores y combinar campos de una jornada en conflicto con una vista previa de las horas. Los abonos separados de una misma nómina se conservan al reconciliar cambios sin conexión. La 3.3.22 incorporó cierre mensual, turnos partidos, pausas en directo, compensación con descanso y copias cifradas.
