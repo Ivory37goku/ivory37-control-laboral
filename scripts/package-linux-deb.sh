@@ -15,7 +15,7 @@ find squashfs-root -mindepth 1 -maxdepth 1 ! -name AppRun ! -name usr ! -name '*
 find package -type d -exec chmod 755 {} +
 chmod 4755 package/opt/control-laboral/chrome-sandbox
 install -m 644 squashfs-root/ivory37-control-laboral.png package/usr/share/icons/hicolor/512x512/apps/
-sed -e 's@^Exec=.*@Exec=/usr/bin/control-laboral@' -e '/^X-AppImage-Version=/d' squashfs-root/control-laboral.desktop > package/usr/share/applications/control-laboral.desktop
+sed -e 's@^Exec=.*@Exec=/usr/bin/control-laboral@' -e '/^X-AppImage-Version=/d' squashfs-root/ivory37-control-laboral.desktop > package/usr/share/applications/control-laboral.desktop
 chmod 644 package/usr/share/applications/control-laboral.desktop
 ln -s /opt/control-laboral/ivory37-control-laboral package/usr/bin/control-laboral
 cat > package/DEBIAN/control <<CONTROL
