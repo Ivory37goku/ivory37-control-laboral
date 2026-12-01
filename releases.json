@@ -3,6 +3,31 @@
   "repository": "Ivory37goku/ivory37-control-laboral",
   "releases": [
     {
+      "tag_name": "v3.3.34",
+      "published_at": "2026-12-01T18:28:39Z",
+      "body": "**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.33...v3.3.34",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.34-android.apk",
+          "state": "uploaded",
+          "size": 1324967,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.34/control-laboral-3.3.34-android.apk"
+        },
+        {
+          "name": "control-laboral-3.3.34-linux-x64.AppImage",
+          "state": "uploaded",
+          "size": 125929667,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.34/control-laboral-3.3.34-linux-x64.AppImage"
+        },
+        {
+          "name": "control-laboral-3.3.34-windows.exe",
+          "state": "uploaded",
+          "size": 121670824,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.34/control-laboral-3.3.34-windows.exe"
+        }
+      ]
+    },
+    {
       "tag_name": "v3.3.33",
       "published_at": "2026-11-30T19:37:37Z",
       "body": "**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.32...v3.3.33",
