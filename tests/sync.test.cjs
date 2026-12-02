@@ -325,10 +325,17 @@ test('applying an equivalent cloud record does not emit a re-queue event', () =>
 test('a quiet no-op cloud poll leaves the successful status unchanged', async () => {
   const harness = createSyncHarness();
   const payload = { jornadas: [], viajes: [], pagos: [], ausencias: [], ajustes: [], _ivory37_sync: { modified: {}, deleted: {} }, _ivory37_conflicts: [] };
+  const reads = [];
   const testClient = {
     auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) },
     from() {
-      const query = { select() { return query; }, eq() { return query; }, maybeSingle: async () => ({ data: { payload, revision: 1 }, error: null }) };
+      let projection;
+      const meta = { revision: 1, updated_at: '2026-12-02T09:00:00Z' };
+      const query = {
+        select(fields) { projection = fields; reads.push(fields); return query; },
+        eq() { return query; },
+        maybeSingle: async () => ({ data: projection.startsWith('payload') ? { payload, ...meta } : meta, error: null })
+      };
       return query;
     }
   };
@@ -337,6 +344,9 @@ test('a quiet no-op cloud poll leaves the successful status unchanged', async ()
   harness.statusElement.dataset.state = 'ok';
 
   await harness.core.syncNow({ quiet: true });
+
+  await harness.core.syncNow({ quiet: true });
+  assert.deepEqual(reads, ['payload,revision,updated_at', 'revision,updated_at']);
 
   assert.equal(harness.statusElement.textContent, 'Sincronizado · 07:39');
   assert.equal(harness.statusElement.dataset.state, 'ok');

@@ -418,12 +418,20 @@
       });
   }
 
+  var remoteRowCache;
   async function fetchRemote(userId) {
+    if (remoteRowCache && remoteRowCache.userId === userId && remoteRowCache.row && remoteRowCache.row.updated_at) {
+      var probe = await client.from('ivory37_sync').select('revision,updated_at').eq('user_id', userId).maybeSingle();
+      if (probe.error) throw probe.error;
+      if (!probe.data) { remoteRowCache = undefined; return null; }
+      if (probe.data.revision === remoteRowCache.row.revision && probe.data.updated_at === remoteRowCache.row.updated_at) return remoteRowCache.row;
+    }
     var response = await client.from('ivory37_sync')
       .select('payload,revision,updated_at')
       .eq('user_id', userId)
       .maybeSingle();
     if (response.error) throw response.error;
+    remoteRowCache = { userId: userId, row: response.data };
     return response.data || null;
   }
 
@@ -431,21 +439,23 @@
     if (!row) {
       var inserted = await client.from('ivory37_sync')
         .insert({ user_id: userId, payload: mergedPayload })
-        .select('revision')
+        .select('revision,updated_at')
         .maybeSingle();
       if (inserted.error) {
         if (inserted.error.code === '23505') return false;
         throw inserted.error;
       }
+      remoteRowCache = inserted.data ? { userId: userId, row: { revision: inserted.data.revision, updated_at: inserted.data.updated_at, payload: mergedPayload } } : undefined;
       return true;
     }
     var updated = await client.from('ivory37_sync')
       .update({ payload: mergedPayload })
       .eq('user_id', userId)
       .eq('revision', row.revision)
-      .select('revision')
+      .select('revision,updated_at')
       .maybeSingle();
     if (updated.error) throw updated.error;
+    remoteRowCache = updated.data ? { userId: userId, row: { revision: updated.data.revision, updated_at: updated.data.updated_at, payload: mergedPayload } } : undefined;
     return Boolean(updated.data);
   }
 

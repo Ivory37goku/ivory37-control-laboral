@@ -3,7 +3,7 @@
 
 const CACHE_PREFIX = 'control-laboral-';
 const RELEASE_VERSION = '3.3.34';
-const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-resumen-fichaje';
+const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-consulta-resumida';
 const ASSETS = [
   './',
   './index.html',
