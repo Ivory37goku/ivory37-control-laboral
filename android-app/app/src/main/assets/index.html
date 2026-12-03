@@ -2,12 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://vpdpketyattbmzghujmv.supabase.co wss://vpdpketyattbmzghujmv.supabase.co https://api.github.com https://gestion-clientes-api.ivory4648.workers.dev; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://ivory37-d1-api.ivory4648.workers.dev; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1015">
-  <meta name="app-version" content="3.3.34">
+  <meta name="app-version" content="3.3.35">
 <meta name="description" content="Control de jornadas, horas extra, viajes y nóminas. Funciona sin conexión y sincroniza tus dispositivos con tu cuenta.">
 <meta name="application-name" content="Control Laboral">
 <meta property="og:title" content="Control Laboral">
@@ -1650,7 +1650,7 @@ body::before {
 @media(max-width:360px){.aurora-refined #hero-manual-action .i{display:none}.aurora-refined .today-clock-actions .btn{white-space:normal;font-size:11px}}
 
 </style>
-<link rel="stylesheet" href="./aurora-ui.css?v=3.3.34">
+<link rel="stylesheet" href="./aurora-ui.css?v=3.3.35">
 </head>
 <body class="aurora-polished">
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -2127,17 +2127,18 @@ body::before {
           <div class="grid-2" style="align-items:end">
             <label class="field"><span>Correo</span><input class="input" id="cloud-email" type="email" maxlength="254" autocomplete="email" placeholder="tu@correo.com"></label>
             <label class="field"><span>Contraseña de la cuenta IVORY37</span><input class="input" id="cloud-password" type="password" autocomplete="current-password" aria-describedby="cloud-password-help" placeholder="Tu contraseña"></label>
-            <p class="hint" id="cloud-password-help">Cuentas nuevas: mínimo 12 caracteres con mayúsculas, minúsculas, números y símbolos. Para entrar en una cuenta existente, usa tu contraseña actual.</p>
+            <label class="field"><span>Código de verificación</span><input class="input" id="cloud-recovery-token" type="password" maxlength="64" autocomplete="one-time-code"></label>
+            <p class="hint" id="cloud-password-help">Para crear o restablecer tu contraseña, solicita un código y elige una contraseña de al menos 14 caracteres.</p>
           </div>
           <div class="hint-row" style="margin-top:4px">
-            <button class="btn primary sm" type="button" id="cloud-signup">Crear cuenta</button>
+            <button class="btn ghost sm" type="button" id="cloud-reset">Enviar código</button>
+            <button class="btn primary sm" type="button" id="cloud-signup">Verificar correo y guardar contraseña</button>
             <button class="btn ghost sm" type="button" id="cloud-login">Iniciar sesión</button>
             <button class="btn ghost sm" type="button" id="cloud-now" hidden>Sincronizar ahora</button>
             <button class="btn ghost sm" type="button" id="cloud-logout" hidden>Cerrar sesión</button>
             <span class="muted small" id="cloud-user">No has iniciado sesión.</span>
           </div>
-          <p class="hint small" style="margin:12px 0 0">La contraseña se envía a Supabase para autenticarte o cambiarla; no se guarda en tus jornadas ni copias. Descarga copias JSON periódicamente como respaldo adicional.</p>
-          <details style="margin-top:16px"><summary>Recuperar contraseña</summary><p class="hint">Solicita el correo de recuperación. Abre su enlace y pega aquí la dirección final de la página, o el código si tu correo lo incluye. Nunca compartas ese enlace.</p><button class="btn ghost sm" id="cloud-reset" type="button">Enviar recuperación</button><label class="field"><span>Código o dirección final de recuperación</span><input class="input" id="cloud-recovery-token" type="password" autocomplete="off"></label><label class="field"><span>Nueva contraseña</span><input class="input" id="cloud-new-password" type="password" autocomplete="new-password"></label><button class="btn primary sm" id="cloud-update-password" type="button">Cambiar contraseña</button></details><div id="sync-conflicts" class="list" style="margin-top:12px" aria-live="polite"></div>
+          <div id="sync-conflicts" class="list" style="margin-top:12px" aria-live="polite"></div>
         </article>
 
         <article class="card" style="margin-top:16px"><h2>Privacidad y recordatorios</h2><p class="hint">Activa los avisos desde el botón de notificaciones. En Android funcionan con la app cerrada; el ahorro de batería puede retrasarlos. Los avisos de entrada y salida respetan tu horario habitual y se omiten en sábado, domingo y fechas marcadas como festivas en el calendario.</p><button class="btn ghost sm" id="disable-reminders" type="button">Desactivar recordatorios</button><label class="switch"><input type="checkbox" id="outdoor-toggle"><span><b>Modo exterior</b><small>Más contraste y botones de fichaje más grandes.</small></span></label><label class="field"><span>Objetivo semanal (horas)</span><input id="weekly-goal" class="input" type="number" min="1" max="168" step="0.5"></label><label class="switch"><input type="checkbox" id="extras-first"><span><b>Mostrar primero las horas extra</b></span></label><label class="switch"><input type="checkbox" id="review-month-end"><span><b>Recordatorio de revisión al final del mes</b></span></label><div id="local-lock-settings"></div><h3>Versión y actualizaciones</h3><button class="btn ghost sm" id="check-release" type="button">Comprobar actualización</button><p id="release-status" role="status">Las actualizaciones se instalan conservando el perfil de datos.</p><a class="btn primary sm" id="release-download" hidden rel="noopener noreferrer">Abrir descarga oficial</a></article>
@@ -2240,9 +2241,9 @@ body::before {
 <script src="./storage.js"></script>
 <script src="./privacy.js"></script>
 <script src="./updates.js"></script>
-<script src="./vendor/supabase.js"></script>
-<script src="./supabase-config.js"></script>
-<script src="./supabase-sync.js"></script>
+<script src="./vendor/cloud-auth.js"></script>
+<script src="./cloud-config.js"></script>
+<script src="./d1-sync.js"></script>
 <script src="./rates.js"></script>
 <script src="./calendar.js"></script>
 <script src="./reports.js"></script>

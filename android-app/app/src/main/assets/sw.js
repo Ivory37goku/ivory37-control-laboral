@@ -2,7 +2,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.34';
+const RELEASE_VERSION = '3.3.35';
 const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-sync-d1';
 const ASSETS = [
   './',
@@ -25,9 +25,9 @@ const ASSETS = [
   './overtime-tools.js',
   './pwa.js',
   './spotlight.js',
-  './supabase-config.js',
-  './supabase-sync.js',
-  './vendor/supabase.js',
+  './cloud-config.js',
+  './d1-sync.js',
+  './vendor/cloud-auth.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

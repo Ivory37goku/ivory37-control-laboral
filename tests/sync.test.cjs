@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'supabase-sync.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'd1-sync.js'), 'utf8');
 const hook = '  window.IVORY37CloudSync =';
 assert.ok(source.includes(hook), 'sync test hook point exists');
 
@@ -22,7 +22,7 @@ function createSyncHarness(options) {
     get length() { return values.size; }
   };
   const window = {
-    IVORY37_SUPABASE_CONFIG: { syncWorkerUrl: 'https://worker.example/api/sync/control-laboral' },
+    IVORY37_D1_CONFIG: { syncWorkerUrl: 'https://worker.example/api/sync/control-laboral' },
     addEventListener(name, listener) { const list = listeners.get(name) || []; list.push(listener); listeners.set(name, list); },
     dispatchEvent(event) { events.push(event); (listeners.get(event.type) || []).forEach(listener => listener(event)); }
   };
@@ -40,7 +40,7 @@ function createSyncHarness(options) {
     clearTimeout() {},
     setInterval() { return 1; },
     clearInterval() {}
-  }, { filename: 'supabase-sync.js' });
+  }, { filename: 'd1-sync.js' });
   return { sync: window.IVORY37CloudSync, core: window.__syncTestCore, localStorage, statusElement, events };
 }
 
@@ -103,28 +103,34 @@ test('logical revisions advance past an observed future clock for edits and dele
   assert.ok(JSON.parse(h.localStorage.getItem('ivory37_cloud_sync_meta_v1')).deleted[key('jornadas', 'j-1')] > first);
 });
 
-test('password recovery verifies identity, clears secrets and changes password only for the requested account', async () => {
-  for (const mismatch of [false, true]) {
-    const handlers = {};
-    const fields = {
-      '#cloud-reset': { addEventListener(_, fn) { handlers.reset = fn; } },
-      '#cloud-update-password': { addEventListener(_, fn) { handlers.update = fn; } },
-      '#cloud-email': { value: 'test@example.com' },
-      '#cloud-recovery-token': { value: '123456' },
-      '#cloud-new-password': { value: 'SafePassword123!' }
-    };
-    const h = createSyncHarness({ fields }); const calls = [];
-    h.core.setSyncContext({ auth: {
-      async resetPasswordForEmail(email) { calls.push(['reset', email]); return {}; },
-      async verifyOtp(options) { calls.push(['verify', options.type]); assert.equal(fields['#cloud-recovery-token'].value, ''); assert.equal(fields['#cloud-new-password'].value, ''); return {}; },
-      async getUser() { return { data: { user: { email: mismatch ? 'someone@example.com' : 'test@example.com' } } }; },
-      async updateUser(options) { calls.push(['update', options.password]); return {}; },
-      async signOut() { calls.push(['logout']); return {}; }
-    } }, null);
-    h.core.bindButtons(); await handlers.reset(); await handlers.update();
-    assert.equal(calls.some(call => call[0] === 'update'), !mismatch);
-    assert.deepEqual(calls.at(-1), ['logout']);
-  }
+test('email verification submits the typed email and clears the code and password fields', async () => {
+  const handlers = {};
+  const fields = {
+    '#cloud-reset': { addEventListener(_, fn) { handlers.reset = fn; } },
+    '#cloud-signup': { addEventListener(_, fn) { handlers.verify = fn; } },
+    '#cloud-email': { value: 'test@example.com' },
+    '#cloud-recovery-token': { value: 'a'.repeat(64) },
+    '#cloud-password': { value: 'SafePassword123!' }
+  };
+  const harness = createSyncHarness({ fields });
+  const user = { id: 'test-user', email: 'test@example.com' };
+  const calls = [];
+  harness.core.setSyncContext({ auth: {
+    async sendCode(email) { calls.push(['send', email]); },
+    async confirmEmail({ email, password, code }) {
+      calls.push(['verify', email]);
+      assert.equal(password, 'SafePassword123!');
+      assert.equal(code, 'a'.repeat(64));
+      assert.equal(fields['#cloud-recovery-token'].value, '');
+      assert.equal(fields['#cloud-password'].value, '');
+      return { data: { session: { user } } };
+    },
+    async getSession() { return { data: { session: { user } } }; }
+  } }, null);
+  harness.core.bindButtons();
+  await handlers.reset();
+  await handlers.verify();
+  assert.deepEqual(calls, [['send', user.email], ['verify', user.email]]);
 });
 
 test('offline queue records local edits and deletions without replacing local data', () => {
@@ -510,12 +516,9 @@ test('a late getSession response cannot resurrect a signed-out session or bind i
 });
 
 
-test('new accounts require the server password policy without changing existing login validation', () => {
+test('new passwords match the D1 length policy', () => {
   const qa = createSyncHarness();
-  for (const value of ['short', 'abcdefghijklmn', 'ABCDEFGHIJKLMN', 'Abcdefghijkl12', 'Abcd1234!']) {
-    assert.equal(qa.core.validSignupPassword(value), false, value);
-  }
-  assert.equal(qa.core.validSignupPassword('TestOnly!2026Long'), true);
-  assert.equal(qa.core.validSignupPassword('TestOnly2026Long' + String.fromCharCode(92)), true);
-  assert.match(source, /if \(!credentials.email \|\| !credentials.password\)/);
+  assert.equal(qa.core.validSignupPassword('short'), false);
+  assert.equal(qa.core.validSignupPassword('approach never cheap'), true);
+  assert.equal(qa.core.validSignupPassword('x'.repeat(257)), false);
 });

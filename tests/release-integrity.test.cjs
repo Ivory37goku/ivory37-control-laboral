@@ -25,7 +25,7 @@ test('Android runs the installed app bundle and migrates hosted data only once',
 
 test('PWA precache includes application scripts', () => {
   const sw = read('sw.js');
-  for (const name of ['index.html', 'app.js', 'rates.js', 'calendar.js', 'reports.js', 'work-hours.js', 'backup-tools.js', 'theme-tools.js', 'overtime-tools.js', 'supabase-sync.js', 'storage.js', 'privacy.js', 'updates.js']) {
+  for (const name of ['index.html', 'app.js', 'rates.js', 'calendar.js', 'reports.js', 'work-hours.js', 'backup-tools.js', 'theme-tools.js', 'overtime-tools.js', 'd1-sync.js', 'storage.js', 'privacy.js', 'updates.js']) {
     assert.ok(sw.includes("'./" + name + "'"), name + ' missing from offline cache');
   }
   assert.match(read('index.html'), /chart-month-hours/);
@@ -54,7 +54,7 @@ test('app keeps explicit pause and overnight shift calculation', () => {
 });
 
 test('synchronization retains conflict tracking', () => {
-  const sync = read('supabase-sync.js');
+  const sync = read('d1-sync.js');
   assert.match(sync, /CONFLICT_KEY/);
   assert.match(sync, /conflicts/);
   assert.match(sync, /deleted/);

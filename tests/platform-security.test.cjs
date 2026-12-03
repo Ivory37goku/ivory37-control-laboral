@@ -92,7 +92,7 @@ test('Web and Android HTML define a strict Content Security Policy meta tag', ()
   for (const htmlPath of ['index.html', 'android-app/app/src/main/assets/index.html']) {
     const html = read(htmlPath);
     assert.match(html, /<meta http-equiv="Content-Security-Policy"/);
-    assert.match(html, /connect-src[^>]*https:\/\/vpdpketyattbmzghujmv\.supabase\.co/);
+    assert.match(html, /connect-src[^>]*https:\/\/ivory37-d1-api\.ivory4648\.workers\.dev/);
     assert.match(html, /object-src 'none'/);
     assert.match(html, /base-uri 'none'/);
   }
@@ -120,7 +120,7 @@ test('the document blocks injected scripts, remote frames and form exfiltration'
   for (const directive of ['object-src', 'frame-src', 'base-uri', 'form-action']) {
     assert.ok(policy.includes(directive + " 'none'"));
   }
-  assert.match(policy, /https:\/\/vpdpketyattbmzghujmv\.supabase\.co/);
+  assert.match(policy, /https:\/\/ivory37-d1-api\.ivory4648\.workers\.dev/);
 });
 
 

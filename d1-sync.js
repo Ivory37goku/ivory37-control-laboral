@@ -1,4 +1,4 @@
-/* Sincronización privada entre PWA, APK y EXE. Requiere auth y RLS en Supabase. */
+/* Sincronización privada entre PWA, APK y EXE mediante el Worker de D1. */
 (function () {
   'use strict';
   const localStorage = window.IVORY37Storage || globalThis.localStorage;
@@ -9,7 +9,7 @@
   var SNAPSHOT_KEY = 'ivory37_cloud_sync_snapshot_v1';
   var SHARED_BASE_KEY = 'ivory37_cloud_sync_base_v1';
   var CONFLICT_KEY = 'ivory37_cloud_sync_conflicts_v1';
-  var config = window.IVORY37_SUPABASE_CONFIG || {};
+  var config = window.IVORY37_D1_CONFIG || {};
   var client = null;
   var initialized = false;
   var session = null;
@@ -23,7 +23,6 @@
   var rerun = false;
   var rerunQuiet = true;
   var lastSuccess = 0;
-  var recoveringPassword = false;
 
   var $ = function (selector) { return document.querySelector(selector); };
   var clone = function (value) { return JSON.parse(JSON.stringify(value)); };
@@ -42,6 +41,8 @@
     var signup = $('#cloud-signup');
     var logout = $('#cloud-logout');
     var sync = $('#cloud-now');
+    var sendCode = $('#cloud-reset');
+    if (sendCode) sendCode.hidden = Boolean(email);
     if (login) login.hidden = Boolean(email);
     if (signup) signup.hidden = Boolean(email);
     if (logout) logout.hidden = !email;
@@ -49,7 +50,7 @@
   }
 
   function setBusy(busy) {
-    ['#cloud-signup', '#cloud-login', '#cloud-logout', '#cloud-now'].forEach(function (selector) {
+    ['#cloud-signup', '#cloud-reset', '#cloud-login', '#cloud-logout', '#cloud-now'].forEach(function (selector) {
       var button = $(selector);
       if (button) button.disabled = Boolean(busy);
     });
@@ -407,6 +408,15 @@
       method: change ? 'POST' : 'GET', headers: headers, body: change && JSON.stringify(change)
     });
     assertSyncOwner(userId);
+    if (response.status === 401) {
+      await client.auth.signOut();
+      if (session?.user.id === userId) {
+        authGeneration += 1;
+        session = null;
+        remoteRowCache = undefined;
+        showUser('');
+      }
+    }
     if (response.status === 409) return { conflict: true };
     var result = await response.json();
     if (!response.ok) throw new Error(result.error || 'D1 no pudo sincronizar los datos.');
@@ -580,88 +590,45 @@
   }
 
   function validSignupPassword(value) {
-    var password = String(value || '');
-    var hasBackslash = password.indexOf(String.fromCharCode(92)) !== -1;
-    return password.length >= 12 && /[a-z]/.test(password) && /[A-Z]/.test(password)
-      && /[0-9]/.test(password) && (hasBackslash || /[!@#$%^&*()_+\-=\[\]{};':"\|<>?,.\/`~]/.test(password));
+    return typeof value === 'string' && value.length >= 14 && value.length <= 256;
   }
 
   function friendlyAuthError(error) {
-    var message = String(error && error.message || 'No se pudo completar la operación.');
-    if (/invalid login credentials/i.test(message)) return 'Correo o contraseña incorrectos.';
-    if (/email not confirmed/i.test(message)) return 'Confirma tu correo desde el mensaje de Supabase y vuelve a iniciar sesión.';
-    if (/already registered|user already registered/i.test(message)) return 'Ese correo ya tiene una cuenta. Usa «Iniciar sesión». ';
-    if (/password should|weak.password|password.*(characters|requirements)/i.test(message)) return 'Para crear o cambiar una contraseña: mínimo 12 caracteres con mayúsculas, minúsculas, números y símbolos.';
-    if (/rate limit/i.test(message)) return 'Se alcanzó el límite temporal de correos. Inténtalo más tarde.';
-    if (/email_address_not_authorized/i.test(message)) return 'Supabase solo permite enviar correos a miembros de tu organización con el servicio gratuito. Usa el correo de tu cuenta Supabase o configura SMTP.';
-    if (/over_email_send_rate_limit/i.test(message)) return 'Se alcanzó el límite de correos de confirmación. Espera una hora antes de volver a intentarlo.';
-    return message;
+    return String(error && error.message || 'No se pudo completar el acceso.');
   }
 
   function bindButtons() {
-    if (typeof location !== 'undefined' && location.hash && location.hash.indexOf('type=recovery') !== -1) {
-      var recoveryInput = $('#cloud-recovery-token');
-      if (recoveryInput) recoveryInput.value = location.href;
-      history.replaceState(null, '', location.pathname + location.search + '#ajustes');
-    }
-    var reset = $('#cloud-reset');
-    var update = $('#cloud-update-password');
-    if (reset) reset.addEventListener('click', async function () {
-      var email = $('#cloud-email').value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showStatus('Escribe tu correo para recuperar la contraseña.', 'error'); return; }
-      reset.disabled = true;
-      try {
-        var response = await client.auth.resetPasswordForEmail(email);
-        if (response.error) throw response.error;
-        showStatus('Si la cuenta existe, recibirás el correo de recuperación. Revisa también spam.', 'neutral');
-      } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
-      finally { reset.disabled = false; }
-    });
-    if (update) update.addEventListener('click', async function () {
-      var tokenField = $('#cloud-recovery-token'); var passwordField = $('#cloud-new-password');
-      var token = tokenField.value.trim(); var password = passwordField.value; var email = $('#cloud-email').value.trim();
-      tokenField.value = ''; passwordField.value = '';
-      if (!validSignupPassword(password) || !email || !token) { showStatus('Indica tu correo, recuperación válida y nueva contraseña de 12 caracteres con mayúsculas, minúsculas, números y símbolos.', 'error'); return; }
-      update.disabled = true; recoveringPassword = true;
-      try {
-        var verified;
-        if (/^\d{6,10}$/.test(token)) verified = await client.auth.verifyOtp({ email: email, token: token, type: 'recovery' });
-        else {
-          var url = new URL(token); var params = new URLSearchParams(url.hash.slice(1));
-          if (url.protocol !== 'https:' || params.get('type') !== 'recovery' || !params.get('access_token') || !params.get('refresh_token')) throw new Error('Pega la dirección final del enlace de recuperación, después de abrirlo.');
-          verified = await client.auth.setSession({ access_token: params.get('access_token'), refresh_token: params.get('refresh_token') });
-        }
-        if (verified.error) throw verified.error;
-        var identity = await client.auth.getUser();
-        if (identity.error) throw identity.error;
-        if (!identity.data.user || identity.data.user.email.toLowerCase() !== email.toLowerCase()) throw new Error('El enlace no corresponde al correo indicado.');
-        var changed = await client.auth.updateUser({ password: password });
-        if (changed.error) throw changed.error;
-        showStatus('Contraseña cambiada. Inicia sesión con la nueva contraseña.', 'ok');
-      } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
-      finally { password = ''; token = ''; await client.auth.signOut().catch(function () {}); session = null; remoteRowCache = undefined; recoveringPassword = false; update.disabled = false; }
-    });
-    var signup = $('#cloud-signup');
+    var sendCode = $('#cloud-reset');
+    var verify = $('#cloud-signup');
     var login = $('#cloud-login');
     var logout = $('#cloud-logout');
     var sync = $('#cloud-now');
-    if (signup) signup.addEventListener('click', async function () {
-      var credentials = readCredentials();
-      if (!credentials.email || !validSignupPassword(credentials.password)) { credentials.password = ''; showStatus('Escribe un correo válido y una contraseña de al menos 12 caracteres con mayúsculas, minúsculas, números y símbolos.', 'error'); return; }
-      setBusy(true); showStatus('Creando la cuenta…', 'busy');
+    if (sendCode) sendCode.addEventListener('click', async function () {
+      var email = $('#cloud-email').value.trim();
+      sendCode.disabled = true;
       try {
-        var result = await client.auth.signUp({ email: credentials.email, password: credentials.password });
+        await client.auth.sendCode(email);
+        showStatus('Revisa tu correo e introduce el código de verificación.', 'neutral');
+      } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
+      finally { sendCode.disabled = false; }
+    });
+    if (verify) verify.addEventListener('click', async function () {
+      var credentials = readCredentials();
+      var tokenField = $('#cloud-recovery-token');
+      var code = tokenField.value.trim();
+      tokenField.value = '';
+      if (!credentials.email || !code || !validSignupPassword(credentials.password)) {
+        showStatus('Indica el correo, el código y una contraseña de al menos 14 caracteres.', 'error');
+        return;
+      }
+      setBusy(true);
+      try {
+        var result = await client.auth.confirmEmail({ ...credentials, code: code });
         if (result.error) throw result.error;
-        var password = $('#cloud-password'); if (password) password.value = '';
-        if (result.data && result.data.session) {
-          session = result.data.session;
-          showUser(session.user && session.user.email);
-
-          showStatus('Cuenta creada. Sincronizando tus datos…', 'ok');
-          await syncNow();
-        } else {
-          showStatus('Cuenta creada. Abre el correo de confirmación y luego vuelve aquí para iniciar sesión.', 'ok');
-        }
+        authGeneration += 1;
+        session = result.data.session;
+        showUser(session.user.email);
+        await syncNow();
       } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
       finally { credentials.password = ''; setBusy(false); }
     });
@@ -673,6 +640,7 @@
         var result = await client.auth.signInWithPassword({ email: credentials.email, password: credentials.password });
         if (result.error) throw result.error;
         var password = $('#cloud-password'); if (password) password.value = '';
+        authGeneration += 1;
         session = result.data.session;
         showUser(session.user && session.user.email);
 
@@ -683,10 +651,10 @@
     if (logout) logout.addEventListener('click', async function () {
       setBusy(true);
       try {
-        var result = await client.auth.signOut();
-        if (result.error) throw result.error;
+        authGeneration += 1;
         session = null; remoteRowCache = undefined; showUser('');
-        showStatus('Sesión cerrada. Los datos locales siguen en este dispositivo.', 'neutral');
+        var result = await client.auth.signOut();
+        showStatus(result.error ? 'Sesión local cerrada. No se pudo revocar la sesión remota.' : 'Sesión cerrada. Los datos locales siguen en este dispositivo.', 'neutral');
       } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
       finally { setBusy(false); }
     });
@@ -703,30 +671,14 @@
     snapshot = normalizeData(readJson(SNAPSHOT_KEY, initialData || readJson(LOCAL_KEY, {})));
     sharedBaseSnapshot = normalizeData(readJson(SHARED_BASE_KEY, snapshot));
     if (!readJson(SNAPSHOT_KEY, null)) { snapshot = normalizeData(initialData || {}); persistTracking(); }
-    if (!config.url || !config.publishableKey || !config.syncWorkerUrl || !window.supabase || !window.supabase.createClient) {
+    if (!config.syncWorkerUrl || !window.createCloudAuth) {
       showUser(''); showStatus('La sincronización no está configurada. Esta app seguirá guardando en local.', 'error');
       return;
     }
-    client = window.supabase.createClient(config.url, config.publishableKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-    });
+    client = { auth: window.createCloudAuth(config.syncWorkerUrl, 'ivory37_d1_session') };
     bindButtons();
     showUser('');
     showStatus('Preparando la sincronización segura…', 'busy');
-    client.auth.onAuthStateChange(function (event, nextSession) {
-      authGeneration += 1;
-      if (recoveringPassword) { session = null; remoteRowCache = undefined; return; }
-      session = nextSession;
-      var user = session && session.user;
-      showUser(user && user.email);
-      if (user) {
-
-        setTimeout(function () { syncNow(); }, 0);
-      } else {
-        remoteRowCache = undefined;
-        showStatus('Sin sesión · los datos siguen guardándose en este dispositivo.', 'neutral');
-      }
-    });
     var initialGeneration = authGeneration;
     client.auth.getSession().then(function (result) {
       if (initialGeneration !== authGeneration) return;
@@ -737,7 +689,7 @@
       if (user) { syncNow(); }
       else showStatus('Inicia sesión o crea una cuenta para compartir tus datos.', 'neutral');
     }).catch(function (error) {
-      console.warn('No se pudo recuperar la sesión de Supabase:', error);
+      console.warn('No se pudo recuperar la sesión de D1:', error);
       showStatus('Sin conexión o sesión no disponible. Los datos locales están guardados.', 'neutral');
     });
     pollTimer = setInterval(function () {
