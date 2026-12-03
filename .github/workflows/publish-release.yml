@@ -145,12 +145,20 @@ jobs:
         run: |
           version="$(node -p 'require("./package.json").version')"
           bash scripts/package-linux-deb.sh "$version" "desktop-dist/control-laboral-$version-linux-x64.AppImage" "desktop-dist/control-laboral-$version-linux-amd64.deb"
+      - name: Preparar instalador RPM
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rpm
+          version="$(node -p 'require("./package.json").version')"
+          bash scripts/package-linux-rpm.sh "$version" "desktop-dist/control-laboral-$version-linux-amd64.deb" "desktop-dist/control-laboral-$version-linux-x86_64.rpm"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-release
           path: |
             desktop-dist/*.AppImage
             desktop-dist/*.deb
+            desktop-dist/*.rpm
           if-no-files-found: error
 
   publish:
@@ -182,11 +190,12 @@ jobs:
           exe="release-assets/control-laboral-$GITHUB_REF_NAME-windows.exe"
           linux="release-assets/control-laboral-$version-linux-x64.AppImage"
           deb="release-assets/control-laboral-$version-linux-amd64.deb"
-          test -s "$apk" && test -s "$exe" && test -s "$linux" && test -s "$deb"
+          rpm="release-assets/control-laboral-$version-linux-x86_64.rpm"
+          test -s "$apk" && test -s "$exe" && test -s "$linux" && test -s "$deb" && test -s "$rpm"
           final="release-assets/control-laboral-$version-windows.exe"
           mv "$exe" "$final"
           if gh release view "$GITHUB_REF_NAME" --json url > /dev/null 2>&1; then
             echo "La versión ya está publicada."
             exit 0
           fi
-          gh release create "$GITHUB_REF_NAME" "$final" "$apk" "$linux" "$deb" --verify-tag --title "Control Laboral $version" --generate-notes
+          gh release create "$GITHUB_REF_NAME" "$final" "$apk" "$linux" "$deb" "$rpm" --verify-tag --title "Control Laboral $version" --generate-notes
