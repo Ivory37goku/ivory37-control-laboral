@@ -26,6 +26,7 @@ const ASSETS = [
   './pwa.js',
   './spotlight.js',
   './supabase-config.js',
+  './d1-client.js',
   './supabase-sync.js',
   './vendor/supabase.js',
   './manifest.json',
