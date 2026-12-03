@@ -76,11 +76,23 @@ jobs:
             "$tools/apksigner" sign --ks "$signing_dir/release.p12" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --out "$apk" android-app/app/build/outputs/apk/release/app-release-unsigned.apk
           fi
           certs=$("$tools/apksigner" verify --print-certs "$apk")
-          grep -Fq 'certificate SHA-256 digest: 623d2634046d6d36ad340f231e0dced2b2846dd6ee9a63d35751bd23df4a1b4b' <<< "$certs"
+          expected_cert='623d2634046d6d36ad340f231e0dced2b2846dd6ee9a63d35751bd23df4a1b4b'
+          if ! grep -Fiq "certificate SHA-256 digest: $expected_cert" <<< "$certs"; then
+            echo "::error::El certificado del APK no coincide con la versión publicada."
+            grep -i 'certificate SHA-256 digest:' <<< "$certs" || true
+            exit 1
+          fi
           badging=$("$tools/aapt" dump badging "$apk")
-          grep -Fq "package: name='com.ivory37.controllaboral'" <<< "$badging"
-          grep -Fq "versionName='$version'" <<< "$badging"
-          if grep -q '^application-debuggable' <<< "$badging"; then exit 1; fi
+          package_line=$(grep '^package:' <<< "$badging")
+          if [[ "$package_line" != *"name='com.ivory37.controllaboral'"* || "$package_line" != *"versionName='$version'"* ]]; then
+            echo "::error::El paquete o la versión del APK no coincide. Se esperaba Control Laboral $version."
+            echo "$package_line"
+            exit 1
+          fi
+          if grep -q '^application-debuggable' <<< "$badging"; then
+            echo "::error::El APK de producción tiene habilitada la depuración."
+            exit 1
+          fi
           mkdir -p verified-apk
           cp "$apk" verified-apk/
       - uses: actions/upload-artifact@v4
