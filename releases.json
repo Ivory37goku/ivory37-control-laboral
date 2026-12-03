@@ -26,6 +26,12 @@
           "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.34/control-laboral-3.3.34-linux-x64.AppImage"
         },
         {
+          "name": "control-laboral-3.3.34-linux-x86_64.rpm",
+          "state": "uploaded",
+          "size": 97849846,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.34/control-laboral-3.3.34-linux-x86_64.rpm"
+        },
+        {
           "name": "control-laboral-3.3.34-windows.exe",
           "state": "uploaded",
           "size": 121670824,
