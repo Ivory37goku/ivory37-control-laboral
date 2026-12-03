@@ -407,7 +407,7 @@
 
   function watchUser(userId) {
     closeChannel();
-    if (!client || !userId) return;
+    if (!client || !userId || typeof client.channel !== 'function') return;
     channel = client.channel('ivory37-sync-' + userId)
       .on('postgres_changes', {
         event: '*', schema: 'public', table: 'ivory37_sync', filter: 'user_id=eq.' + userId
@@ -732,13 +732,20 @@
     snapshot = normalizeData(readJson(SNAPSHOT_KEY, initialData || readJson(LOCAL_KEY, {})));
     sharedBaseSnapshot = normalizeData(readJson(SHARED_BASE_KEY, snapshot));
     if (!readJson(SNAPSHOT_KEY, null)) { snapshot = normalizeData(initialData || {}); persistTracking(); }
-    if (!config.url || !config.publishableKey || !window.supabase || !window.supabase.createClient) {
+    if (!config.d1Url && (!config.url || !config.publishableKey || !window.supabase || !window.supabase.createClient)) {
       showUser(''); showStatus('La sincronización no está configurada. Esta app seguirá guardando en local.', 'error');
       return;
     }
-    client = window.supabase.createClient(config.url, config.publishableKey, {
+    client = config.d1Url ? window.IvoryD1.createClient(config.d1Url, 'laboral') : window.supabase.createClient(config.url, config.publishableKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
     });
+    if (config.d1Url) {
+      $('#cloud-password-help').textContent = 'Usa el código del dispositivo generado al migrar la cuenta.';
+      $('#cloud-password').placeholder = 'Código de acceso a D1';
+      $('#cloud-password').previousElementSibling.textContent = 'Código de acceso';
+      $('#cloud-signup').hidden = true;
+      $('#cloud-reset').closest('details').hidden = true;
+    }
     bindButtons();
     showUser('');
     showStatus('Preparando la sincronización segura…', 'busy');
