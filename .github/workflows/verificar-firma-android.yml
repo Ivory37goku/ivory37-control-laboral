@@ -1,0 +1,32 @@
+name: Verificar certificado de Android
+on:
+  push:
+    branches: [codex/verificar-firma-android]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Comparar certificados con el APK publicado
+        shell: bash
+        run: |
+          set -euo pipefail
+          signing_dir=$(mktemp -d)
+          trap 'rm -rf "$signing_dir"' EXIT
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.p12"
+          unset ANDROID_KEYSTORE_BASE64
+          certificates=$(keytool -list -v -storetype PKCS12 -keystore "$signing_dir/release.p12" -storepass:env ANDROID_KEYSTORE_PASSWORD)
+          printf '%s\n' "$certificates" | grep -E '^Alias name:|^[[:space:]]*SHA256:'
+          if ! printf '%s\n' "$certificates" | grep 'SHA256:' | tr -d ':' | grep -Fiq '623d2634046d6d36ad340f231e0dced2b2846dd6ee9a63d35751bd23df4a1b4b'; then
+            echo "::error::El almacén configurado no contiene el certificado de la versión publicada."
+            exit 1
+          fi
