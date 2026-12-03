@@ -227,7 +227,7 @@ test('two offline shifts merge into one automatic payroll in the dashboard', () 
   const local = a.current();
   const remote = b.current();
   const sync = { window: { addEventListener() {} } };
-  const source = read('supabase-sync.js').replace('  window.IVORY37CloudSync =', '  window.mergeData = mergeData;\n  window.IVORY37CloudSync =');
+  const source = read('d1-sync.js').replace('  window.IVORY37CloudSync =', '  window.mergeData = mergeData;\n  window.IVORY37CloudSync =');
   vm.runInNewContext(source, sync);
   const meta = { modified: {}, deleted: {} };
   a.cloud(sync.window.mergeData(local, remote, meta, meta, {}).data);

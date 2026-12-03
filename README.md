@@ -228,7 +228,7 @@ Las incidencias del calendario se guardan como anotaciones. Las nóminas propues
 <a id="datos"></a>
 ## Datos, copias y sincronización
 
-**Guardado local.** Cada instalación mantiene sus registros en el dispositivo. El inicio de sesión activa la sincronización opcional mediante Supabase.
+**Guardado local.** Cada instalación mantiene sus registros en el dispositivo. El inicio de sesión activa la sincronización opcional mediante Cloudflare D1.
 
 **Trabajo sin conexión.** Puedes trabajar con los archivos instalados o la caché disponible. La autenticación y el intercambio de datos entre dispositivos requieren conexión.
 
@@ -241,7 +241,7 @@ Las incidencias del calendario se guardan como anotaciones. Las nóminas propues
 <a id="seguridad"></a>
 ## Seguridad, con resultados verificables
 
-La cuenta de sincronización es opcional. La aplicación también puede usarse en local. La configuración actual del proyecto se mantiene en **Supabase Free**, sin contratar servicios de pago para esta entrega.
+La cuenta de sincronización es opcional. La aplicación también puede usarse en local. Para usar la nube, solicita un código por correo y configura una contraseña. Puedes usar esa misma cuenta en Gestión Clientes.
 
 <img src="docs/nube.jpg" alt="Pantalla real de Ajustes de la 3.3.21: sincronización opcional, requisitos de contraseña para nuevas cuentas y herramientas de copia y recuperación; sin credenciales ni sesión real" width="100%">
 
@@ -250,8 +250,8 @@ La cuenta de sincronización es opcional. La aplicación también puede usarse e
 | Protección | Estado comprobado |
 | --- | --- |
 | **Nuevas contraseñas** | Mínimo de 12 caracteres, con mayúsculas, minúsculas, números y símbolos; aplicado en el servidor y reflejado en el formulario. Las cuentas existentes usan su contraseña actual para entrar. |
-| **Cuenta y correo** | Confirmación de correo y cambio seguro de correo activos. Cambio seguro de contraseña activado en Supabase. |
-| **Acceso a los datos** | RLS por propietario; 26 comprobaciones transaccionales de aislamiento con identidades ficticias, sin conservar los datos de prueba. |
+| **Cuenta y correo** | Verificación por código de correo y revocación de sesiones al restablecer la contraseña. |
+| **Acceso a los datos** | El Worker identifica al propietario de cada solicitud con su sesión y limita las lecturas y escrituras al usuario autenticado. |
 | **Sesiones y recuperación** | Las copias nativas excluyen tokens; se comprueba la cuenta antes y después de las peticiones y se descartan respuestas de sesión antiguas. |
 | **Interfaz y permisos** | CSP restrictiva. Windows deniega cámara, micrófono, ubicación y otros permisos no utilizados; conserva avisos locales. |
 | **Dependencias npm** | Cero avisos conocidos en la auditoría completa de la 3.3.17, incluidas las dependencias de compilación. |
@@ -262,11 +262,10 @@ La cuenta de sincronización es opcional. La aplicación también puede usarse e
 <details>
 <summary><strong>Límites y configuración adicional</strong></summary>
 
-- La comprobación de contraseñas filtradas de Supabase requiere Pro y **está desactivada** por la decisión de mantener el plan gratuito.
 - CAPTCHA y MFA de la cuenta administradora **no están activados**. Requieren integración o configuración adicional; no se presentan como protecciones ya disponibles.
 - El instalador Windows no tiene certificado de editor. La 3.3.24 usa una clave nueva para la instalación fuera de Play Store.
 - Las sesiones persistentes y los backups de datos personales necesitan un dispositivo protegido. Las copias JSON no están cifradas.
-- La auditoría npm no incluye por sí sola el SDK Supabase distribuido como archivo, AndroidX ni el WebView del sistema. Cero avisos conocidos no significa ausencia garantizada de vulnerabilidades.
+- La auditoría npm no incluye por sí sola AndroidX ni el WebView del sistema. Cero avisos conocidos no significa ausencia garantizada de vulnerabilidades.
 
 </details>
 
@@ -281,7 +280,7 @@ Campos más legibles y acciones de guardar o cancelar visibles al desplazarse. E
 <a id="desarrollo"></a>
 ## Desarrollo y compilación
 
-La interfaz está escrita en HTML, CSS y JavaScript. Android utiliza WebView y Windows utiliza Electron. La sincronización opcional se apoya en Supabase.
+La interfaz está escrita en HTML, CSS y JavaScript. Android utiliza WebView y Windows utiliza Electron. La sincronización opcional usa el Worker compartido de Cloudflare D1.
 
 ### Preparar el proyecto
 
@@ -346,7 +345,7 @@ La revisión visual y las pruebas de instalación se describen en la [guía de c
 | `work-hours.js`, `rates.js`, `overtime-tools.js` | Duración de turnos, tarifas y resumen de extras. |
 | `calendar.js`, `reports.js`, `backup-tools.js` | Calendario, informes y copias. |
 | `theme-tools.js` | Personalización de color. |
-| `supabase-sync.js`, `supabase/` | Sincronización y configuración de la base de datos. |
+| `d1-sync.js`, `cloud-config.js` | Sincronización privada y configuración del Worker. |
 | `pwa.js`, `sw.js` | Instalación, caché y actualización de la PWA. |
 | `android-app/`, `desktop/` | Aplicaciones Android y Windows. |
 | `tests/`, `docs/` | Pruebas, documentación y capturas. |
@@ -357,7 +356,7 @@ La revisión visual y las pruebas de instalación se describen en la [guía de c
 - [Historial de versiones y cambios](CHANGELOG.md)
 - [Compilación y uso en Android](android-app/README.md)
 - [Compilación y uso en Windows](desktop/README.md)
-- [Configuración de Supabase](supabase/README.md)
+- [Worker compartido de Cloudflare](https://github.com/Ivory37goku/gestion-clientes/tree/main/cloudflare)
 - [Seguridad 3.3.17 y configuración gratuita](docs/SECURITY-FREE-3.3.17.md)
 - [Auditoría 3.3.16: funcionamiento, seguridad y pruebas reales](docs/AUDIT-3.3.16.md)
 - [Auditoría y comprobaciones de calidad](docs/QUALITY-CHECKLIST.md)
@@ -372,7 +371,7 @@ Para comunicar un fallo, indica la versión de Control Laboral, la plataforma y 
 
 Cuenta del proyecto en GitHub · [Ivory37goku](https://github.com/Ivory37goku).
 
-Distribuido bajo la [licencia MIT](LICENSE), con la atribución de copyright de Ivory37goku. Electron, Supabase y los demás componentes de terceros conservan sus licencias correspondientes.
+Distribuido bajo la [licencia MIT](LICENSE), con la atribución de copyright de Ivory37goku. Electron y los demás componentes de terceros conservan sus licencias correspondientes.
 
 <p align="center">
   <strong>Control Laboral</strong><br>

@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.35 — Sincronización en Cloudflare D1
+
+- Acceso con correo verificado y sincronización de registros mediante el Worker compartido.
+
 ## 3.3.34 — Linux e iPhone
 
 - Publicación del instalador AppImage para Linux x64 y acceso a la app web instalable en iPhone.

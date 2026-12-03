@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'supabase-sync.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'd1-sync.js'), 'utf8');
 const hook = '  window.IVORY37CloudSync =';
 assert.ok(source.includes(hook), 'sync test hook point exists');
 
@@ -22,13 +22,15 @@ function createSyncHarness(options) {
     get length() { return values.size; }
   };
   const window = {
-    IVORY37_SUPABASE_CONFIG: {},
+    IVORY37_D1_CONFIG: { syncWorkerUrl: 'https://worker.example/api/sync/control-laboral' },
     addEventListener(name, listener) { const list = listeners.get(name) || []; list.push(listener); listeners.set(name, list); },
     dispatchEvent(event) { events.push(event); (listeners.get(event.type) || []).forEach(listener => listener(event)); }
   };
   const instrumented = source.replace(hook, '  window.__syncTestCore = { bindButtons: bindButtons, validSignupPassword: validSignupPassword, assertSyncOwner: assertSyncOwner, readCredentials: readCredentials, mergeData: mergeData, normalizeData: normalizeData, sharedBaseSnapshot: function () { return sharedBaseSnapshot; }, sameBusinessRecord: sameBusinessRecord, removeNoopConflicts: removeNoopConflicts, signature: signature, applyMerged: applyMerged, syncNow: syncNow, performSync: performSync, setSyncContext: function (testClient, testSession) { client = testClient; session = testSession; } };\n' + hook);
   vm.runInNewContext(instrumented, {
     window,
+    URL,
+    fetch: options?.fetch || (() => { throw new Error('unexpected network request'); }),
     document: { querySelector(selector) { return selector === '#cloud-status' ? statusElement : (options && options.fields && options.fields[selector]) || null; } },
     localStorage,
     navigator: { onLine: Boolean(options && options.online) },
@@ -38,7 +40,7 @@ function createSyncHarness(options) {
     clearTimeout() {},
     setInterval() { return 1; },
     clearInterval() {}
-  }, { filename: 'supabase-sync.js' });
+  }, { filename: 'd1-sync.js' });
   return { sync: window.IVORY37CloudSync, core: window.__syncTestCore, localStorage, statusElement, events };
 }
 
@@ -101,28 +103,34 @@ test('logical revisions advance past an observed future clock for edits and dele
   assert.ok(JSON.parse(h.localStorage.getItem('ivory37_cloud_sync_meta_v1')).deleted[key('jornadas', 'j-1')] > first);
 });
 
-test('password recovery verifies identity, clears secrets and changes password only for the requested account', async () => {
-  for (const mismatch of [false, true]) {
-    const handlers = {};
-    const fields = {
-      '#cloud-reset': { addEventListener(_, fn) { handlers.reset = fn; } },
-      '#cloud-update-password': { addEventListener(_, fn) { handlers.update = fn; } },
-      '#cloud-email': { value: 'test@example.com' },
-      '#cloud-recovery-token': { value: '123456' },
-      '#cloud-new-password': { value: 'SafePassword123!' }
-    };
-    const h = createSyncHarness({ fields }); const calls = [];
-    h.core.setSyncContext({ auth: {
-      async resetPasswordForEmail(email) { calls.push(['reset', email]); return {}; },
-      async verifyOtp(options) { calls.push(['verify', options.type]); assert.equal(fields['#cloud-recovery-token'].value, ''); assert.equal(fields['#cloud-new-password'].value, ''); return {}; },
-      async getUser() { return { data: { user: { email: mismatch ? 'someone@example.com' : 'test@example.com' } } }; },
-      async updateUser(options) { calls.push(['update', options.password]); return {}; },
-      async signOut() { calls.push(['logout']); return {}; }
-    } }, null);
-    h.core.bindButtons(); await handlers.reset(); await handlers.update();
-    assert.equal(calls.some(call => call[0] === 'update'), !mismatch);
-    assert.deepEqual(calls.at(-1), ['logout']);
-  }
+test('email verification submits the typed email and clears the code and password fields', async () => {
+  const handlers = {};
+  const fields = {
+    '#cloud-reset': { addEventListener(_, fn) { handlers.reset = fn; } },
+    '#cloud-signup': { addEventListener(_, fn) { handlers.verify = fn; } },
+    '#cloud-email': { value: 'test@example.com' },
+    '#cloud-recovery-token': { value: 'a'.repeat(64) },
+    '#cloud-password': { value: 'SafePassword123!' }
+  };
+  const harness = createSyncHarness({ fields });
+  const user = { id: 'test-user', email: 'test@example.com' };
+  const calls = [];
+  harness.core.setSyncContext({ auth: {
+    async sendCode(email) { calls.push(['send', email]); },
+    async confirmEmail({ email, password, code }) {
+      calls.push(['verify', email]);
+      assert.equal(password, 'SafePassword123!');
+      assert.equal(code, 'a'.repeat(64));
+      assert.equal(fields['#cloud-recovery-token'].value, '');
+      assert.equal(fields['#cloud-password'].value, '');
+      return { data: { session: { user } } };
+    },
+    async getSession() { return { data: { session: { user } } }; }
+  } }, null);
+  harness.core.bindButtons();
+  await handlers.reset();
+  await handlers.verify();
+  assert.deepEqual(calls, [['send', user.email], ['verify', user.email]]);
 });
 
 test('offline queue records local edits and deletions without replacing local data', () => {
@@ -323,21 +331,17 @@ test('applying an equivalent cloud record does not emit a re-queue event', () =>
 });
 
 test('a quiet no-op cloud poll leaves the successful status unchanged', async () => {
-  const harness = createSyncHarness();
   const payload = { jornadas: [], viajes: [], pagos: [], ausencias: [], ajustes: [], _ivory37_sync: { modified: {}, deleted: {} }, _ivory37_conflicts: [] };
   const reads = [];
+  const harness = createSyncHarness({ fetch: async url => {
+    const known = url.searchParams.get('known');
+    reads.push(known);
+    return Response.json(known ? { unchanged: true } : {
+      data: { payload, revision: 1, updated_at: '2026-12-02T09:00:00Z' }
+    });
+  } });
   const testClient = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) },
-    from() {
-      let projection;
-      const meta = { revision: 1, updated_at: '2026-12-02T09:00:00Z' };
-      const query = {
-        select(fields) { projection = fields; reads.push(fields); return query; },
-        eq() { return query; },
-        maybeSingle: async () => ({ data: projection.startsWith('payload') ? { payload, ...meta } : meta, error: null })
-      };
-      return query;
-    }
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) }
   };
   harness.core.setSyncContext(testClient, { user: { id: 'test-user', email: 'test@example.com' } });
   harness.statusElement.textContent = 'Sincronizado · 07:39';
@@ -346,20 +350,16 @@ test('a quiet no-op cloud poll leaves the successful status unchanged', async ()
   await harness.core.syncNow({ quiet: true });
 
   await harness.core.syncNow({ quiet: true });
-  assert.deepEqual(reads, ['payload,revision,updated_at', 'revision,updated_at']);
+  assert.deepEqual(reads, [null, '1']);
 
   assert.equal(harness.statusElement.textContent, 'Sincronizado · 07:39');
   assert.equal(harness.statusElement.dataset.state, 'ok');
 });
 
 test('quiet background sync still surfaces actual cloud failures', async () => {
-  const harness = createSyncHarness({ online: true });
+  const harness = createSyncHarness({ online: true, fetch: async () => { throw new Error('network unavailable'); } });
   const testClient = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) },
-    from() {
-      const query = { select() { return query; }, eq() { return query; }, maybeSingle: async () => ({ data: null, error: new Error('network unavailable') }) };
-      return query;
-    }
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) }
   };
   harness.core.setSyncContext(testClient, { user: { id: 'test-user', email: 'test@example.com' } });
 
@@ -370,11 +370,6 @@ test('quiet background sync still surfaces actual cloud failures', async () => {
 });
 
 test('a jornada saved during an in-flight sync is not replaced by the earlier snapshot', async () => {
-  const harness = createSyncHarness({ online: true });
-  const localKey = '工V龱尺ㄚ㇌7_data_v1';
-  harness.localStorage.setItem(localKey, JSON.stringify(base));
-  harness.sync.init(base);
-
   let releaseFirstFetch;
   let markFirstFetchStarted;
   const firstFetchStarted = new Promise(resolve => { markFirstFetchStarted = resolve; });
@@ -389,36 +384,25 @@ test('a jornada saved during an in-flight sync is not replaced by the earlier sn
     payload: { ...plain(base), _ivory37_sync: metadata(), _ivory37_conflicts: [] },
     revision: 1
   };
-  const client = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) },
-    from() {
-      let mode = 'select';
-      let writePayload = null;
-      let expectedRevision = null;
-      const query = {
-        select() { return query; },
-        update(payload) { mode = 'update'; writePayload = payload; return query; },
-        insert(payload) { mode = 'insert'; writePayload = payload; return query; },
-        eq(column, value) { if (column === 'revision') expectedRevision = value; return query; },
-        async maybeSingle() {
-          if (mode === 'select') {
-            fetchCount += 1;
-            if (fetchCount === 1) { markFirstFetchStarted(); await firstFetchGate; }
-            return { data: remoteRow, error: null };
-          }
-          if (mode === 'update') {
-            writeCount += 1;
-            if (writeCount === 1) { markFirstWriteStarted(); await firstWriteGate; }
-            if (!remoteRow || remoteRow.revision !== expectedRevision) return { data: null, error: null };
-            remoteRow = { payload: writePayload.payload, revision: remoteRow.revision + 1 };
-            return { data: { revision: remoteRow.revision }, error: null };
-          }
-          remoteRow = { payload: writePayload.payload, revision: 1 };
-          return { data: { revision: remoteRow.revision }, error: null };
-        }
-      };
-      return query;
+  const harness = createSyncHarness({ online: true, fetch: async (url, options) => {
+    if (options.method === 'GET') {
+      fetchCount += 1;
+      if (fetchCount === 1) { markFirstFetchStarted(); await firstFetchGate; }
+      return Response.json(url.searchParams.get('known') === String(remoteRow.revision)
+        ? { unchanged: true } : { data: remoteRow });
     }
+    const change = JSON.parse(options.body);
+    writeCount += 1;
+    if (writeCount === 1) { markFirstWriteStarted(); await firstWriteGate; }
+    if (change.previous !== remoteRow.revision) return Response.json({}, { status: 409 });
+    remoteRow = { payload: change.payload, revision: remoteRow.revision + 1 };
+    return Response.json({ data: { revision: remoteRow.revision } });
+  } });
+  const localKey = '工V龱尺ㄚ㇌7_data_v1';
+  harness.localStorage.setItem(localKey, JSON.stringify(base));
+  harness.sync.init(base);
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) }
   };
   harness.core.setSyncContext(client, { user: { id: 'test-user', email: 'test@example.com' } });
 
@@ -489,17 +473,18 @@ test('reading login credentials clears the password field before the network req
 });
 
 test('signing out during a cloud read prevents applying or uploading its result', async () => {
-  const qa = createSyncHarness({ online: true });
-  qa.localStorage.setItem('工V龱尺ㄚ㇌7_data_v1', JSON.stringify(base));
-  qa.sync.init(base);
   let release, started;
   const gate = new Promise(resolve => { release = resolve; });
   const fetched = new Promise(resolve => { started = resolve; });
   const session = { user: { id: 'account-a' } };
-  const query = { select() { return this; }, eq() { return this; }, async maybeSingle() {
-    started(); await gate; return { data: { payload: base, revision: 1 }, error: null };
-  } };
-  const client = { auth: { getSession: async () => ({ data: { session } }) }, from: () => query };
+  const qa = createSyncHarness({ online: true, fetch: async () => {
+    started();
+    await gate;
+    return Response.json({ data: { payload: base, revision: 1 } });
+  } });
+  qa.localStorage.setItem('工V龱尺ㄚ㇌7_data_v1', JSON.stringify(base));
+  qa.sync.init(base);
+  const client = { auth: { getSession: async () => ({ data: { session } }) } };
   qa.core.setSyncContext(client, session);
   const pending = qa.sync.syncNow();
   await fetched;
@@ -513,14 +498,13 @@ test('signing out during a cloud read prevents applying or uploading its result'
 
 
 test('a late getSession response cannot resurrect a signed-out session or bind its data', async () => {
-  const qa = createSyncHarness({ online: true });
+  let queries = 0;
+  const qa = createSyncHarness({ online: true, fetch: async () => { queries++; throw new Error("unexpected data access"); } });
   let release, started;
   const gate = new Promise(resolve => { release = resolve; });
   const fetched = new Promise(resolve => { started = resolve; });
   const session = { user: { id: 'account-a' } };
-  let queries = 0;
-  const client = { auth: { getSession: async () => { started(); await gate; return { data: { session } }; } },
-    from: () => { queries++; throw new Error('unexpected data access'); } };
+  const client = { auth: { getSession: async () => { started(); await gate; return { data: { session } }; } } };
   qa.core.setSyncContext(client, session);
   const pending = qa.sync.syncNow();
   await fetched;
@@ -532,12 +516,9 @@ test('a late getSession response cannot resurrect a signed-out session or bind i
 });
 
 
-test('new accounts require the server password policy without changing existing login validation', () => {
+test('new passwords match the D1 length policy', () => {
   const qa = createSyncHarness();
-  for (const value of ['short', 'abcdefghijklmn', 'ABCDEFGHIJKLMN', 'Abcdefghijkl12', 'Abcd1234!']) {
-    assert.equal(qa.core.validSignupPassword(value), false, value);
-  }
-  assert.equal(qa.core.validSignupPassword('TestOnly!2026Long'), true);
-  assert.equal(qa.core.validSignupPassword('TestOnly2026Long' + String.fromCharCode(92)), true);
-  assert.match(source, /if \(!credentials.email \|\| !credentials.password\)/);
+  assert.equal(qa.core.validSignupPassword('short'), false);
+  assert.equal(qa.core.validSignupPassword('approach never cheap'), true);
+  assert.equal(qa.core.validSignupPassword('x'.repeat(257)), false);
 });

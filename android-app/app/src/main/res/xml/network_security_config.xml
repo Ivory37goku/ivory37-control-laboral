@@ -6,7 +6,7 @@
         </trust-anchors>
     </base-config>
     <domain-config>
-        <domain includeSubdomains="true">supabase.co</domain>
+        <domain includeSubdomains="false">ivory37-d1-api.ivory4648.workers.dev</domain>
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

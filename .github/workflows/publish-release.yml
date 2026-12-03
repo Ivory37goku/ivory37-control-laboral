@@ -2,13 +2,42 @@ name: Publicar instaladores finales
 
 on:
   push:
+    branches: [main]
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
 
 jobs:
+  check-release:
+    runs-on: ubuntu-24.04
+    outputs:
+      publish: ${{ steps.result.outputs.publish }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: result
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          fi
+          if gh release view "v$version" --json url > /dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   android:
+    needs: [check-release]
+    if: needs.check-release.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -28,9 +57,7 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          version="${GITHUB_REF_NAME#v}"
-          [[ "$(node -p 'require("./package.json").version')" == "$version" ]]
+          version="$(node -p 'require("./package.json").version')"
           apk="downloads/control-laboral-$version-android.apk"
           tools="$ANDROID_HOME/build-tools/37.0.0"
           if [[ ! -s "$apk" ]]; then
@@ -63,6 +90,8 @@ jobs:
           if-no-files-found: error
 
   windows:
+    needs: [check-release]
+    if: needs.check-release.outputs.publish == 'true'
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -108,6 +137,8 @@ jobs:
           if-no-files-found: error
 
   linux:
+    needs: [check-release]
+    if: needs.check-release.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -185,7 +216,8 @@ jobs:
           path: release-assets
       - name: Publicar instaladores
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="$(jq -er .version package.json)"
+          tag="v$version"
           apk="android-assets/control-laboral-$version-android.apk"
           exe="release-assets/control-laboral-$GITHUB_REF_NAME-windows.exe"
           linux="release-assets/control-laboral-$version-linux-x64.AppImage"
@@ -194,8 +226,13 @@ jobs:
           test -s "$apk" && test -s "$exe" && test -s "$linux" && test -s "$deb" && test -s "$rpm"
           final="release-assets/control-laboral-$version-windows.exe"
           mv "$exe" "$final"
-          if gh release view "$GITHUB_REF_NAME" --json url > /dev/null 2>&1; then
+          if gh release view "$tag" --json url > /dev/null 2>&1; then
             echo "La versión ya está publicada."
             exit 0
           fi
-          gh release create "$GITHUB_REF_NAME" "$final" "$apk" "$linux" "$deb" "$rpm" --verify-tag --title "Control Laboral $version" --generate-notes
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag_args=(--verify-tag)
+          else
+            tag_args=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$tag" "$final" "$apk" "$linux" "$deb" "$rpm" "${tag_args[@]}" --title "Control Laboral $version" --generate-notes
