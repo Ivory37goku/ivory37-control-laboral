@@ -22,8 +22,6 @@
   var inFlight = null;
   var rerun = false;
   var rerunQuiet = true;
-  var channel = null;
-  var realtimeHealthy = false;
   var lastSuccess = 0;
   var recoveringPassword = false;
 
@@ -397,66 +395,39 @@
     }
   }
 
-  function closeChannel() {
-    realtimeHealthy = false;
-    if (channel && client) {
-      try { client.removeChannel(channel); } catch (_) {}
-    }
-    channel = null;
-  }
-
-  function watchUser(userId) {
-    closeChannel();
-    if (!client || !userId) return;
-    channel = client.channel('ivory37-sync-' + userId)
-      .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'ivory37_sync', filter: 'user_id=eq.' + userId
-      }, function () { scheduleSync(100, true, true); })
-      .subscribe(function (status) {
-        realtimeHealthy = status === 'SUBSCRIBED';
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Realtime no disponible; se mantiene la comprobación periódica.');
-      });
-  }
-
   var remoteRowCache;
+
+  async function requestRemote(userId, known, change) {
+    assertSyncOwner(userId);
+    var url = new URL(config.syncWorkerUrl);
+    if (known !== undefined) url.searchParams.set('known', known);
+    var headers = { Authorization: 'Bearer ' + session.access_token };
+    if (change) headers['Content-Type'] = 'application/json';
+    var response = await fetch(url, {
+      method: change ? 'POST' : 'GET', headers: headers, body: change && JSON.stringify(change)
+    });
+    assertSyncOwner(userId);
+    if (response.status === 409) return { conflict: true };
+    var result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'D1 no pudo sincronizar los datos.');
+    return result;
+  }
+
   async function fetchRemote(userId) {
-    if (remoteRowCache && remoteRowCache.userId === userId && remoteRowCache.row && remoteRowCache.row.updated_at) {
-      var probe = await client.from('ivory37_sync').select('revision,updated_at').eq('user_id', userId).maybeSingle();
-      if (probe.error) throw probe.error;
-      if (!probe.data) { remoteRowCache = undefined; return null; }
-      if (probe.data.revision === remoteRowCache.row.revision && probe.data.updated_at === remoteRowCache.row.updated_at) return remoteRowCache.row;
-    }
-    var response = await client.from('ivory37_sync')
-      .select('payload,revision,updated_at')
-      .eq('user_id', userId)
-      .maybeSingle();
-    if (response.error) throw response.error;
-    remoteRowCache = { userId: userId, row: response.data };
-    return response.data || null;
+    var cached = remoteRowCache && remoteRowCache.userId === userId ? remoteRowCache.row : null;
+    var result = await requestRemote(userId, cached ? cached.revision : undefined);
+    if (result.unchanged) return cached;
+    remoteRowCache = { userId: userId, row: result.data };
+    return result.data;
   }
 
   async function writeRemote(userId, row, mergedPayload) {
-    if (!row) {
-      var inserted = await client.from('ivory37_sync')
-        .insert({ user_id: userId, payload: mergedPayload })
-        .select('revision,updated_at')
-        .maybeSingle();
-      if (inserted.error) {
-        if (inserted.error.code === '23505') return false;
-        throw inserted.error;
-      }
-      remoteRowCache = inserted.data ? { userId: userId, row: { revision: inserted.data.revision, updated_at: inserted.data.updated_at, payload: mergedPayload } } : undefined;
-      return true;
-    }
-    var updated = await client.from('ivory37_sync')
-      .update({ payload: mergedPayload })
-      .eq('user_id', userId)
-      .eq('revision', row.revision)
-      .select('revision,updated_at')
-      .maybeSingle();
-    if (updated.error) throw updated.error;
-    remoteRowCache = updated.data ? { userId: userId, row: { revision: updated.data.revision, updated_at: updated.data.updated_at, payload: mergedPayload } } : undefined;
-    return Boolean(updated.data);
+    var result = await requestRemote(userId, undefined, { previous: row ? row.revision : null, payload: mergedPayload });
+    if (result.conflict) return false;
+    remoteRowCache = result.data ? {
+      userId: userId, row: { revision: result.data.revision, updated_at: result.data.updated_at, payload: mergedPayload }
+    } : undefined;
+    return Boolean(result.data);
   }
 
   function localChangedSince(value) {
@@ -668,7 +639,7 @@
         if (changed.error) throw changed.error;
         showStatus('Contraseña cambiada. Inicia sesión con la nueva contraseña.', 'ok');
       } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
-      finally { password = ''; token = ''; await client.auth.signOut().catch(function () {}); session = null; closeChannel(); recoveringPassword = false; update.disabled = false; }
+      finally { password = ''; token = ''; await client.auth.signOut().catch(function () {}); session = null; remoteRowCache = undefined; recoveringPassword = false; update.disabled = false; }
     });
     var signup = $('#cloud-signup');
     var login = $('#cloud-login');
@@ -685,7 +656,7 @@
         if (result.data && result.data.session) {
           session = result.data.session;
           showUser(session.user && session.user.email);
-          watchUser(session.user && session.user.id);
+
           showStatus('Cuenta creada. Sincronizando tus datos…', 'ok');
           await syncNow();
         } else {
@@ -704,7 +675,7 @@
         var password = $('#cloud-password'); if (password) password.value = '';
         session = result.data.session;
         showUser(session.user && session.user.email);
-        watchUser(session.user && session.user.id);
+
         await syncNow();
       } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
       finally { credentials.password = ''; setBusy(false); }
@@ -714,7 +685,7 @@
       try {
         var result = await client.auth.signOut();
         if (result.error) throw result.error;
-        session = null; closeChannel(); showUser('');
+        session = null; remoteRowCache = undefined; showUser('');
         showStatus('Sesión cerrada. Los datos locales siguen en este dispositivo.', 'neutral');
       } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
       finally { setBusy(false); }
@@ -732,7 +703,7 @@
     snapshot = normalizeData(readJson(SNAPSHOT_KEY, initialData || readJson(LOCAL_KEY, {})));
     sharedBaseSnapshot = normalizeData(readJson(SHARED_BASE_KEY, snapshot));
     if (!readJson(SNAPSHOT_KEY, null)) { snapshot = normalizeData(initialData || {}); persistTracking(); }
-    if (!config.url || !config.publishableKey || !window.supabase || !window.supabase.createClient) {
+    if (!config.url || !config.publishableKey || !config.syncWorkerUrl || !window.supabase || !window.supabase.createClient) {
       showUser(''); showStatus('La sincronización no está configurada. Esta app seguirá guardando en local.', 'error');
       return;
     }
@@ -744,15 +715,15 @@
     showStatus('Preparando la sincronización segura…', 'busy');
     client.auth.onAuthStateChange(function (event, nextSession) {
       authGeneration += 1;
-      if (recoveringPassword) { session = null; closeChannel(); return; }
+      if (recoveringPassword) { session = null; remoteRowCache = undefined; return; }
       session = nextSession;
       var user = session && session.user;
       showUser(user && user.email);
       if (user) {
-        watchUser(user.id);
+
         setTimeout(function () { syncNow(); }, 0);
       } else {
-        closeChannel();
+        remoteRowCache = undefined;
         showStatus('Sin sesión · los datos siguen guardándose en este dispositivo.', 'neutral');
       }
     });
@@ -763,14 +734,14 @@
       session = result.data && result.data.session;
       var user = session && session.user;
       showUser(user && user.email);
-      if (user) { watchUser(user.id); syncNow(); }
+      if (user) { syncNow(); }
       else showStatus('Inicia sesión o crea una cuenta para compartir tus datos.', 'neutral');
     }).catch(function (error) {
       console.warn('No se pudo recuperar la sesión de Supabase:', error);
       showStatus('Sin conexión o sesión no disponible. Los datos locales están guardados.', 'neutral');
     });
     pollTimer = setInterval(function () {
-      if (session && navigator.onLine !== false && (!realtimeHealthy || Date.now() - lastSuccess > 300000)) syncNow({ quiet: true });
+      if (session && navigator.onLine !== false) syncNow({ quiet: true });
     }, 30000);
     window.addEventListener('online', function () { if (session) syncNow({ quiet: true }); });
     window.addEventListener('focus', function () { if (session && Date.now() - lastSuccess > 5000) syncNow({ quiet: true }); });

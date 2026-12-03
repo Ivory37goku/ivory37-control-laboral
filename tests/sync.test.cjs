@@ -22,13 +22,15 @@ function createSyncHarness(options) {
     get length() { return values.size; }
   };
   const window = {
-    IVORY37_SUPABASE_CONFIG: {},
+    IVORY37_SUPABASE_CONFIG: { syncWorkerUrl: 'https://worker.example/api/sync/control-laboral' },
     addEventListener(name, listener) { const list = listeners.get(name) || []; list.push(listener); listeners.set(name, list); },
     dispatchEvent(event) { events.push(event); (listeners.get(event.type) || []).forEach(listener => listener(event)); }
   };
   const instrumented = source.replace(hook, '  window.__syncTestCore = { bindButtons: bindButtons, validSignupPassword: validSignupPassword, assertSyncOwner: assertSyncOwner, readCredentials: readCredentials, mergeData: mergeData, normalizeData: normalizeData, sharedBaseSnapshot: function () { return sharedBaseSnapshot; }, sameBusinessRecord: sameBusinessRecord, removeNoopConflicts: removeNoopConflicts, signature: signature, applyMerged: applyMerged, syncNow: syncNow, performSync: performSync, setSyncContext: function (testClient, testSession) { client = testClient; session = testSession; } };\n' + hook);
   vm.runInNewContext(instrumented, {
     window,
+    URL,
+    fetch: options?.fetch || (() => { throw new Error('unexpected network request'); }),
     document: { querySelector(selector) { return selector === '#cloud-status' ? statusElement : (options && options.fields && options.fields[selector]) || null; } },
     localStorage,
     navigator: { onLine: Boolean(options && options.online) },
@@ -323,21 +325,17 @@ test('applying an equivalent cloud record does not emit a re-queue event', () =>
 });
 
 test('a quiet no-op cloud poll leaves the successful status unchanged', async () => {
-  const harness = createSyncHarness();
   const payload = { jornadas: [], viajes: [], pagos: [], ausencias: [], ajustes: [], _ivory37_sync: { modified: {}, deleted: {} }, _ivory37_conflicts: [] };
   const reads = [];
+  const harness = createSyncHarness({ fetch: async url => {
+    const known = url.searchParams.get('known');
+    reads.push(known);
+    return Response.json(known ? { unchanged: true } : {
+      data: { payload, revision: 1, updated_at: '2026-12-02T09:00:00Z' }
+    });
+  } });
   const testClient = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) },
-    from() {
-      let projection;
-      const meta = { revision: 1, updated_at: '2026-12-02T09:00:00Z' };
-      const query = {
-        select(fields) { projection = fields; reads.push(fields); return query; },
-        eq() { return query; },
-        maybeSingle: async () => ({ data: projection.startsWith('payload') ? { payload, ...meta } : meta, error: null })
-      };
-      return query;
-    }
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) }
   };
   harness.core.setSyncContext(testClient, { user: { id: 'test-user', email: 'test@example.com' } });
   harness.statusElement.textContent = 'Sincronizado · 07:39';
@@ -346,20 +344,16 @@ test('a quiet no-op cloud poll leaves the successful status unchanged', async ()
   await harness.core.syncNow({ quiet: true });
 
   await harness.core.syncNow({ quiet: true });
-  assert.deepEqual(reads, ['payload,revision,updated_at', 'revision,updated_at']);
+  assert.deepEqual(reads, [null, '1']);
 
   assert.equal(harness.statusElement.textContent, 'Sincronizado · 07:39');
   assert.equal(harness.statusElement.dataset.state, 'ok');
 });
 
 test('quiet background sync still surfaces actual cloud failures', async () => {
-  const harness = createSyncHarness({ online: true });
+  const harness = createSyncHarness({ online: true, fetch: async () => { throw new Error('network unavailable'); } });
   const testClient = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) },
-    from() {
-      const query = { select() { return query; }, eq() { return query; }, maybeSingle: async () => ({ data: null, error: new Error('network unavailable') }) };
-      return query;
-    }
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) }
   };
   harness.core.setSyncContext(testClient, { user: { id: 'test-user', email: 'test@example.com' } });
 
@@ -370,11 +364,6 @@ test('quiet background sync still surfaces actual cloud failures', async () => {
 });
 
 test('a jornada saved during an in-flight sync is not replaced by the earlier snapshot', async () => {
-  const harness = createSyncHarness({ online: true });
-  const localKey = '工V龱尺ㄚ㇌7_data_v1';
-  harness.localStorage.setItem(localKey, JSON.stringify(base));
-  harness.sync.init(base);
-
   let releaseFirstFetch;
   let markFirstFetchStarted;
   const firstFetchStarted = new Promise(resolve => { markFirstFetchStarted = resolve; });
@@ -389,36 +378,25 @@ test('a jornada saved during an in-flight sync is not replaced by the earlier sn
     payload: { ...plain(base), _ivory37_sync: metadata(), _ivory37_conflicts: [] },
     revision: 1
   };
-  const client = {
-    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) },
-    from() {
-      let mode = 'select';
-      let writePayload = null;
-      let expectedRevision = null;
-      const query = {
-        select() { return query; },
-        update(payload) { mode = 'update'; writePayload = payload; return query; },
-        insert(payload) { mode = 'insert'; writePayload = payload; return query; },
-        eq(column, value) { if (column === 'revision') expectedRevision = value; return query; },
-        async maybeSingle() {
-          if (mode === 'select') {
-            fetchCount += 1;
-            if (fetchCount === 1) { markFirstFetchStarted(); await firstFetchGate; }
-            return { data: remoteRow, error: null };
-          }
-          if (mode === 'update') {
-            writeCount += 1;
-            if (writeCount === 1) { markFirstWriteStarted(); await firstWriteGate; }
-            if (!remoteRow || remoteRow.revision !== expectedRevision) return { data: null, error: null };
-            remoteRow = { payload: writePayload.payload, revision: remoteRow.revision + 1 };
-            return { data: { revision: remoteRow.revision }, error: null };
-          }
-          remoteRow = { payload: writePayload.payload, revision: 1 };
-          return { data: { revision: remoteRow.revision }, error: null };
-        }
-      };
-      return query;
+  const harness = createSyncHarness({ online: true, fetch: async (url, options) => {
+    if (options.method === 'GET') {
+      fetchCount += 1;
+      if (fetchCount === 1) { markFirstFetchStarted(); await firstFetchGate; }
+      return Response.json(url.searchParams.get('known') === String(remoteRow.revision)
+        ? { unchanged: true } : { data: remoteRow });
     }
+    const change = JSON.parse(options.body);
+    writeCount += 1;
+    if (writeCount === 1) { markFirstWriteStarted(); await firstWriteGate; }
+    if (change.previous !== remoteRow.revision) return Response.json({}, { status: 409 });
+    remoteRow = { payload: change.payload, revision: remoteRow.revision + 1 };
+    return Response.json({ data: { revision: remoteRow.revision } });
+  } });
+  const localKey = '工V龱尺ㄚ㇌7_data_v1';
+  harness.localStorage.setItem(localKey, JSON.stringify(base));
+  harness.sync.init(base);
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'test-user', email: 'test@example.com' } } }, error: null }) }
   };
   harness.core.setSyncContext(client, { user: { id: 'test-user', email: 'test@example.com' } });
 
@@ -489,17 +467,18 @@ test('reading login credentials clears the password field before the network req
 });
 
 test('signing out during a cloud read prevents applying or uploading its result', async () => {
-  const qa = createSyncHarness({ online: true });
-  qa.localStorage.setItem('工V龱尺ㄚ㇌7_data_v1', JSON.stringify(base));
-  qa.sync.init(base);
   let release, started;
   const gate = new Promise(resolve => { release = resolve; });
   const fetched = new Promise(resolve => { started = resolve; });
   const session = { user: { id: 'account-a' } };
-  const query = { select() { return this; }, eq() { return this; }, async maybeSingle() {
-    started(); await gate; return { data: { payload: base, revision: 1 }, error: null };
-  } };
-  const client = { auth: { getSession: async () => ({ data: { session } }) }, from: () => query };
+  const qa = createSyncHarness({ online: true, fetch: async () => {
+    started();
+    await gate;
+    return Response.json({ data: { payload: base, revision: 1 } });
+  } });
+  qa.localStorage.setItem('工V龱尺ㄚ㇌7_data_v1', JSON.stringify(base));
+  qa.sync.init(base);
+  const client = { auth: { getSession: async () => ({ data: { session } }) } };
   qa.core.setSyncContext(client, session);
   const pending = qa.sync.syncNow();
   await fetched;
@@ -513,14 +492,13 @@ test('signing out during a cloud read prevents applying or uploading its result'
 
 
 test('a late getSession response cannot resurrect a signed-out session or bind its data', async () => {
-  const qa = createSyncHarness({ online: true });
+  let queries = 0;
+  const qa = createSyncHarness({ online: true, fetch: async () => { queries++; throw new Error("unexpected data access"); } });
   let release, started;
   const gate = new Promise(resolve => { release = resolve; });
   const fetched = new Promise(resolve => { started = resolve; });
   const session = { user: { id: 'account-a' } };
-  let queries = 0;
-  const client = { auth: { getSession: async () => { started(); await gate; return { data: { session } }; } },
-    from: () => { queries++; throw new Error('unexpected data access'); } };
+  const client = { auth: { getSession: async () => { started(); await gate; return { data: { session } }; } } };
   qa.core.setSyncContext(client, session);
   const pending = qa.sync.syncNow();
   await fetched;
