@@ -48,7 +48,8 @@ jobs:
           package_line=$(grep '^package:' <<< "$badging")
           echo "$package_line"
           [[ "$package_line" == *"name='com.ivory37.controllaboral.preview'"* ]]
-          [[ "$package_line" == *"versionName='3.3.35-preview'"* ]]
+          [[ "$package_line" == *"versionName='3.3.35-preview'"* && "$package_line" == *"versionCode='45'"* ]]
+          grep -Fxq "application-label:'Control Laboral'" <<< "$badging"
           if grep -q '^application-debuggable' <<< "$badging"; then exit 1; fi
           mkdir -p ../delivery
           cp "$apk" ../delivery/control-laboral-3.3.35-android-paralelo.apk
@@ -90,7 +91,7 @@ jobs:
           for file in control-laboral-3.3.35-{windows.exe,android-paralelo.apk,linux-x64.AppImage,linux-amd64.deb,linux-x86_64.rpm}; do
             test -s "delivery/$file"
           done
-          gh release create v3.3.35-preview.1 delivery/* \
-            --target 9527aff3e4abce151c16b1e8a933db40410dd8b5 \
+          gh release create v3.3.35-preview.2 delivery/* \
+            --target "$GITHUB_SHA" \
             --prerelease --title "Control Laboral 3.3.35 · Android en paralelo" \
             --notes "Windows y Linux incluyen la versión 3.3.35. En Android se instala como una segunda app, con almacenamiento local independiente. Usa la cuenta de nube o importa una copia JSON si necesitas llevar datos guardados solo en el dispositivo."
