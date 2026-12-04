@@ -1,0 +1,91 @@
+name: Entregar Control Laboral 3.3.35
+on:
+  push:
+    branches: [codex/entrega-3.3.35]
+    paths: [.github/workflows/entrega-3-3-35.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;37.0.0'
+      - name: Compilar y verificar la instalación paralela
+        working-directory: android-app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          signing_dir=$(mktemp -d)
+          trap 'rm -rf "$signing_dir"' EXIT
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.p12"
+          unset ANDROID_KEYSTORE_BASE64
+          export ANDROID_KEYSTORE_FILE="$signing_dir/release.p12"
+          bash ./gradlew --no-daemon assemblePreview
+          apk=app/build/outputs/apk/preview/app-preview.apk
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          certs=$("$tools/apksigner" verify --print-certs "$apk")
+          grep -Fiq 'certificate SHA-256 digest: 631fc0414babbaa044378bd0a52e0bb7464d7dc8c14d2314dc51001aac27de1a' <<< "$certs"
+          badging=$("$tools/aapt" dump badging "$apk")
+          package_line=$(grep '^package:' <<< "$badging")
+          echo "$package_line"
+          [[ "$package_line" == *"name='com.ivory37.controllaboral.preview'"* ]]
+          [[ "$package_line" == *"versionName='3.3.35-preview'"* ]]
+          if grep -q '^application-debuggable' <<< "$badging"; then exit 1; fi
+          mkdir -p ../delivery
+          cp "$apk" ../delivery/control-laboral-3.3.35-android-paralelo.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-paralelo
+          path: delivery/*.apk
+          if-no-files-found: error
+  publish:
+    needs: [preview]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-paralelo
+          path: delivery
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          run-id: 47228084986
+          github-token: ${{ github.token }}
+          path: delivery
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-release
+          run-id: 47228084986
+          github-token: ${{ github.token }}
+          path: delivery
+      - name: Publicar los cinco instaladores
+        run: |
+          set -euo pipefail
+          mv delivery/control-laboral-main-windows.exe delivery/control-laboral-3.3.35-windows.exe
+          for file in control-laboral-3.3.35-{windows.exe,android-paralelo.apk,linux-x64.AppImage,linux-amd64.deb,linux-x86_64.rpm}; do
+            test -s "delivery/$file"
+          done
+          gh release create v3.3.35-preview.1 delivery/* \
+            --target 9527aff3e4abce151c16b1e8a933db40410dd8b5 \
+            --prerelease --title "Control Laboral 3.3.35 · Android en paralelo" \
+            --notes "Windows y Linux incluyen la versión 3.3.35. En Android se instala como una segunda app, con almacenamiento local independiente. Usa la cuenta de nube o importa una copia JSON si necesitas llevar datos guardados solo en el dispositivo."
