@@ -21,6 +21,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platforms;android-36 build-tools;37.0.0'
+      - uses: gradle/actions/setup-gradle@v4
       - name: Compilar y verificar la instalación paralela
         working-directory: android-app
         env:
@@ -34,7 +35,11 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.p12"
           unset ANDROID_KEYSTORE_BASE64
           export ANDROID_KEYSTORE_FILE="$signing_dir/release.p12"
-          bash ./gradlew --no-daemon assemblePreview
+          for attempt in 1 2 3; do
+            if bash ./gradlew --no-daemon assemblePreview; then break; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep "$((attempt * 15))"
+          done
           apk=app/build/outputs/apk/preview/app-preview.apk
           tools="$ANDROID_HOME/build-tools/37.0.0"
           certs=$("$tools/apksigner" verify --print-certs "$apk")
