@@ -1650,7 +1650,7 @@ body::before {
 @media(max-width:360px){.aurora-refined #hero-manual-action .i{display:none}.aurora-refined .today-clock-actions .btn{white-space:normal;font-size:11px}}
 
 </style>
-<link rel="stylesheet" href="./aurora-ui.css?v=3.3.35">
+<link rel="stylesheet" href="./aurora-ui.css?v=3.3.35-claridad">
 </head>
 <body class="aurora-polished">
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -1755,6 +1755,7 @@ body::before {
           </div>
         </div>
 
+        <article class="card period-summary"><label class="field"><span>Actividad del periodo</span><select class="input" id="dashboard-period"><option value="today">Hoy</option><option value="week">Semana</option><option value="month">Mes</option></select></label><div id="dashboard-period-summary" class="metric-strip" aria-live="polite"></div><div id="dashboard-period-chart" class="period-chart" aria-label="Horas por día" hidden></div></article>
         <section id="review-queue" class="card" hidden></section>
         <div class="qa-grid">
           <button class="qa-btn" type="button" data-action="add-extra-quick" style="--tone:#fbbf24">
@@ -1791,7 +1792,7 @@ body::before {
           </article>
         </section>
 
-        <article class="card period-summary"><label class="field"><span>Actividad del periodo</span><select class="input" id="dashboard-period"><option value="today">Hoy</option><option value="week">Semana</option><option value="month">Mes</option></select></label><p id="dashboard-period-summary" aria-live="polite"></p><div id="dashboard-period-chart" class="period-chart" aria-label="Horas por día" hidden></div></article>
+
 
         <div class="dash-finance">
           <article class="card dash-cash" aria-labelledby="bars-heading">
@@ -1963,7 +1964,7 @@ body::before {
           <table>
             <thead>
               <tr>
-                <th>Fecha</th><th>Horario</th><th style="text-align:center">Norm.</th><th style="text-align:center">Extra</th><th>Estado</th><th style="text-align:right">Acciones</th>
+                <th>Fecha</th><th>Horario</th><th style="text-align:center">Horas netas</th><th style="text-align:center">Extra</th><th>Estado</th><th style="text-align:right">Acciones</th>
               </tr>
             </thead>
             <tbody id="jornadas-rows"></tbody>
@@ -1990,6 +1991,15 @@ body::before {
           <div><p class="eyebrow">Finanzas</p><h1>Pagos</h1></div>
           <div class="head-actions"><button class="btn ghost" type="button" data-action="recalc"><svg class="i" aria-hidden="true"><use href="#i-refresh"></use></svg> Recalcular</button></div>
         </header>
+
+        <section class="card" aria-labelledby="payments-summary-heading">
+          <h2 id="payments-summary-heading">Balance de todos los registros</h2>
+          <div class="metric-strip">
+            <button type="button" class="metric-cell" data-action="finance-breakdown" data-id="earned"><span>Previsto</span><strong id="finance-earned">—</strong></button>
+            <button type="button" class="metric-cell" data-action="finance-breakdown" data-id="collected"><span>Cobrado</span><strong id="finance-collected">—</strong></button>
+            <button type="button" class="metric-cell" data-action="finance-breakdown" data-id="pending"><span>Pendiente</span><strong id="finance-pending">—</strong></button>
+          </div>
+        </section>
 
         <div class="kpis">
           <article class="card kpi finance-payroll">
@@ -2127,7 +2137,7 @@ body::before {
           <div class="grid-2" style="align-items:end">
             <label class="field"><span>Correo</span><input class="input" id="cloud-email" type="email" maxlength="254" autocomplete="email" placeholder="tu@correo.com"></label>
             <label class="field"><span>Contraseña de la cuenta IVORY37</span><input class="input" id="cloud-password" type="password" autocomplete="current-password" aria-describedby="cloud-password-help" placeholder="Tu contraseña"></label>
-            <label class="field"><span>Código de verificación</span><input class="input" id="cloud-recovery-token" type="password" maxlength="64" autocomplete="one-time-code"></label>
+            <label class="field"><span>Código de verificación</span><input class="input" id="cloud-recovery-token" type="password" maxlength="256" autocomplete="one-time-code"></label>
             <p class="hint" id="cloud-password-help">Para crear o restablecer tu contraseña, solicita un código y elige una contraseña de al menos 14 caracteres.</p>
           </div>
           <div class="hint-row" style="margin-top:4px">
@@ -2138,6 +2148,7 @@ body::before {
             <button class="btn ghost sm" type="button" id="cloud-logout" hidden>Cerrar sesión</button>
             <span class="muted small" id="cloud-user">No has iniciado sesión.</span>
           </div>
+          <p class="sync-last"><strong>Última sincronización en este dispositivo</strong> <span id="cloud-last-success">—</span></p>
           <div id="sync-conflicts" class="list" style="margin-top:12px" aria-live="polite"></div>
         </article>
 

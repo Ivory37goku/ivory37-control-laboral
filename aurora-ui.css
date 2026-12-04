@@ -355,3 +355,84 @@ body.aurora-polished .panel[data-tab-panel="pagos"] .card.kpi {
 .aurora-refined .cash-payroll { background:#8ab9ff; }
 .aurora-refined .cash-extras { background:#43e4d3; }
 .aurora-refined .cash-trips { background:#ff9a86; }
+
+/* Legibilidad y jerarquía de los datos en Aurora. */
+@font-face {
+  font-family: "Aurora Manrope";
+  src: url("./assets/manrope.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@media screen {
+  body.aurora-polished {
+    --sans: "Aurora Manrope", Arial, Roboto, sans-serif;
+    --mono: "Aurora Manrope", Arial, sans-serif;
+    --muted: #c1d1c8;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.aurora-polished :is(button, input, select, textarea) { font-family: var(--sans); }
+  body.aurora-polished :is(.hint, .sub, .muted, .t-week, .day-week, .dash-caption) { line-height: 1.55; }
+  body.aurora-polished .card .hint { font-size: .875rem; }
+  body.aurora-polished :is(.cloud-status, .badge) { font-size: .8125rem; line-height: 1.4; }
+  body.aurora-polished .period-summary { margin-block: 14px; }
+
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: .625rem;
+    margin-block: .75rem;
+  }
+
+  .metric-cell {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    min-width: 0;
+    padding: .75rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: rgba(235, 255, 242, .04);
+    color: var(--text);
+    text-align: left;
+  }
+
+  .metric-cell strong { font-size: clamp(1.1rem, 3vw, 1.55rem); overflow-wrap: anywhere; }
+  .metric-cell :is(span, small), .metric-note { color: var(--muted); font-size: .875rem; }
+  button.metric-cell:hover { border-color: var(--brand); }
+  .metric-note { grid-column: 1 / -1; margin: 0; }
+
+  .record-details { margin-block: .4rem; }
+  .record-details summary { cursor: pointer; color: var(--text); padding-block: .35rem; }
+  .record-details :is(p, ul, h4) { margin-block: .45rem; }
+  .record-details ul { padding-inline-start: 1.25rem; }
+  .payroll-record summary span { display: inline-block; margin: 0 .75rem .25rem 0; }
+  .calendar-status, .calendar-shift, .sync-last { margin-block: .75rem; }
+  .calendar-shift {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .6rem;
+    padding-block: .55rem;
+    border-top: 1px solid var(--line);
+  }
+  .sync-last span { color: var(--muted); }
+  #sync-card .setup-head { flex-wrap: wrap; }
+  #sync-card .cloud-status { max-width: 100%; overflow-wrap: anywhere; }
+
+  @media (max-width: 620px) {
+    body.aurora-polished .aurora-refined .aurora-clock-button {
+      grid-row: 1;
+      min-height: 3.25rem;
+      font-size: 1rem;
+    }
+    body.aurora-polished :is(.input, select, textarea) { font-size: 1rem; }
+    #sync-card .setup-head > div { flex-basis: 100%; }
+    .metric-cell { padding: .6rem; }
+    .payroll-record { align-items: flex-start; }
+  }
+}

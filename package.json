@@ -58,6 +58,8 @@
       "privacy.js",
       "updates.js",
       "aurora-ui.css",
+      "assets/manrope.woff2",
+      "assets/manrope-license.txt",
       "vendor/fflate.js",
       "vendor/FFLATE-LICENSE.txt",
       "holidays.js",

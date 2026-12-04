@@ -623,6 +623,11 @@
   }
 
   $('#dashboard-period')?.addEventListener('change', renderDashboardPeriod);
+  function metricCell(label, value, caption = '') {
+    return '<div class="metric-cell"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong>' +
+      (caption ? '<small>' + esc(caption) + '</small>' : '') + '</div>';
+  }
+
   function renderDashboardPeriod() {
     const host = $('#dashboard-period-summary');
     if (!host) return;
@@ -633,9 +638,12 @@
     const rows = data.jornadas.filter(row => row.fecha >= from && row.fecha <= today && row.estado === 'confirmado');
     const normal = rows.reduce((sum, row) => sum + row.horas_normales, 0);
     const extra = rows.reduce((sum, row) => sum + row.horas_extra, 0);
-    const value = rows.reduce((sum, row) => sum + hoursToBill(row) * rateOn(row.fecha, 'extra'), 0);
     const goal = clamp(num(setting('weekly_goal', 40), 40), 1, 168);
-    host.textContent = fmtHours(round2(normal + extra)) + ' registradas · ' + fmtHours(round2(extra)) + ' extra · ' + fmtMoney(value) + ' en extras' + (period === 'week' ? ' · Objetivo: ' + fmtHours(goal) : '');
+    const periodLabel = from === today ? fmtDate(today) : fmtDate(from) + ' – ' + fmtDate(today);
+    host.innerHTML = metricCell('Horas trabajadas', fmtHours(round2(normal + extra)), periodLabel) +
+      metricCell('Horas extra', fmtHours(round2(extra)), periodLabel) +
+      metricCell('Pendiente de cobro', fmtMoney(totals().pending), 'Todos los registros');
+    if (period === 'week') host.insertAdjacentHTML('beforeend', '<p class="metric-note">Objetivo semanal: ' + esc(fmtHours(goal)) + '</p>');
     const chart = $('#dashboard-period-chart');
     if (chart) {
       const byDay = new Map();
@@ -846,6 +854,13 @@
 
   $('#jornadas-project')?.addEventListener('input', () => { ui.limit = 30; renderJornadas(); });
 
+  function shiftDetailsMarkup(row) {
+    return '<details class="record-details"><summary>Detalle de jornada</summary><p>' +
+      esc(fmtHours(row.horas_normales) + ' normales · ' + fmtHours(row.horas_extra) + ' extra · Pausa ' +
+        (row.descanso_minutos || 0) + ' min') + '</p>' +
+      (row.notas ? '<p class="notes">' + esc(row.notas) + '</p>' : '') + '</details>';
+  }
+
   function renderJornadas() {
     const weekInput = $('#week-reference');
     if (weekInput && !weekInput.value) weekInput.value = dateKey(new Date());
@@ -859,12 +874,12 @@
     if (!shown.length) { if (cards) cards.innerHTML = ''; if (rows) rows.innerHTML = ''; if (empty) { empty.hidden = false; empty.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-calendar"></use></svg><strong>Sin jornadas</strong>' + (ui.query || ui.filter !== 'all' ? 'Prueba otro filtro.' : 'Crea la primera con «Nueva».'); } if (more) more.hidden = true; return; }
     if (empty) empty.hidden = true;
     if (cards) cards.innerHTML = shown.map((j) => {
-      const date = parseKey(j.fecha); const day = date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }); const weekday = date.toLocaleDateString('es-ES', { weekday: 'long' }); const clock = j.entrada && j.salida ? esc(j.entrada + ' – ' + j.salida) : (j.entrada ? esc(j.entrada + ' – …') : 'Sin fichaje'); const extra = j.horas_extra > 0 ? '<span class="x">+' + fmtHours(j.horas_extra) + '</span>' : '<span class="muted">—</span>';
-      return '<article class="card day-card"><div class="top"><div><div class="day-date">' + esc(day) + '</div><div class="day-week">' + esc(weekday) + '</div></div>' + badgeFor(j) + '</div><div class="day-hours"><span class="mono">' + clock + '</span>' + extra + '</div><p class="sub" style="margin:0 0 8px">' + fmtHours(j.horas_normales) + ' normales' + (j.descanso_minutos ? ' · pausa ' + j.descanso_minutos + ' min' : '') + '</p>' + (j.notas ? '<p class="notes">' + esc(j.notas) + '</p>' : '') + '<div class="day-actions" style="margin-top:10px"><button class="btn ghost sm" type="button" data-action="add-extra" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-plus"></use></svg> Extra</button><button class="btn ghost sm" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-pen"></use></svg> Editar</button></div></article>';
+      const date = parseKey(j.fecha); const day = date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }); const weekday = date.toLocaleDateString('es-ES', { weekday: 'long' }); const clock = j.entrada && j.salida ? esc(j.entrada + ' – ' + j.salida) : (j.entrada ? esc(j.entrada + ' – …') : 'Sin fichaje'); const net = j.entrada && !j.salida ? 'En curso' : fmtHours(round2(j.horas_normales + j.horas_extra)) + ' netas';
+      return '<article class="card day-card"><div class="top"><div><div class="day-date">' + esc(day) + '</div><div class="day-week">' + esc(weekday) + '</div></div>' + badgeFor(j) + '</div><div class="day-hours"><span class="mono">' + clock + '</span><strong>' + esc(net) + '</strong></div>' + shiftDetailsMarkup(j) + '<div class="day-actions" style="margin-top:10px"><button class="btn ghost sm" type="button" data-action="add-extra" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-plus"></use></svg> Extra</button><button class="btn ghost sm" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-pen"></use></svg> Editar</button></div></article>';
     }).join('');
     if (rows) rows.innerHTML = shown.map((j) => {
       const date = parseKey(j.fecha); const clock = j.entrada && j.salida ? esc(j.entrada + ' – ' + j.salida) : (j.entrada ? esc(j.entrada + ' – …') : '<span class="muted">Sin fichaje</span>');
-      return '<tr><td><div class="t-date">' + esc(date.toLocaleDateString('es-ES')) + '</div><div class="t-week">' + esc(date.toLocaleDateString('es-ES', { weekday: 'short' })) + '</div></td><td class="mono">' + clock + (j.descanso_minutos ? '<div class="t-week">Pausa ' + j.descanso_minutos + ' min</div>' : '') + '</td><td class="t-num">' + hoursFmt.format(j.horas_normales) + '</td><td class="t-num" style="color:' + (j.horas_extra > 0 ? 'var(--brand)' : 'var(--muted)') + '">' + (j.horas_extra > 0 ? '+' + hoursFmt.format(j.horas_extra) : '—') + '</td><td>' + badgeFor(j) + '</td><td><div class="t-actions"><button class="icon-btn" type="button" data-action="add-extra" data-id="' + esc(j.id) + '" aria-label="Añadir extra"><svg class="i"><use href="#i-plus"></use></svg></button><button class="icon-btn" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button></div></td></tr>';
+      return '<tr><td><div class="t-date">' + esc(date.toLocaleDateString('es-ES')) + '</div><div class="t-week">' + esc(date.toLocaleDateString('es-ES', { weekday: 'short' })) + '</div></td><td class="mono">' + clock + shiftDetailsMarkup(j) + '</td><td class="t-num">' + (j.entrada && !j.salida ? 'En curso' : hoursFmt.format(round2(j.horas_normales + j.horas_extra))) + '</td><td class="t-num" style="color:' + (j.horas_extra > 0 ? 'var(--brand)' : 'var(--muted)') + '">' + (j.horas_extra > 0 ? '+' + hoursFmt.format(j.horas_extra) : '—') + '</td><td>' + badgeFor(j) + '</td><td><div class="t-actions"><button class="icon-btn" type="button" data-action="add-extra" data-id="' + esc(j.id) + '" aria-label="Añadir extra"><svg class="i"><use href="#i-plus"></use></svg></button><button class="icon-btn" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button></div></td></tr>';
     }).join('');
     if (more) more.hidden = all.length <= ui.limit;
   }
@@ -1416,11 +1431,46 @@
     report();
   }
 
+  function payrollBreakdownMarkup(payment) {
+    const month = payment.mes_key || payment.fecha.slice(0, 7);
+    const shifts = payment.tipo === 'nomina_auto' ? data.jornadas.filter(row =>
+      row.estado === 'confirmado' && row.fecha.slice(0, 7) === month) : [];
+    const amounts = (payment.abonos || []).slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
+    return (shifts.length ? '<h4>Jornadas confirmadas del mes</h4><ul>' + shifts.map(row =>
+      '<li><button type="button" class="btn ghost sm" data-action="edit-jornada" data-id="' + esc(row.id) + '">' +
+      esc(fmtDate(row.fecha) + ' · ' + fmtHours(row.horas_normales) + ' normales') + '</button></li>').join('') + '</ul>' : '') +
+      (amounts.length ? '<h4>Abonos registrados</h4><ul>' + amounts.map(row =>
+        '<li>' + esc(fmtDate(row.fecha) + ' · ' + fmtMoney(row.importe)) + '</li>').join('') + '</ul>' :
+        '<p>' + (payment.confirmado ? 'Cobro confirmado.' : 'Sin abonos registrados.') + '</p>');
+  }
+
+  function financeBreakdown(type) {
+    const t = totals();
+    const labels = { earned: 'Previsto', collected: 'Cobrado', pending: 'Pendiente' };
+    const amounts = {
+      earned: [t.payrollPaid + t.payrollPending, t.extraValue, t.trips],
+      collected: [t.payrollPaid, t.extraPaid, t.tripsPaid],
+      pending: [t.payrollPending, t.extraPending, t.trips - t.tripsPaid]
+    }[type];
+    if (!amounts) return;
+    openModal({
+      title: labels[type] + ' · ' + fmtMoney(t[type]),
+      hideSave: true,
+      body: '<div class="metric-strip">' + amounts.map((value, i) =>
+        metricCell(['Nóminas', 'Horas extra', 'Viajes'][i], fmtMoney(round2(value)))).join('') +
+        '</div><p class="hint">Todos los registros. Puedes desplegar el detalle de cada nómina en Pagos y consultar cada viaje en Viajes.</p>'
+    });
+  }
+
   function renderPagos() {
     renderMonthlyClosing();
     const history = $('#income-splits');
     if (history) history.innerHTML = incomeHistoryMarkup();
     const t = totals();
+    for (const key of ['earned', 'collected', 'pending']) {
+      const field = $('#finance-' + key);
+      if (field) field.textContent = fmtMoney(t[key]);
+    }
     const el1 = $('#sum-pending-payrolls'); if (el1) el1.textContent = fmtMoney(t.payrollPending);
     const el2 = $('#sum-pending-extras'); if (el2) el2.textContent = fmtMoney(t.extraPending);
     const el3 = $('#sum-paid'); if (el3) el3.textContent = fmtMoney(t.collected);
@@ -1432,7 +1482,7 @@
       else {
         payroll.innerHTML = products.map((p) => {
           const ok = p.confirmado; const meta = [fmtMonth(p.mes_key || p.fecha.slice(0, 7))]; if (p.dias_laborables) meta.push(p.dias_laborables + ' días'); if (p.horas_normales_mes) meta.push(fmtHours(p.horas_normales_mes));
-          return '<div class="row" style="--edge:' + (ok ? 'var(--ok)' : 'var(--warn)') + '"><div class="main"><p class="title">' + esc(p.concepto) + '</p><p class="sub">' + esc(meta.join(' · ') + (p.abonos?.length ? ' · Cobrado: ' + fmtMoney(paidPayroll(p)) + ' · Pendiente: ' + fmtMoney(p.importe - paidPayroll(p)) : '')) + ' <span class="badge ' + (p.tipo === 'nomina_auto' ? 'info' : 'muted') + '">' + (p.tipo === 'nomina_auto' ? 'Auto' : 'Manual') + '</span></p></div><div class="row-actions"><span class="amount">' + fmtMoney(p.importe) + '</span><button class="btn ghost sm" type="button" data-action="' + (ok ? 'unconfirm-payroll' : 'confirm-payroll') + '" data-id="' + esc(p.id) + '">' + (ok ? 'Deshacer' : p.abonos?.length ? 'Ver abonos' : 'Confirmar') + '</button>' + (!ok && p.tipo === 'nomina_auto' && !p.abonos?.length ? '<button class="btn ghost sm" type="button" data-action="partial-payroll" data-id="' + esc(p.id) + '">Abono</button>' : '') + '<button class="btn ghost sm" type="button" data-action="receipt-payroll" data-id="' + esc(p.id) + '">Justificante</button><button class="icon-btn" type="button" data-action="edit-payroll" data-id="' + esc(p.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button><button class="icon-btn bad" type="button" data-action="delete-payroll" data-id="' + esc(p.id) + '" aria-label="Eliminar"><svg class="i"><use href="#i-trash"></use></svg></button></div></div>';
+          return '<div class="row payroll-record" style="--edge:' + (ok ? 'var(--ok)' : 'var(--warn)') + '"><div class="main"><p class="title">' + esc(p.concepto) + '</p><p class="sub">' + esc(meta.join(' · ')) + ' <span class="badge ' + (p.tipo === 'nomina_auto' ? 'info' : 'muted') + '">' + (p.tipo === 'nomina_auto' ? 'Auto' : 'Manual') + '</span></p><details class="record-details"><summary><span>Previsto <b>' + fmtMoney(p.importe) + '</b></span><span>Cobrado <b>' + fmtMoney(paidPayroll(p)) + '</b></span><span>Pendiente <b>' + fmtMoney(round2(p.importe - paidPayroll(p))) + '</b></span></summary>' + payrollBreakdownMarkup(p) + '</details></div><div class="row-actions"><button class="btn ghost sm" type="button" data-action="' + (ok ? 'unconfirm-payroll' : 'confirm-payroll') + '" data-id="' + esc(p.id) + '">' + (ok ? 'Deshacer' : p.abonos?.length ? 'Ver abonos' : 'Confirmar') + '</button>' + (!ok && p.tipo === 'nomina_auto' && !p.abonos?.length ? '<button class="btn ghost sm" type="button" data-action="partial-payroll" data-id="' + esc(p.id) + '">Abono</button>' : '') + '<button class="btn ghost sm" type="button" data-action="receipt-payroll" data-id="' + esc(p.id) + '">Justificante</button><button class="icon-btn" type="button" data-action="edit-payroll" data-id="' + esc(p.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button><button class="icon-btn bad" type="button" data-action="delete-payroll" data-id="' + esc(p.id) + '" aria-label="Eliminar"><svg class="i"><use href="#i-trash"></use></svg></button></div></div>';
         }).join('');
       }
     }
@@ -1538,8 +1588,13 @@
     const weekday = parseKey(date).getDay();
     const planned = plan && weekday !== 0 && weekday !== 6 && !incident ? Math.max(0, plan.hours - habitualPauseMinutes() / 60) : 0;
     const worked = shifts.filter(row => row.estado === 'confirmado' && row.salida).reduce((sum, row) => sum + row.horas_normales + row.horas_extra, 0);
-    host.innerHTML = '<p>Previsto según horario habitual: <strong>' + esc(fmtHours(planned)) + '</strong> · Registrado: <strong>' + esc(fmtHours(worked)) + '</strong></p>'
-      + shifts.map(row => '<p><button type="button" class="btn ghost sm" data-action="edit-jornada" data-id="' + esc(row.id) + '">Editar jornada</button> ' + esc((row.entrada || '—') + '–' + (row.salida || '—') + ' · Pausa ' + row.descanso_minutos + ' min · ' + fmtHours(row.horas_extra) + ' extra') + '</p>').join('')
+    const status = incident ? calendarLabel(incident.tipo) : weekday === 0 || weekday === 6 ? 'Fin de semana' : 'Día laborable';
+    host.innerHTML = '<p class="calendar-status"><strong>' + esc(fmtDate(date)) + '</strong> · ' + esc(status) + '</p>' +
+      '<div class="metric-strip">' + metricCell('Previsto', fmtHours(planned)) +
+      metricCell('Trabajo confirmado', fmtHours(worked)) + '</div>' +
+      shifts.map(row => '<div class="calendar-shift"><div><strong>' + esc((row.entrada || '—') + ' – ' + (row.salida || '—')) +
+        '</strong> ' + badgeFor(row) + shiftDetailsMarkup(row) + '</div><button type="button" class="btn ghost sm" data-action="edit-jornada" data-id="' +
+        esc(row.id) + '">Editar jornada</button></div>').join('')
       + '<button type="button" class="btn ghost sm" data-action="' + (incident ? 'edit-calendar' : 'calendar-inspect-add') + '" data-id="' + esc(incident?.id || '') + '">' + (incident ? 'Editar incidencia' : 'Añadir incidencia este día') + '</button>';
   }
 
@@ -2826,6 +2881,7 @@
         download(new Blob([JSON.stringify(packet, null, 2)], { type: 'application/json' }), 'cierre-' + month + '.json');
         break;
       }
+      case 'finance-breakdown': financeBreakdown(id); break;
       case 'partial-payroll': partialPayrollModal(id); break;
       case 'restore-installment': restoreInstallment(id, el.dataset.history); break;
       case 'edit-installment': partialPayrollModal(id, el.dataset.installment); break;
