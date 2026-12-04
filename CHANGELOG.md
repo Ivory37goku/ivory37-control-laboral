@@ -1,4 +1,9 @@
 # Cambios
+## 3.3.36 — Lectura y desgloses
+
+- Aurora con tipografía más legible, fichaje prioritario y cifras con su periodo.
+- Jornadas con horas netas, nóminas con desgloses y fecha de última sincronización.
+
 ## 3.3.35 — Sincronización en Cloudflare D1
 
 - Acceso con correo verificado y sincronización de registros mediante el Worker compartido.

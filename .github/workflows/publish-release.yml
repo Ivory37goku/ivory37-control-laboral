@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       publish: ${{ steps.result.outputs.publish }}
+      parallel: ${{ steps.result.outputs.parallel }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -29,7 +30,14 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             [[ "$GITHUB_REF_NAME" == "v$version" ]]
           fi
-          if gh release view "v$version" --json url > /dev/null 2>&1; then
+          tag="v$version"
+          parallel=false
+          if [[ "$GITHUB_REF_TYPE" == branch && "$version" == 3.3.36 ]]; then
+            parallel=true
+            tag="$tag-preview.1"
+          fi
+          echo "parallel=$parallel" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --json url > /dev/null 2>&1; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -51,15 +59,26 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'build-tools;37.0.0'
+      - uses: gradle/actions/setup-gradle@v4
       - name: Preparar y verificar el APK de producción
         shell: bash
         env:
+          PARALLEL_ANDROID: ${{ needs.check-release.outputs.parallel }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           version="$(node -p 'require("./package.json").version')"
           apk="downloads/control-laboral-$version-android.apk"
           tools="$ANDROID_HOME/build-tools/37.0.0"
+          expected_package='com.ivory37.controllaboral'
+          expected_name="$version"
+          expected_cert='623d2634046d6d36ad340f231e0dced2b2846dd6ee9a63d35751bd23df4a1b4b'
+          if [[ "$PARALLEL_ANDROID" == true ]]; then
+            expected_package="$expected_package.preview"
+            expected_name="$version-preview"
+            expected_cert='631fc0414babbaa044378bd0a52e0bb7464d7dc8c14d2314dc51001aac27de1a'
+            apk="downloads/control-laboral-$version-android-paralelo.apk"
+          fi
           if [[ ! -s "$apk" ]]; then
             if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ]]; then
               echo "::error::Incluye el APK firmado o configura ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD."
@@ -71,12 +90,20 @@ jobs:
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.p12"
             unset ANDROID_KEYSTORE_BASE64
             sdkmanager 'platforms;android-36'
-            (cd android-app && env -u ANDROID_KEYSTORE_PASSWORD bash ./gradlew --no-daemon assembleRelease)
             mkdir -p downloads
-            "$tools/apksigner" sign --ks "$signing_dir/release.p12" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --out "$apk" android-app/app/build/outputs/apk/release/app-release-unsigned.apk
+            if [[ "$PARALLEL_ANDROID" == true ]]; then
+              for attempt in 1 2 3; do
+                if (cd android-app && ANDROID_KEYSTORE_FILE="$signing_dir/release.p12" bash ./gradlew --no-daemon assemblePreview); then break; fi
+                [[ "$attempt" != 3 ]] || exit 1
+                sleep "$((attempt * 15))"
+              done
+              cp android-app/app/build/outputs/apk/preview/app-preview.apk "$apk"
+            else
+              (cd android-app && env -u ANDROID_KEYSTORE_PASSWORD bash ./gradlew --no-daemon assembleRelease)
+              "$tools/apksigner" sign --ks "$signing_dir/release.p12" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --out "$apk" android-app/app/build/outputs/apk/release/app-release-unsigned.apk
+            fi
           fi
           certs=$("$tools/apksigner" verify --print-certs "$apk")
-          expected_cert='623d2634046d6d36ad340f231e0dced2b2846dd6ee9a63d35751bd23df4a1b4b'
           if ! grep -Fiq "certificate SHA-256 digest: $expected_cert" <<< "$certs"; then
             echo "::error::El certificado del APK no coincide con la versión publicada."
             grep -i 'certificate SHA-256 digest:' <<< "$certs" || true
@@ -84,10 +111,14 @@ jobs:
           fi
           badging=$("$tools/aapt" dump badging "$apk")
           package_line=$(grep '^package:' <<< "$badging")
-          if [[ "$package_line" != *"name='com.ivory37.controllaboral'"* || "$package_line" != *"versionName='$version'"* ]]; then
+          if [[ "$package_line" != *"name='$expected_package'"* || "$package_line" != *"versionName='$expected_name'"* ]]; then
             echo "::error::El paquete o la versión del APK no coincide. Se esperaba Control Laboral $version."
             echo "$package_line"
             exit 1
+          fi
+          if [[ "$PARALLEL_ANDROID" == true ]]; then
+            grep -Fxq "application-label:'Control Laboral'" <<< "$badging"
+            [[ "$package_line" == *"versionCode='46'"* ]]
           fi
           if grep -q '^application-debuggable' <<< "$badging"; then
             echo "::error::El APK de producción tiene habilitada la depuración."
@@ -205,13 +236,14 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [android, windows, linux]
+    needs: [check-release, android, windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      PARALLEL_ANDROID: ${{ needs.check-release.outputs.parallel }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -231,6 +263,12 @@ jobs:
           version="$(jq -er .version package.json)"
           tag="v$version"
           apk="android-assets/control-laboral-$version-android.apk"
+          release_flags=()
+          if [[ "$PARALLEL_ANDROID" == true ]]; then
+            tag="$tag-preview.1"
+            apk="android-assets/control-laboral-$version-android-paralelo.apk"
+            release_flags=(--prerelease)
+          fi
           exe="release-assets/control-laboral-$GITHUB_REF_NAME-windows.exe"
           linux="release-assets/control-laboral-$version-linux-x64.AppImage"
           deb="release-assets/control-laboral-$version-linux-amd64.deb"
@@ -247,4 +285,4 @@ jobs:
           else
             tag_args=(--target "$GITHUB_SHA")
           fi
-          gh release create "$tag" "$final" "$apk" "$linux" "$deb" "$rpm" "${tag_args[@]}" --title "Control Laboral $version" --generate-notes
+          gh release create "$tag" "$final" "$apk" "$linux" "$deb" "$rpm" "${tag_args[@]}" "${release_flags[@]}" --title "Control Laboral $version" --generate-notes

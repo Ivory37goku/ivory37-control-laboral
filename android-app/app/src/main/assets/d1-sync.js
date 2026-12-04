@@ -34,7 +34,23 @@
     el.dataset.state = state || 'neutral';
   }
 
+  function renderLastSync(record) {
+    var el = $('#cloud-last-success');
+    if (!el) return;
+    if (!session?.user?.id) { el.textContent = 'Inicia sesión para consultar la sincronización.'; return; }
+    var key = 'ivory37_d1_last_sync:' + session.user.id;
+    var timestamp = record ? lastSuccess : 0;
+    try {
+      if (record) localStorage.setItem(key, String(timestamp));
+      else timestamp = Number(localStorage.getItem(key));
+    } catch (_) { /* Optional display metadata must never prevent synchronization. */ }
+    el.textContent = Number.isFinite(timestamp) && timestamp > 0 && timestamp <= Date.now()
+      ? new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp)
+      : 'Todavía no se ha sincronizado.';
+  }
+
   function showUser(email) {
+    renderLastSync(false);
     var el = $('#cloud-user');
     if (el) el.textContent = email ? 'Conectado como ' + email : 'No has iniciado sesión.';
     var login = $('#cloud-login');
@@ -519,6 +535,7 @@
   }
 
   function showSyncResult(conflictLog, quiet, changed) {
+    renderLastSync(true);
     var pending = conflictLog.filter(function (item) { return !item.resolved; }).length;
     if (pending) showStatus('Sincronizado · ' + pending + ' conflicto(s) por revisar', 'error');
     else if (!quiet || changed) showStatus('Sincronizado', 'ok');
@@ -547,7 +564,7 @@
     inFlight = performSync({ quiet: quiet })
       .catch(function (error) {
         console.error('Sincronización IVORY37:', error);
-        showStatus(navigator.onLine === false ? 'Sin conexión · cambios guardados localmente; se reintentarán al volver internet.' : 'No se pudo sincronizar: ' + (error.message || 'error de conexión'), 'error');
+        showStatus(navigator.onLine === false ? 'Sin conexión · cambios guardados localmente; se reintentarán al volver internet.' : 'No se pudo sincronizar. ' + (error.message || 'Comprueba la conexión y pulsa «Sincronizar ahora».'), 'error');
       })
       .finally(function () {
         inFlight = null;
@@ -581,11 +598,11 @@
     scheduleSync(700, true, true);
   }
 
-  function readCredentials() {
+  function readCredentials(keepPassword) {
     var email = $('#cloud-email');
     var password = $('#cloud-password');
     var credentials = { email: email ? email.value.trim() : '', password: password ? password.value : '' };
-    if (password) password.value = '';
+    if (password && !keepPassword) password.value = '';
     return credentials;
   }
 
@@ -608,19 +625,32 @@
       sendCode.disabled = true;
       try {
         await client.auth.sendCode(email);
-        showStatus('Revisa tu correo e introduce el código de verificación.', 'neutral');
+        $('#cloud-recovery-token').focus();
+        showStatus('Código solicitado. Copia el último código del correo y escribe una contraseña nueva.', 'neutral');
       } catch (error) { showStatus(friendlyAuthError(error), 'error'); }
       finally { sendCode.disabled = false; }
     });
     if (verify) verify.addEventListener('click', async function () {
-      var credentials = readCredentials();
+      var credentials = readCredentials(true);
       var tokenField = $('#cloud-recovery-token');
-      var code = tokenField.value.trim();
-      tokenField.value = '';
-      if (!credentials.email || !code || !validSignupPassword(credentials.password)) {
-        showStatus('Indica el correo, el código y una contraseña de al menos 14 caracteres.', 'error');
+      var code = tokenField.value.replace(/[\s\u200B-\u200D\uFEFF]/g, '').toLowerCase();
+      if (!credentials.email) {
+        $('#cloud-email').focus();
+        showStatus('Escribe tu correo y pulsa «Enviar código».', 'error');
         return;
       }
+      if (!/^[a-f0-9]{64}$/.test(code)) {
+        tokenField.focus();
+        showStatus('Pega los 64 caracteres del último código recibido.', 'error');
+        return;
+      }
+      if (!validSignupPassword(credentials.password)) {
+        $('#cloud-password').focus();
+        showStatus('Escribe una contraseña nueva de entre 14 y 256 caracteres.', 'error');
+        return;
+      }
+      tokenField.value = '';
+      $('#cloud-password').value = '';
       setBusy(true);
       try {
         var result = await client.auth.confirmEmail({ ...credentials, code: code });

@@ -2,13 +2,14 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.35';
+const RELEASE_VERSION = '3.3.36';
 const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-sync-d1';
 const ASSETS = [
   './',
   './index.html',
-  './aurora-ui.css?v=' + RELEASE_VERSION,
+  './aurora-ui.css?v=' + RELEASE_VERSION + '',
   './app.js',
+  './assets/manrope.woff2',
   './vendor/fflate.js',
   './holidays.js',
   './reminders.js',
