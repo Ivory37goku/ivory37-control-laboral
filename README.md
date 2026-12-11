@@ -6,7 +6,7 @@
 
 <p align="center">
   Registro de jornadas, horas extra y seguimiento de cobros.<br>
-  <strong>Android · Windows · Web instalable</strong>
+  <strong>Android · Windows · Linux · Web instalable</strong>
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  Código documentado <strong>3.3.24</strong>
+  Versión actual <strong>3.3.38</strong>
   &nbsp;·&nbsp; <a href="LICENSE">Licencia MIT</a>
   &nbsp;·&nbsp; Creado por <strong>工V龱尺ㄚ㇌7</strong>
 </p>
@@ -52,45 +52,26 @@ Control Laboral reúne el tiempo trabajado y el seguimiento económico en un pan
 
 <a id="novedades"></a>
 
-## Linux e iPhone
+## Control Laboral 3.3.38
 
-- **Linux x86-64.** Descarga el archivo `.AppImage` de la última publicación y ábrelo después de darle permiso de ejecución. Si tu distribución no tiene FUSE, puedes ejecutarlo con `--appimage-extract-and-run`.
-- **iPhone o iPad.** Abre la [app web](https://ivory37goku.github.io/ivory37-control-laboral/) en Safari, pulsa **Compartir** y elige **Añadir a pantalla de inicio**. Se instala como app web. Los avisos en segundo plano de Android dependen de su integración nativa.
+- Android empaqueta recursos web generados desde la misma fuente que la PWA.
+- Fichajes, nóminas, traducciones y renderizado se mantienen en módulos separados.
+- Los turnos fechados calculan el tiempo transcurrido en Atlantic/Canary durante los cambios de hora.
+- WebView bloquea el acceso entre archivos locales. La suite de esta entrega incluye 109 pruebas automatizadas.
 
-## Una jornada más clara. Una base más cuidada.
+| Plataforma | Descarga |
+| --- | --- |
+| Android | [APK de la edición paralela](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-android-paralelo.apk) |
+| Windows x64 | [Descargar instalador](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-windows.exe) |
+| Linux x86-64 | [DEB · Ubuntu, Debian y Mint](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-amd64.deb) · [RPM · Fedora](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-x86_64.rpm) · [AppImage · portátil](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-x64.AppImage) |
+| Web / PWA | [Abrir Control Laboral](https://ivory37goku.github.io/ivory37-control-laboral/) |
 
-La **3.3.23** permite editar y eliminar abonos, recuperar correcciones anteriores y combinar campos de una jornada en conflicto con una vista previa de las horas. Los abonos separados de una misma nómina se conservan al reconciliar cambios sin conexión. La 3.3.22 incorporó cierre mensual, turnos partidos, pausas en directo, compensación con descanso y copias cifradas.
-
-![Historial de abonos con importes ficticios](docs/historial-abonos.jpg)
-
-La **3.3.21** extiende Aurora a toda la aplicación: panel más ordenado en móvil, horas extra protagonistas y formularios, listados y ajustes con el mismo acabado. Conserva el guardado duradero y las protecciones de la 3.3.20. [Ver la revisión visual y la prueba de recuperación gratuita](docs/AURORA-3.3.21.md).
-
-<table>
-  <tr>
-    <th align="left" width="33%">01 · Fichaje único</th>
-    <th align="left" width="33%">02 · Guardado consistente</th>
-    <th align="left" width="33%">03 · Seguridad revisada</th>
-  </tr>
-  <tr>
-    <td><strong>Entrada, salida y revisión.</strong><br>El botón cambia según el estado del turno. Cuando ya existe una jornada, puedes revisarla directamente desde el mismo bloque.</td>
-    <td><strong>El trabajo que registras permanece.</strong><br>Comprobaciones frente a cambios simultáneos, turnos nocturnos abiertos y respuestas de sesiones antiguas.</td>
-    <td><strong>Mejoras sin servicios de pago.</strong><br>Altas con contraseñas más fuertes, sesiones excluidas de las copias nativas y permisos de Windows limitados.</td>
-  </tr>
-</table>
-
-**También en esta entrega:** migración verificada a IndexedDB, copia previa recuperable, deshacer borrados, PIN local opcional, recuperación de contraseña, recordatorios nativos Android y consulta de versiones publicadas. Consulta el [informe de fiabilidad y sus límites](docs/RELIABILITY-3.3.20.md). Se conserva la validación de copias con un límite conjunto de 50.000 registros, actualización de la copia nativa tras restaurar y APK con depuración desactivada, conservando su firma anterior.
-
-<p align="center">
-  <strong>92 pruebas de regresión</strong> &nbsp;·&nbsp;
-  <strong>26 comprobaciones RLS en Supabase</strong> &nbsp;·&nbsp;
-  <strong>0 avisos en la auditoría npm</strong><br>
-  <sub>Resultados del alcance documentado. Las pruebas RLS se realizaron en la revisión 3.3.16. La suite y los recorridos de fiabilidad corresponden a la 3.3.20; los detalles y límites están documentados en su informe.</sub>
-</p>
+El APK paralelo convive con la edición original. En iPhone y iPad, abre la web en Safari y usa **Compartir → Añadir a pantalla de inicio**.
 
 <a id="capturas"></a>
 ## Así se ve Control Laboral
 
-**Vista de escritorio · Panel Aurora · 3.3.23**
+**Vista de escritorio · Panel Aurora**
 
 <img src="docs/windows.jpg" alt="Aplicación Windows con el panel Aurora y datos ficticios de jornadas, extras y cobros" width="100%">
 
@@ -176,7 +157,7 @@ En noviembre, el ejemplo muestra **9,00 h extra**, un valor de **177,21 €** a 
 
 ### Android
 
-Descarga [Control Laboral 3.3.24 para Android](https://github.com/Ivory37goku/ivory37-control-laboral/releases/tag/v3.3.24). La firma cambió en esta versión. Si Android no permite actualizar, exporta y verifica una copia antes de desinstalar la app anterior. Android puede solicitar autorización para instalarla desde el navegador o el gestor de archivos.
+Descarga el [APK paralelo de Control Laboral 3.3.38](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-android-paralelo.apk). Android puede pedir permiso de instalación al abrirlo desde el navegador o el gestor de archivos.
 
 Para actualizar, instala la APK nueva sobre la aplicación existente **con la misma firma**. La interfaz está incluida en el paquete y puede abrirse sin conexión. La actualización del diseño y de las funciones requiere una APK nueva.
 
@@ -243,7 +224,7 @@ Las incidencias del calendario se guardan como anotaciones. Las nóminas propues
 
 La cuenta de sincronización es opcional. La aplicación también puede usarse en local. Para usar la nube, solicita un código por correo y configura una contraseña. Puedes usar esa misma cuenta en Gestión Clientes.
 
-<img src="docs/nube.jpg" alt="Pantalla real de Ajustes de la 3.3.21: sincronización opcional, requisitos de contraseña para nuevas cuentas y herramientas de copia y recuperación; sin credenciales ni sesión real" width="100%">
+<img src="docs/nube.jpg" alt="Pantalla de Ajustes: sincronización opcional, requisitos de contraseña para nuevas cuentas y herramientas de copia y recuperación; sin credenciales ni sesión real" width="100%">
 
 <sub>Captura de demostración sin iniciar sesión. No se muestran correos, contraseñas ni tokens de personas.</sub>
 
@@ -255,15 +236,15 @@ La cuenta de sincronización es opcional. La aplicación también puede usarse e
 | **Sesiones y recuperación** | Las copias nativas excluyen tokens; se comprueba la cuenta antes y después de las peticiones y se descartan respuestas de sesión antiguas. |
 | **Interfaz y permisos** | CSP restrictiva. Windows deniega cámara, micrófono, ubicación y otros permisos no utilizados; conserva avisos locales. |
 | **Dependencias npm** | Cero avisos conocidos en la auditoría completa de la 3.3.17, incluidas las dependencias de compilación. |
-| **APK de producción** | Depuración desactivada. La 3.3.24 usa un certificado nuevo. |
+| **APK de producción** | Depuración desactivada. La edición paralela tiene su propio paquete y certificado. |
 
-**Qué se ha probado.** Además de las pruebas automáticas, se recorrieron fichaje, edición, viajes, las cinco pantallas, notas HTML y restauración en Electron y una APK aislada de auditoría. En el emulador se comprobó la actualización 3.3.15 → 3.3.16 y el reinicio sin red conservando datos ficticios. Esto no sustituye la verificación en un teléfono físico ni pruebas completas con cuentas reales del servicio Auth.
+**Qué se ha probado.** Además de las pruebas automáticas, se recorrieron fichaje, edición, viajes, las cinco pantallas, notas HTML y restauración en Electron y una APK aislada de auditoría. Esto no sustituye la verificación en un teléfono físico ni pruebas completas con cuentas reales del servicio Auth.
 
 <details>
 <summary><strong>Límites y configuración adicional</strong></summary>
 
 - CAPTCHA y MFA de la cuenta administradora **no están activados**. Requieren integración o configuración adicional; no se presentan como protecciones ya disponibles.
-- El instalador Windows no tiene certificado de editor. La 3.3.24 usa una clave nueva para la instalación fuera de Play Store.
+- El instalador Windows no tiene certificado de editor.
 - Las sesiones persistentes y los backups de datos personales necesitan un dispositivo protegido. Las copias JSON no están cifradas.
 - La auditoría npm no incluye por sí sola AndroidX ni el WebView del sistema. Cero avisos conocidos no significa ausencia garantizada de vulnerabilidades.
 
@@ -275,7 +256,7 @@ Consulta el [informe de seguridad gratuita de la 3.3.17](docs/SECURITY-FREE-3.3.
 
 Campos más legibles y acciones de guardar o cancelar visibles al desplazarse. Ejemplo real con una jornada ficticia.
 
-<img src="docs/formulario-jornada.jpg" alt="Formulario Aurora 3.3.21 con jornada ficticia de ocho horas normales y tres horas extra" width="100%">
+<img src="docs/formulario-jornada.jpg" alt="Formulario Aurora con jornada ficticia de ocho horas normales y tres horas extra" width="100%">
 
 <a id="desarrollo"></a>
 ## Desarrollo y compilación
