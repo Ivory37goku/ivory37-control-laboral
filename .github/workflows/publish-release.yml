@@ -32,7 +32,7 @@ jobs:
           fi
           tag="v$version"
           parallel=false
-          if [[ "$GITHUB_REF_TYPE" == branch && "$version" == 3.3.36 ]]; then
+          if [[ "$GITHUB_REF_TYPE" == branch && ( "$version" == 3.3.36 || "$version" == 3.3.37 ) ]]; then
             parallel=true
             tag="$tag-preview.1"
           fi
@@ -120,7 +120,8 @@ jobs:
           fi
           if [[ "$PARALLEL_ANDROID" == true ]]; then
             grep -Fxq "application-label:'Control Laboral'" <<< "$badging"
-            [[ "$package_line" == *"versionCode='46'"* ]]
+            expected_code="$(awk '$1 == "versionCode" { print $2 }' android-app/app/build.gradle)"
+            [[ "$expected_code" =~ ^[0-9]+$ && "$package_line" == *"versionCode='$expected_code'"* ]]
           fi
           if grep -q '^application-debuggable' <<< "$badging"; then
             echo "::error::El APK de producción tiene habilitada la depuración."
