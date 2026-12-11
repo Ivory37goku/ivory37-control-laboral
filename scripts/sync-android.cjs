@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const destination = path.join(root, 'android-app/app/src/main/assets');
+const destination = path.join(root, 'android-app/app/build/generated/webAssets');
 const check = process.argv.includes('--check');
 const mismatches = [];
 const files = require('../package.json').build.files.filter(file => !file.startsWith('desktop/'));

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1015">
-  <meta name="app-version" content="3.3.37">
+  <meta name="app-version" content="3.3.38">
 <meta name="description" content="Control de jornadas, horas extra, viajes y nóminas. Funciona sin conexión y sincroniza tus dispositivos con tu cuenta.">
 <meta name="application-name" content="Control Laboral">
 <meta property="og:title" content="Control Laboral">
@@ -1650,7 +1650,7 @@ body::before {
 @media(max-width:360px){.aurora-refined #hero-manual-action .i{display:none}.aurora-refined .today-clock-actions .btn{white-space:normal;font-size:11px}}
 
 </style>
-<link rel="stylesheet" href="./aurora-ui.css?v=3.3.37">
+<link rel="stylesheet" href="./aurora-ui.css?v=3.3.38">
 </head>
 <body class="aurora-polished">
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -1671,11 +1671,11 @@ body::before {
     <div class="nav-block">
       <p class="nav-label">Menú</p>
       <nav class="nav">
-        <button type="button" data-action="tab" data-tab="dashboard"><svg class="i" aria-hidden="true"><use href="#i-gauge"></use></svg> Resumen</button>
-        <button type="button" data-action="tab" data-tab="jornadas"><svg class="i" aria-hidden="true"><use href="#i-calendar"></use></svg> Jornadas</button>
-        <button type="button" data-action="tab" data-tab="viajes"><svg class="i" aria-hidden="true"><use href="#i-car"></use></svg> Viajes y dietas</button>
-        <button type="button" data-action="tab" data-tab="pagos"><svg class="i" aria-hidden="true"><use href="#i-wallet"></use></svg> Pagos</button>
-        <button type="button" data-action="tab" data-tab="ajustes"><svg class="i" aria-hidden="true"><use href="#i-sliders"></use></svg> Ajustes</button>
+        <button type="button" data-action="tab" data-tab="dashboard" data-i18n="Resumen"><svg class="i" aria-hidden="true"><use href="#i-gauge"></use></svg> Resumen</button>
+        <button type="button" data-action="tab" data-tab="jornadas" data-i18n="Jornadas"><svg class="i" aria-hidden="true"><use href="#i-calendar"></use></svg> Jornadas</button>
+        <button type="button" data-action="tab" data-tab="viajes" data-i18n="Viajes y dietas"><svg class="i" aria-hidden="true"><use href="#i-car"></use></svg> Viajes y dietas</button>
+        <button type="button" data-action="tab" data-tab="pagos" data-i18n="Pagos"><svg class="i" aria-hidden="true"><use href="#i-wallet"></use></svg> Pagos</button>
+        <button type="button" data-action="tab" data-tab="ajustes" data-i18n="Ajustes"><svg class="i" aria-hidden="true"><use href="#i-sliders"></use></svg> Ajustes</button>
       </nav>
     </div>
 
@@ -2040,12 +2040,12 @@ body::before {
         </header>
 
         <div class="chips settings-nav" role="group" aria-label="Ir a una sección de ajustes">
-          <button class="chip" type="button" data-action="settings-jump" data-target="#profile-card">Perfil</button>
-          <button class="chip" type="button" data-action="settings-jump" data-target="#appearance-card">Apariencia</button>
-          <button class="chip" type="button" data-action="settings-jump" data-target="#rates-card">Tarifas</button>
-          <button class="chip" type="button" data-action="settings-jump" data-target="#sync-card">Nube</button>
-          <button class="chip" type="button" data-action="settings-jump" data-target="#data-card">Datos</button>
-          <button class="chip" type="button" data-action="settings-jump" data-target="#notices-card">Avisos</button>
+          <button class="chip" type="button" data-action="settings-jump" data-target="#profile-card" data-i18n="Mi perfil">Perfil</button>
+          <button class="chip" type="button" data-action="settings-jump" data-target="#appearance-card" data-i18n="Apariencia">Apariencia</button>
+          <button class="chip" type="button" data-action="settings-jump" data-target="#rates-card" data-i18n="Tarifas y jornada">Tarifas</button>
+          <button class="chip" type="button" data-action="settings-jump" data-target="#sync-card" data-i18n="Sincronización en la nube">Nube</button>
+          <button class="chip" type="button" data-action="settings-jump" data-target="#data-card" data-i18n="Datos y copias">Datos</button>
+          <button class="chip" type="button" data-action="settings-jump" data-target="#notices-card" data-i18n="Avisos">Avisos</button>
         </div>
 
         <form id="config-form" novalidate>
@@ -2061,14 +2061,14 @@ body::before {
               </div>
             </div>
             <div class="form-grid">
-              <label class="field"><span>Tu nombre</span><input class="input" id="cfg-user-name" maxlength="40" placeholder="Ej.: Ivory" autocomplete="name"></label>
-              <label class="field"><span>Rol o subtítulo</span><input class="input" id="cfg-user-role" maxlength="40" placeholder="Control laboral" autocomplete="organization-title"></label>
+              <label class="field"><span data-i18n="Tu nombre">Tu nombre</span><input class="input" id="cfg-user-name" maxlength="40" placeholder="Ej.: Ivory" autocomplete="name"></label>
+              <label class="field"><span data-i18n="Rol">Rol o subtítulo</span><input class="input" id="cfg-user-role" maxlength="40" placeholder="Control laboral" autocomplete="organization-title"></label>
             </div>
             <div class="hint-row" style="margin-top:2px">
               <label class="btn ghost sm" style="cursor:pointer"><svg class="i" aria-hidden="true"><use href="#i-image"></use></svg> Cambiar foto<input type="file" id="avatar-input" accept="image/*" hidden></label>
               <button class="btn ghost sm" type="button" data-action="use-app-logo"><svg class="i" aria-hidden="true"><use href="#i-bolt"></use></svg> Usar logo</button>
               <button class="btn ghost sm" type="button" data-action="reset-avatar">Quitar foto</button>
-              <button class="btn primary sm" type="button" data-action="save-profile"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg> Guardar perfil</button>
+              <button class="btn primary sm" type="button" data-action="save-profile"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg> <span data-i18n="Guardar">Guardar perfil</span></button>
             </div>
           </article>
 
@@ -2100,29 +2100,36 @@ body::before {
                   <button class="chip" type="button" data-action="logo-bg" data-bg="dark" aria-pressed="true">Oscuro</button>
                 </div>
               </div>
+              <div class="field" style="margin-bottom:0">
+                <span data-i18n="Idioma">Idioma</span>
+                <select class="input" id="cfg-language">
+                  <option value="es" data-i18n="Español">Español</option>
+                  <option value="en" data-i18n="Inglés">Inglés</option>
+                </select>
+              </div>
             </article>
 
             <article class="card" id="rates-card">
               <h2 style="margin-bottom:14px">Tarifas y jornada</h2>
               <div class="form-grid">
-                <label class="field"><span>Hora normal (€/h)</span><input class="input mono" id="cfg-normal" type="text" inputmode="decimal" autocomplete="off"></label>
-                <label class="field"><span>Hora extra (€/h)</span><input class="input mono" id="cfg-extra" type="text" inputmode="decimal" autocomplete="off"></label>
-                <label class="field"><span>Jornada diaria (h)</span><input class="input mono" id="cfg-day" type="text" inputmode="decimal" autocomplete="off"></label>
-                <label class="field"><span>Horario habitual</span><input class="input mono" id="cfg-schedule" placeholder="08:00-16:00" autocomplete="off"></label>
-                <label class="field"><span>Pausa habitual no computable (min)</span><input class="input mono" id="cfg-break" type="number" min="0" max="1440" step="1" inputmode="numeric"></label>
-                <label class="field"><span>Aplicar estas tarifas desde</span><input class="input" id="cfg-rate-date" type="date"></label>
+                <label class="field"><span data-i18n="Hora normal">Hora normal</span> (€/h)<input class="input mono" id="cfg-normal" type="text" inputmode="decimal" autocomplete="off"></label>
+                <label class="field"><span data-i18n="Hora extra">Hora extra</span> (€/h)<input class="input mono" id="cfg-extra" type="text" inputmode="decimal" autocomplete="off"></label>
+                <label class="field"><span data-i18n="Horas normales al día">Jornada diaria</span> (h)<input class="input mono" id="cfg-day" type="text" inputmode="decimal" autocomplete="off"></label>
+                <label class="field"><span data-i18n="Horario habitual">Horario habitual</span><input class="input mono" id="cfg-schedule" placeholder="08:00-16:00" autocomplete="off"></label>
+                <label class="field"><span data-i18n="Pausa habitual no computable (min)">Pausa habitual no computable</span> (min)<input class="input mono" id="cfg-break" type="number" min="0" max="1440" step="1" inputmode="numeric"></label>
+                <label class="field"><span data-i18n="Aplicar estas tarifas desde">Aplicar estas tarifas desde</span><input class="input" id="cfg-rate-date" type="date"></label>
               </div>
               <p class="hint" style="margin:2px 0 10px">La pausa habitual se aplica a jornadas nuevas y se descuenta al cerrar el fichaje o calcular el horario. Puedes cambiarla en cada jornada; las jornadas antiguas no se modifican.</p>
               <div class="list" id="rate-history-list" aria-label="Histórico de tarifas"></div>
               <label class="switch" style="margin-top:4px">
                 <input type="checkbox" id="cfg-auto-fichaje">
-                <span><b>Fichaje automático por horario</b><small>Si la app está abierta a la hora de entrada, ficha sola; al llegar la salida, cierra la jornada. Solo funciona con turnos que terminan el mismo día.</small></span>
+                <span><b data-i18n="Fichaje automático">Fichaje automático por horario</b><small>Si la app está abierta a la hora de entrada, ficha sola; al llegar la salida, cierra la jornada. Solo funciona con turnos que terminan el mismo día.</small></span>
               </label>
               <label class="switch" style="margin-top:10px">
                 <input type="checkbox" id="cfg-estimation">
-                <span><b>Rellenar días sin fichaje (estimación)</b><small>Completa los días laborables sin registro de los meses que ya tienen datos, a jornada completa.</small></span>
+                <span><b data-i18n="Estimación">Rellenar días sin fichaje</b> (estimación)<small>Completa los días laborables sin registro de los meses que ya tienen datos, a jornada completa.</small></span>
               </label>
-              <button class="btn primary" type="submit" style="width:100%;margin-top:14px"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg> Guardar ajustes</button>
+              <button class="btn primary" type="submit" style="width:100%;margin-top:14px"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg> <span data-i18n="Guardar">Guardar ajustes</span></button>
             </article>
           </div>
         </form>
@@ -2154,28 +2161,29 @@ body::before {
 
         <article class="card" style="margin-top:16px"><h2>Privacidad y recordatorios</h2><p class="hint">Activa los avisos desde el botón de notificaciones. En Android funcionan con la app cerrada; el ahorro de batería puede retrasarlos. Los avisos de entrada y salida respetan tu horario habitual y se omiten en sábado, domingo y fechas marcadas como festivas en el calendario.</p><button class="btn ghost sm" id="disable-reminders" type="button">Desactivar recordatorios</button><label class="switch"><input type="checkbox" id="outdoor-toggle"><span><b>Modo exterior</b><small>Más contraste y botones de fichaje más grandes.</small></span></label><label class="field"><span>Objetivo semanal (horas)</span><input id="weekly-goal" class="input" type="number" min="1" max="168" step="0.5"></label><label class="switch"><input type="checkbox" id="extras-first"><span><b>Mostrar primero las horas extra</b></span></label><label class="switch"><input type="checkbox" id="review-month-end"><span><b>Recordatorio de revisión al final del mes</b></span></label><div id="local-lock-settings"></div><h3>Versión y actualizaciones</h3><button class="btn ghost sm" id="check-release" type="button">Comprobar actualización</button><p id="release-status" role="status">Las actualizaciones se instalan conservando el perfil de datos.</p><a class="btn primary sm" id="release-download" hidden rel="noopener noreferrer">Abrir descarga oficial</a></article>
         <article class="card" id="data-card" style="margin-top:16px">
-          <h2 style="margin-bottom:14px">Datos y copias</h2><button class="btn ghost sm" type="button" data-action="enter-demo">Probar con datos ficticios</button><button class="btn ghost sm" type="button" data-action="export-encrypted">Guardar copia cifrada</button><button class="btn ghost sm" type="button" data-action="safe-diagnostics">Exportar diagnóstico sin datos personales</button><button class="btn ghost sm" type="button" data-action="restore-previous">Restaurar copia previa</button><button class="btn ghost sm" id="undo-delete" type="button" hidden>Deshacer último borrado</button>
+          <h2 style="margin-bottom:14px" data-i18n="Datos y copias">Datos y copias</h2><button class="btn ghost sm" type="button" data-action="enter-demo" data-i18n="Datos ficticios">Probar con datos ficticios</button><button class="btn ghost sm" type="button" data-action="export-encrypted" data-i18n="Guardar copia cifrada">Guardar copia cifrada</button><button class="btn ghost sm" type="button" data-action="safe-diagnostics">Exportar diagnóstico sin datos personales</button><button class="btn ghost sm" type="button" data-action="restore-previous">Restaurar copia previa</button><button class="btn ghost sm" id="undo-delete" type="button" hidden>Deshacer último borrado</button>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
-            <button class="btn ghost" type="button" data-action="export-json"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Backup JSON</button>
-            <label class="btn ghost" style="cursor:pointer"><svg class="i" aria-hidden="true"><use href="#i-upload"></use></svg> Restaurar<input type="file" id="import-file" accept="application/json,.json" hidden></label>
+            <button class="btn ghost" type="button" data-action="export-json" data-i18n="Backup JSON"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Backup JSON</button>
+            <label class="btn ghost" style="cursor:pointer" data-i18n="Restaurar"><svg class="i" aria-hidden="true"><use href="#i-upload"></use></svg> Restaurar<input type="file" id="import-file" accept="application/json,.json" hidden></label>
             <button class="btn ghost" type="button" data-action="restore-internal-backup"><svg class="i" aria-hidden="true"><use href="#i-refresh"></use></svg> Restaurar copia interna</button>
-            <button class="btn ghost" type="button" data-action="export-csv"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Exportar CSV</button>
-            <button class="btn ghost" type="button" data-action="print"><svg class="i" aria-hidden="true"><use href="#i-print"></use></svg> Informe PDF</button>
-            <button class="btn danger-ghost" type="button" data-action="reset"><svg class="i" aria-hidden="true"><use href="#i-trash"></use></svg> Borrar todo</button>
-            <button class="btn danger-ghost" type="button" data-action="cleanup-auto" id="cleanup-auto-btn" hidden><svg class="i" aria-hidden="true"><use href="#i-alert"></use></svg> Quitar autogeneradas</button>
-            <button class="btn ghost" type="button" data-action="fill-month" id="fill-month-btn"><svg class="i" aria-hidden="true"><use href="#i-calendar"></use></svg> <span>Completar mes</span></button>
+            <button class="btn ghost" type="button" data-action="export-csv" data-i18n="Exportar CSV"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Exportar CSV</button>
+            <button class="btn ghost" type="button" data-action="print" data-i18n="Informe PDF"><svg class="i" aria-hidden="true"><use href="#i-print"></use></svg> Informe PDF</button>
+            <button class="btn danger-ghost" type="button" data-action="reset" data-i18n="Borrar todo"><svg class="i" aria-hidden="true"><use href="#i-trash"></use></svg> Borrar todo</button>
+            <button class="btn danger-ghost" type="button" data-action="cleanup-auto" id="cleanup-auto-btn" hidden data-i18n="Quitar autogeneradas"><svg class="i" aria-hidden="true"><use href="#i-alert"></use></svg> Quitar autogeneradas</button>
+            <button class="btn ghost" type="button" data-action="fill-month" id="fill-month-btn" data-i18n="Completar mes"><svg class="i" aria-hidden="true"><use href="#i-calendar"></use></svg> <span>Completar mes</span></button>
             <button class="btn ghost" type="button" data-action="setup-show" id="setup-show-btn" hidden><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg> Mostrar primeros pasos</button>
           </div>
           <p class="hint" style="margin:12px 0 0">La app guarda una copia interna diaria. Al pulsar Backup JSON, confirma el guardado y búscalo en Descargas. Último backup exportado: <span id="last-backup">nunca</span>. Al iniciar sesión, los datos también sincronizan con tu cuenta.</p>
         </article>
 
         <article class="card" id="notices-card" style="margin-top:16px">
-          <h2 style="margin-bottom:10px">Avisos</h2>
+          <h2 style="margin-bottom:10px" data-i18n="Avisos">Avisos</h2>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button class="btn ghost" type="button" data-action="request-notif"><svg class="i" aria-hidden="true"><use href="#i-bell"></use></svg> Activar recordatorios</button>
+            <button class="btn ghost" type="button" data-action="request-notif" data-i18n="Activar recordatorios"><svg class="i" aria-hidden="true"><use href="#i-bell"></use></svg> Activar recordatorios</button>
             <span class="muted small">Notificaciones: <b id="notif-state">Sin comprobar</b> · Horario: <b id="reminder-timing-state">Sin comprobar</b></span>
             <button class="btn ghost sm" id="request-exact-reminders" type="button" data-action="request-exact-reminders" hidden>Permitir hora exacta</button>
           </div>
+          <label class="switch" style="margin-top:8px"><input type="checkbox" id="push-toggle"><span><b data-i18n="Notificaciones push (PWA)">Notificaciones push (PWA)</b><small data-i18n="Recibir avisos incluso con la app cerrada.">Recibir avisos incluso con la app cerrada.</small></span></label>
           <p class="hint" style="margin:8px 0 0">Usa las horas de entrada y salida de tu horario habitual. En Android, el acceso «Alarmas y recordatorios» permite avisar a la hora exacta incluso con la app cerrada. Si no lo concedes, los avisos seguirán activos, pero Android puede retrasarlos por el ahorro de batería.</p>
         </article>
 
@@ -2266,6 +2274,10 @@ body::before {
 <script src="./holidays.js"></script>
 <script src="./spreadsheet.js"></script>
 <script src="./reminders.js"></script>
+<script src="./i18n.js"></script>
+<script src="./ui-shifts.js"></script>
+<script src="./ui-payroll.js"></script>
+<script src="./ui-renderer.js"></script>
 <script src="./app.js"></script>
 
 <script src="./pwa.js"></script>

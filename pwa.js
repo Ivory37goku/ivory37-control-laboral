@@ -100,4 +100,61 @@
     promptEvent.userChoice.then(function (choice) { if (choice.outcome === 'accepted') installBtn.classList.remove('show'); });
   }); }
   window.addEventListener('appinstalled', function () { deferredPrompt = null; if (installBtn) installBtn.classList.remove('show'); });
+
+  /* ============ NOTIFICACIONES PUSH (PWA) ============
+     Clave VAPID de prueba. En producción: genera un par VAPID real, usa la clave pública aquí y
+     configura un servidor de pushes que reciba/guarde las suscripciones (endpoint /push). Sin
+     clave VAPID real del servidor, PushManager.subscribe puede fallar o no entregar mensajes. */
+  var VAPID_PUBLIC_KEY = 'VLLbPLh33vtI1udBwmDJRrO9-RLc3dHH0hD388bLx9W3d3ejLAqFwsOiHfj851_qsIvgSublTP-zRgV06lbgi4Y';
+  function urlBase64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - base64String.length % 4) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(base64);
+    var bytes = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return bytes;
+  }
+  window.IVORY37Push = {
+    supported: function () { return !!(navigator.serviceWorker && typeof PushManager !== 'undefined'); },
+    subscribe: function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) }); },
+    unsubscribe: function (subscription) { return subscription.unsubscribe(); }
+  };
+  function pushToast(message) {
+    var el = document.createElement('div');
+    el.className = 'toast show info'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-bell"></use></svg>' + String(message).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
+    document.body.appendChild(el);
+    setTimeout(function () { el.classList.remove('show'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300); }, 3500);
+  }
+  function pushEnabled() { return window.localStorage.getItem('ivory37_push_enabled') === '1'; }
+  function setPushEnabled(enabled) { window.localStorage.setItem('ivory37_push_enabled', enabled ? '1' : '0'); }
+  function setPushSubscription(sub) { window.localStorage.setItem('ivory37_push_subscription', sub ? JSON.stringify(sub) : null); }
+  var pushToggle = document.getElementById('push-toggle');
+  function applyPushToggle() {
+    if (!pushToggle) return;
+    pushToggle.checked = pushEnabled();
+    pushToggle.disabled = !window.IVORY37Push.supported();
+    if (pushToggle.disabled) { var span = pushToggle.parentNode && pushToggle.parentNode.querySelector('small'); if (span) span.textContent = 'Push no disponible en este navegador'; }
+  }
+  if (pushToggle) {
+    pushToggle.addEventListener('change', function () {
+      if (!navigator.serviceWorker || !window.IVORY37Push.supported()) { pushToggle.checked = pushEnabled(); return; }
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (pushToggle.checked) {
+          window.IVORY37Push.subscribe(reg).then(function (subscription) {
+            setPushSubscription(subscription); setPushEnabled(true); pushToast('Notificaciones push activadas.');
+          }).catch(function (err) {
+            pushToggle.checked = false; setPushEnabled(false);
+            pushToast('No se pudo activar push. Usa una clave VAPID real en producción: ' + err.message);
+          });
+        } else {
+          reg.pushManager.getSubscription().then(function (subscription) {
+            if (subscription) subscription.unsubscribe();
+            setPushSubscription(null); setPushEnabled(false); pushToast('Notificaciones push desactivadas.');
+          });
+        }
+      });
+    });
+    applyPushToggle();
+  }
 })();

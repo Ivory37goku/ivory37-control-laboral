@@ -89,7 +89,7 @@ test('Android reminders use exact alarms with an explicit inexact fallback', () 
 });
 
 test('Web and Android HTML define a strict Content Security Policy meta tag', () => {
-  for (const htmlPath of ['index.html', 'android-app/app/src/main/assets/index.html']) {
+  for (const htmlPath of ['index.html', 'android-app/app/build/generated/webAssets/index.html']) {
     const html = read(htmlPath);
     assert.match(html, /<meta http-equiv="Content-Security-Policy"/);
     assert.match(html, /connect-src[^>]*https:\/\/ivory37-d1-api\.ivory4648\.workers\.dev/);

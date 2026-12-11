@@ -1,4 +1,10 @@
 # Cambios
+## 3.3.38 — Compilación y módulos de interfaz
+
+- Recursos Android generados desde la web, con APK en GitHub Releases.
+- Módulos separados para fichajes, nóminas, traducción y renderizado.
+- Acceso entre archivos desactivado explícitamente en WebView.
+
 ## 3.3.37 — Fichajes y Android
 
 - Calcula la duración real de los turnos durante los cambios de hora y comprueba los recursos web antes de empaquetar Android.

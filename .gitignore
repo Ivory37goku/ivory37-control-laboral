@@ -13,3 +13,6 @@ Thumbs.db
 # Windows desktop packaging
 node_modules/
 desktop-dist/
+
+/downloads/*.apk
+/android-app/app/src/main/assets/

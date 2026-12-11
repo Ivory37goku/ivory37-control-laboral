@@ -8,10 +8,10 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('Android packaged web scripts match web release', () => {
   for (const name of JSON.parse(read('package.json')).build.files.filter(name => !name.startsWith('desktop/'))) {
-    assert.deepEqual(fs.readFileSync(path.join(root, 'android-app/app/src/main/assets', name)), fs.readFileSync(path.join(root, name)), name + ' differs between Android and web');
+    assert.deepEqual(fs.readFileSync(path.join(root, 'android-app/app/build/generated/webAssets', name)), fs.readFileSync(path.join(root, name)), name + ' differs between Android and web');
   }
-  assert.equal(read('android-app/app/src/main/assets/index.html'), read('index.html'), 'Android HTML differs from web');
-  assert.equal(read('android-app/app/src/main/assets/overtime-tools.js'), read('overtime-tools.js'));
+  assert.equal(read('android-app/app/build/generated/webAssets/index.html'), read('index.html'), 'Android HTML differs from web');
+  assert.equal(read('android-app/app/build/generated/webAssets/overtime-tools.js'), read('overtime-tools.js'));
 });
 
 test('Android runs the installed app bundle and migrates hosted data only once', () => {

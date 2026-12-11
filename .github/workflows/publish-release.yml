@@ -32,7 +32,7 @@ jobs:
           fi
           tag="v$version"
           parallel=false
-          if [[ "$GITHUB_REF_TYPE" == branch && ( "$version" == 3.3.36 || "$version" == 3.3.37 ) ]]; then
+          if [[ "$GITHUB_REF_TYPE" == branch && ( "$version" == 3.3.36 || "$version" == 3.3.37 || "$version" == 3.3.38 ) ]]; then
             parallel=true
           fi
           echo "parallel=$parallel" >> "$GITHUB_OUTPUT"
@@ -69,7 +69,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           version="$(node -p 'require("./package.json").version')"
-          apk="downloads/control-laboral-$version-android.apk"
+          apk="$RUNNER_TEMP/control-laboral-$version-android.apk"
           tools="$ANDROID_HOME/build-tools/37.0.0"
           expected_package='com.ivory37.controllaboral'
           expected_name="$version"
@@ -78,11 +78,11 @@ jobs:
             expected_package="$expected_package.preview"
             expected_name="$version-preview"
             expected_cert='631fc0414babbaa044378bd0a52e0bb7464d7dc8c14d2314dc51001aac27de1a'
-            apk="downloads/control-laboral-$version-android-paralelo.apk"
+            apk="$RUNNER_TEMP/control-laboral-$version-android-paralelo.apk"
           fi
           if [[ ! -s "$apk" ]]; then
             if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ]]; then
-              echo "::error::Incluye el APK firmado o configura ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD."
+              echo "::error::Configura ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD."
               exit 1
             fi
             signing_dir=$(mktemp -d)
@@ -91,7 +91,6 @@ jobs:
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.p12"
             unset ANDROID_KEYSTORE_BASE64
             sdkmanager 'platforms;android-36'
-            mkdir -p downloads
             if [[ "$PARALLEL_ANDROID" == true ]]; then
               for attempt in 1 2 3; do
                 if (cd android-app && ANDROID_KEYSTORE_FILE="$signing_dir/release.p12" bash ./gradlew --no-daemon assemblePreview); then break; fi

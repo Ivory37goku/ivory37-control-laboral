@@ -6,6 +6,7 @@ def releaseKeystore = providers.environmentVariable('ANDROID_KEYSTORE_FILE')
 def releasePassword = providers.environmentVariable('ANDROID_KEYSTORE_PASSWORD')
 
 android {
+    sourceSets.main.assets.setSrcDirs([layout.buildDirectory.dir('generated/webAssets').get().asFile])
     signingConfigs {
         if (releaseKeystore.isPresent()) {
             release {
@@ -25,8 +26,8 @@ android {
         applicationId 'com.ivory37.controllaboral'
         minSdk 24
         targetSdk 34
-        versionCode 47
-        versionName '3.3.37'
+        versionCode 48
+        versionName '3.3.38'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
