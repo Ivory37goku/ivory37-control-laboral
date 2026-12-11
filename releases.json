@@ -3,6 +3,43 @@
   "repository": "Ivory37goku/ivory37-control-laboral",
   "releases": [
     {
+      "tag_name": "v3.3.37",
+      "published_at": "2026-12-11T19:04:15Z",
+      "body": "Android: el archivo -android-paralelo.apk corresponde a la edición paralela y se instala por separado del APK estable. Para actualizar la edición estable hace falta su firma original.\n\n## What's Changed\n* ivory37-control-laboral: mejoras verificadas de la auditoría by @Ivory37goku in https://github.com/Ivory37goku/ivory37-control-laboral/pull/14\n* Publicar Control Laboral 3.3.37 con el APK paralelo by @Ivory37goku in https://github.com/Ivory37goku/ivory37-control-laboral/pull/15\n\n\n**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.36-preview.1...v3.3.37-preview.1",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.37-android-paralelo.apk",
+          "state": "uploaded",
+          "size": 1286615,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.37/control-laboral-3.3.37-android-paralelo.apk"
+        },
+        {
+          "name": "control-laboral-3.3.37-linux-amd64.deb",
+          "state": "uploaded",
+          "size": 103340384,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.37/control-laboral-3.3.37-linux-amd64.deb"
+        },
+        {
+          "name": "control-laboral-3.3.37-linux-x64.AppImage",
+          "state": "uploaded",
+          "size": 125900910,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.37/control-laboral-3.3.37-linux-x64.AppImage"
+        },
+        {
+          "name": "control-laboral-3.3.37-linux-x86_64.rpm",
+          "state": "uploaded",
+          "size": 97829281,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.37/control-laboral-3.3.37-linux-x86_64.rpm"
+        },
+        {
+          "name": "control-laboral-3.3.37-windows.exe",
+          "state": "uploaded",
+          "size": 121651480,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.37/control-laboral-3.3.37-windows.exe"
+        }
+      ]
+    },
+    {
       "tag_name": "v3.3.34",
       "published_at": "2026-12-01T18:28:39Z",
       "body": "**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.33...v3.3.34",
