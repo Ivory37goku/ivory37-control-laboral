@@ -6,6 +6,7 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
+    "check:android": "node scripts/sync-android.cjs --check",
     "sync:android": "node scripts/sync-android.cjs",
     "test:ui": "electron scripts/qa-ui.cjs",
     "dist:win": "electron-builder --win nsis --x64",
