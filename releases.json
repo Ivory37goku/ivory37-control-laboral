@@ -3,6 +3,43 @@
   "repository": "Ivory37goku/ivory37-control-laboral",
   "releases": [
     {
+      "tag_name": "v3.3.38",
+      "published_at": "2026-12-11T23:08:25Z",
+      "body": "Android incluye el APK de la edición paralela. Se instala por separado del APK estable.\n\n## What's Changed\n* Mostrar las descargas actuales de Control Laboral by @Ivory37goku in https://github.com/Ivory37goku/ivory37-control-laboral/pull/16\n\n\n**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.37...v3.3.38",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.38-android-paralelo.apk",
+          "state": "uploaded",
+          "size": 1298321,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-android-paralelo.apk"
+        },
+        {
+          "name": "control-laboral-3.3.38-linux-amd64.deb",
+          "state": "uploaded",
+          "size": 103344904,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-amd64.deb"
+        },
+        {
+          "name": "control-laboral-3.3.38-linux-x64.AppImage",
+          "state": "uploaded",
+          "size": 125913266,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-x64.AppImage"
+        },
+        {
+          "name": "control-laboral-3.3.38-linux-x86_64.rpm",
+          "state": "uploaded",
+          "size": 97835484,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-x86_64.rpm"
+        },
+        {
+          "name": "control-laboral-3.3.38-windows.exe",
+          "state": "uploaded",
+          "size": 121657228,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-windows.exe"
+        }
+      ]
+    },
+    {
       "tag_name": "v3.3.37",
       "published_at": "2026-12-11T19:04:15Z",
       "body": "Android: el archivo -android-paralelo.apk corresponde a la edición paralela y se instala por separado del APK estable. Para actualizar la edición estable hace falta su firma original.\n\n## What's Changed\n* ivory37-control-laboral: mejoras verificadas de la auditoría by @Ivory37goku in https://github.com/Ivory37goku/ivory37-control-laboral/pull/14\n* Publicar Control Laboral 3.3.37 con el APK paralelo by @Ivory37goku in https://github.com/Ivory37goku/ivory37-control-laboral/pull/15\n\n\n**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.36-preview.1...v3.3.37-preview.1",
