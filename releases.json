@@ -5,7 +5,7 @@
     {
       "tag_name": "v3.3.38",
       "published_at": "2026-12-11T23:08:25Z",
-      "body": "Android incluye el APK de la edición paralela. Se instala por separado del APK estable.\n\n## What's Changed\n* Mostrar las descargas actuales de Control Laboral by @Ivory37goku in https://github.com/Ivory37goku/ivory37-control-laboral/pull/16\n\n\n**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.37...v3.3.38",
+      "body": "## Descargas\r\n\r\n- [Android](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-android-paralelo.apk)\r\n- [Windows x64](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-windows.exe)\r\n- [Linux · DEB para Ubuntu, Debian y Mint](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-amd64.deb)\r\n- [Linux · RPM para Fedora](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-x86_64.rpm)\r\n- [Linux · AppImage portátil](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-x64.AppImage)\r\n\r\n## Qué cambió\r\n\r\n- Recursos de Android generados desde la misma fuente que la web.\r\n- Fichajes, nóminas, traducciones y renderizado organizados en módulos.\r\n- Cálculo de turnos fechados en Atlantic/Canary y 109 pruebas automatizadas.\r\n- El APK pertenece a la edición paralela y se instala por separado de la original.\r\n\r\n[Abrir el catálogo de Creaciones](https://creaciones.widelemon6.chatgpt.site)\r\n",
       "assets": [
         {
           "name": "control-laboral-3.3.38-android-paralelo.apk",
