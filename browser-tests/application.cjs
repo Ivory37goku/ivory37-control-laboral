@@ -196,3 +196,60 @@ test('reuses a mileage route, warns on a duplicate and includes the trip in its 
   await project.waitFor();
   assert.match(await project.textContent(), /22,5.* km.*18,00/);
 });
+
+test('fichaje and editing preserve real intervals over the repeated Canary hour', async (t) => {
+  const { page, url } = await openApp(t, { timezoneId: 'Atlantic/Canary' });
+  await page.clock.setFixedTime(new Date('2026-10-25T00:10:00Z'));
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Fichar entrada' }).click();
+  await page.getByRole('button', { name: 'Fichar salida' }).waitFor();
+  await page.clock.setFixedTime(new Date('2026-10-25T00:50:00Z'));
+  await page.locator('#hero-pause').click();
+  await page.getByRole('button', { name: 'Volver al trabajo' }).waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: 'Volver al trabajo' }).waitFor();
+  await page.clock.setFixedTime(new Date('2026-10-25T01:05:00Z'));
+  await page.locator('#hero-pause').click();
+  await page.getByRole('button', { name: 'Iniciar pausa' }).waitFor();
+  await page.clock.setFixedTime(new Date('2026-10-25T01:10:00Z'));
+  await page.getByRole('button', { name: 'Fichar salida' }).click();
+  await page.getByText('Jornada cerrada', { exact: true }).first().waitFor();
+  await page.locator('#hero-manual-action').click();
+  assert.equal(await page.locator('#f-entrada').inputValue(), '01:10');
+  assert.equal(await page.locator('#f-salida').inputValue(), '01:10');
+  assert.equal(await page.locator('#shift-gaps').inputValue(), '01:50-01:05');
+  await page.locator('#calc-hours').click();
+  assert.match(await page.locator('#f-normales').inputValue(), /^0[,.]75$/);
+  await page.locator('#f-notas').fill('Pausa registrada en el cambio de hora');
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  const stored = await page.evaluate(key => JSON.parse(window.IVORY37Storage.getItem(key)), key);
+  assert.equal(stored.jornadas[0].horas_normales, 0.75);
+  assert.equal(stored.jornadas[0].salida_epoch - stored.jornadas[0].entrada_epoch, 60);
+});
+
+test('manual calculation and overtime use the dated Canary shift', async (t) => {
+  const { page, url } = await openApp(t, { timezoneId: 'Atlantic/Canary' });
+  await page.addInitScript(key => {
+    localStorage.setItem(key, JSON.stringify({
+      ajustes: [{ clave: 'extra_rule', valor: JSON.stringify({ mode: 'clock', start: '02:00' }) }]
+    }));
+  }, key);
+  await page.goto(url);
+  await page.locator('#hero-manual-action').click();
+  await page.locator('#f-fecha').fill('2026-03-29');
+  await page.locator('#f-entrada').fill('00:00');
+  await page.locator('#f-salida').fill('04:00');
+  await page.locator('#calc-hours').click();
+  assert.equal(Number(await page.locator('#f-normales').inputValue()), 3);
+  await page.locator('#shift-gaps').fill('00:45-02:15');
+  await page.locator('#calc-hours').click();
+  assert.equal(Number(await page.locator('#f-normales').inputValue()), 2.5);
+  await page.locator('#f-fecha').fill('2026-10-25');
+  await page.locator('#shift-gaps').fill('');
+  await page.getByRole('button', { name: 'Aplicar regla de extras' }).click();
+  assert.match(await page.locator('#f-normales').inputValue(), /^3(?:,00)?$/);
+  assert.match(await page.locator('#f-extra').inputValue(), /^2(?:,00)?$/);
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+});

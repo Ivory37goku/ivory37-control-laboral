@@ -1,4 +1,8 @@
 # Cambios
+## 3.3.37 — Fichajes y Android
+
+- Calcula la duración real de los turnos durante los cambios de hora y comprueba los recursos web antes de empaquetar Android.
+
 ## 3.3.36 — Lectura y desgloses
 
 - Aurora con tipografía más legible, fichaje prioritario y cifras con su periodo.

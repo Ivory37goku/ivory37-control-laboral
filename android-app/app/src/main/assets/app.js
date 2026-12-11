@@ -8,7 +8,7 @@
   window.IVORY37AppReady = false;
 
   const KEY = '工V龱尺ㄚ㇌7_data_v1';
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.36';
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.37';
   const backupTools = window.IVORY37BackupTools;
   const themeTools = window.IVORY37Theme;
   const NOTIF_KEY = '工V龱尺ㄚ㇌7_reminder';
@@ -95,7 +95,7 @@
   function fmtDate(key) { if (!isDateKey(key)) return '—'; return parseKey(key).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }); }
   function fmtMonth(key) { if (!isDateKey(String(key) + '-01')) return String(key || '—'); return parseKey(key + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }); }
   function hhmm(value) { const v = String(value == null ? '' : value).trim(); return /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : ''; }
-  const { toMinutes, minutesBetween, hoursBetween, netHoursBetween, interruptionMinutes } = window.IVORY37WorkHours;
+  const { toMinutes, minutesBetween, hoursBetween, localMinute, shiftTimeline, workingMinutes, dayBoundary } = window.IVORY37WorkHours;
   function habitualPauseMinutes() { return clamp(Math.round(num(setting('pausa_habitual_minutos'), 0)), 0, 1440); }
   function recordPauseMinutes(record) { return clamp(Math.round(num(record && record.descanso_minutos, 0)), 0, 1440); }
   function weekdaysInMonth(month) { const year = Number(month.slice(0, 4)); const m = Number(month.slice(5, 7)); const days = new Date(year, m, 0).getDate(); const out = []; for (let day = 1; day <= days; day++) { const d = new Date(year, m - 1, day); const wd = d.getDay(); if (wd !== 0 && wd !== 6) out.push(d); } return out; }
@@ -118,7 +118,7 @@
         else if (notes.indexOf('[confirmado]') !== -1 || notes.indexOf('[revisado]') !== -1) estado = 'confirmado';
         else estado = (entrada && salida) ? 'confirmado' : 'provisional';
       }
-      return { id: item.id == null ? uid() : item.id, fecha, entrada, salida, horas_normales: clamp(round2(num(item.horas_normales, 0)), 0, 24), horas_extra: clamp(round2(num(item.horas_extra, 0)), 0, 24), descanso_minutos: clamp(Math.round(num(item.descanso_minutos, 0)), 0, 1440), estado, ...(Array.isArray(item.proyectos) ? { proyectos: item.proyectos.slice(0, 20).filter(row => row && typeof row.nombre === 'string' && num(row.horas) > 0).map(row => ({ nombre: row.nombre.slice(0, 80), horas: round2(num(row.horas)) })) } : {}), ...(Array.isArray(item.interrupciones) ? { interrupciones: item.interrupciones.slice(0, 20).filter(row => row && hhmm(row.desde) && hhmm(row.hasta)) } : {}), ...(hhmm(item.pausa_desde) ? { pausa_desde: hhmm(item.pausa_desde) } : {}), notas: String(item.notas || ''), ...(Array.isArray(item.historial) ? { historial: item.historial.slice(-12).filter(entry => entry && typeof entry.fecha === 'string' && entry.campos && typeof entry.campos === 'object') } : {}), ...(isDateKey(item.fecha_compensacion) ? { fecha_compensacion: item.fecha_compensacion, horas_compensadas: Math.max(0, num(item.horas_compensadas, 0)) } : {}), ...(typeof item.reparto_extras === 'string' && item.reparto_extras ? { reparto_extras: item.reparto_extras } : {}), pagado_extras: bool(item.pagado_extras), fecha_pago_extras: String(item.fecha_pago_extras || ''), auto: bool(item.auto), backfill: bool(item.backfill), creado: item.creado || new Date().toISOString() };
+      return { id: item.id == null ? uid() : item.id, fecha, entrada, salida, horas_normales: clamp(round2(num(item.horas_normales, 0)), 0, 24), horas_extra: clamp(round2(num(item.horas_extra, 0)), 0, 24), descanso_minutos: clamp(Math.round(num(item.descanso_minutos, 0)), 0, 1440), estado, ...(Array.isArray(item.proyectos) ? { proyectos: item.proyectos.slice(0, 20).filter(row => row && typeof row.nombre === 'string' && num(row.horas) > 0).map(row => ({ nombre: row.nombre.slice(0, 80), horas: round2(num(row.horas)) })) } : {}), ...(Array.isArray(item.interrupciones) ? { interrupciones: item.interrupciones.slice(0, 20).filter(row => row && hhmm(row.desde) && hhmm(row.hasta)) } : {}), ...Object.fromEntries(['entrada_epoch', 'salida_epoch', 'pausa_epoch'].filter(key => Number.isSafeInteger(item[key])).map(key => [key, item[key]])), ...(hhmm(item.pausa_desde) ? { pausa_desde: hhmm(item.pausa_desde) } : {}), notas: String(item.notas || ''), ...(Array.isArray(item.historial) ? { historial: item.historial.slice(-12).filter(entry => entry && typeof entry.fecha === 'string' && entry.campos && typeof entry.campos === 'object') } : {}), ...(isDateKey(item.fecha_compensacion) ? { fecha_compensacion: item.fecha_compensacion, horas_compensadas: Math.max(0, num(item.horas_compensadas, 0)) } : {}), ...(typeof item.reparto_extras === 'string' && item.reparto_extras ? { reparto_extras: item.reparto_extras } : {}), pagado_extras: bool(item.pagado_extras), fecha_pago_extras: String(item.fecha_pago_extras || ''), auto: bool(item.auto), backfill: bool(item.backfill), creado: item.creado || new Date().toISOString() };
     }).filter(Boolean);
     const viajes = arr(obj.viajes).map((item) => {
       if (!item || !item.fecha) return null;
@@ -490,7 +490,7 @@
     let todayHours = 0; let metaText = 'Sin fichar';
     if (j) {
       if (j.entrada && j.salida) { todayHours = round2(j.horas_normales + j.horas_extra); metaText = j.entrada + '–' + j.salida; }
-      else if (j.entrada) { const mins = toMinutes(j.entrada); const nowMins = now.getHours() * 60 + now.getMinutes(); todayHours = round2((((nowMins - mins) % 1440) + 1440) % 1440 / 60); metaText = 'Desde ' + j.entrada + ' · en curso'; }
+      else if (j.entrada) { todayHours = liveWorkedHours(j, now); metaText = 'Desde ' + j.entrada + ' · en curso'; }
       else { todayHours = round2(j.horas_normales + j.horas_extra); metaText = 'Registro manual'; }
     }
     const hoursEl = $('#hero-today-hours'); if (hoursEl) hoursEl.textContent = fmtHours(todayHours);
@@ -516,15 +516,10 @@
     let worked = 0; let label = 'Sin fichar'; let subLabel = 'Hoy';
     if (!j) { worked = 0; }
     else if (j.entrada && j.salida) { worked = round2(j.horas_normales + j.horas_extra); label = 'Jornada cerrada'; subLabel = j.entrada + ' – ' + j.salida; }
-    else if (j.entrada) { const mins = toMinutes(j.entrada); const nowMins = now.getHours() * 60 + now.getMinutes(); const dayOffset = j.fecha === yesterday ? 1440 : 0; worked = round2((((nowMins - mins + dayOffset) % 1440) + 1440) % 1440 / 60); label = 'Trabajando'; subLabel = 'Desde ' + (j.fecha === yesterday ? 'ayer a las ' : '') + j.entrada; }
+    else if (j.entrada) { worked = liveWorkedHours(j, now); label = 'Trabajando'; subLabel = 'Desde ' + (j.fecha === yesterday ? 'ayer a las ' : '') + j.entrada; }
     else { worked = round2(j.horas_normales + j.horas_extra); label = 'Registro manual'; subLabel = 'Horas registradas sin horario'; }
     const pause = $('#hero-pause');
-    if (j?.entrada && !j.salida) {
-      const time = pad(now.getHours()) + ':' + pad(now.getMinutes());
-      const intervals = intervalsThrough(j, time);
-      worked = round2(Math.max(0, worked - (interruptionMinutes(j.entrada, time, intervals) || 0) / 60));
-      if (j.pausa_desde) label = 'En pausa';
-    }
+    if (j?.entrada && !j.salida && j.pausa_desde) label = 'En pausa';
     if (pause) {
       pause.hidden = !j?.entrada || Boolean(j.salida);
       pause.textContent = j?.pausa_desde ? 'Volver al trabajo' : 'Iniciar pausa';
@@ -661,9 +656,8 @@
     const intervals = [];
     for (const row of rows) {
       counts.set(row.fecha, (counts.get(row.fecha) || 0) + 1);
-      const start = Date.parse(row.fecha + 'T' + row.entrada + ':00Z');
-      const duration = row.entrada && row.salida ? minutesBetween(row.entrada, row.salida) : 0;
-      if (Number.isFinite(start) && duration > 0) intervals.push({ row, start, end: start + duration * 60000 });
+      const timing = shiftTimeline({ ...row, interrupciones: [] });
+      if (timing?.duration > 0) intervals.push({ row, start: timing.start, end: timing.end });
     }
     intervals.sort((a, b) => a.start - b.start);
     let latest;
@@ -958,11 +952,8 @@
   }
 
   function shiftCrossesClockChange(row) {
-    if (!row.entrada || !row.salida || row.salida >= row.entrada) return false;
-    const start = new Date(row.fecha + 'T' + row.entrada + ':00');
-    const endDate = dateKey(addDays(parseKey(row.fecha), 1));
-    const end = new Date(endDate + 'T' + row.salida + ':00');
-    return end.getTimezoneOffset() !== start.getTimezoneOffset();
+    const timing = shiftTimeline({ ...row, interrupciones: [] });
+    return Boolean(timing && timing.duration !== minutesBetween(row.entrada, row.salida));
   }
 
   function monthlyFigures(month) {
@@ -996,19 +987,16 @@
 
   function completedShiftSegments(row) {
     if (!row.entrada || !row.salida || !isDateKey(row.fecha)) return [];
-    const start = toMinutes(row.entrada);
-    const duration = minutesBetween(row.entrada, row.salida);
-    if (!duration) return [];
+    const timing = shiftTimeline(row);
+    if (!timing?.duration) return [];
     const next = dateKey(addDays(new Date(row.fecha + 'T12:00:00'), 1));
-    const breaks = (row.interrupciones || []).map(interval => {
-      const offset = (toMinutes(interval.desde) - start + 1440) % 1440;
-      return [start + offset, start + offset + minutesBetween(interval.desde, interval.hasta)];
-    });
-    return [[row.fecha, start, Math.min(start + duration, 1440)], [next, 1440, start + duration]]
-      .filter(([, a, b]) => b > a).map(([date, a, b]) => ({
-        date, gross: b - a, minutes: Math.max(0, b - a - breaks.reduce((sum, [from, to]) =>
-          sum + Math.max(0, Math.min(b, to) - Math.max(a, from)), 0))
-      }));
+    const midnight = dayBoundary(row.fecha, 1440);
+    return [[row.fecha, timing.start, midnight], [next, midnight, timing.end]]
+      .map(([date, from, to]) => ({
+        date,
+        gross: Math.min(timing.end, to) - Math.max(timing.start, from),
+        minutes: workingMinutes(timing, from, to)
+      })).filter(segment => segment.gross > 0);
   }
 
   function renderWeek() {
@@ -1654,11 +1642,15 @@
         const source = $('#merge-' + key).value === 'alternate' ? conflict.alternate : conflict.chosen;
         if (Object.hasOwn(source, key)) result[key] = source[key]; else delete result[key];
       }
-      const net = result.entrada && result.salida ? minutesBetween(result.entrada, result.salida) : null;
-      const gaps = net == null ? 0 : interruptionMinutes(result.entrada, result.salida, result.interrupciones || []);
+      for (const [field, epoch] of [['entrada', 'entrada_epoch'], ['salida', 'salida_epoch']]) {
+        const source = fields.includes(field) && $('#merge-' + field).value === 'alternate' ? conflict.alternate : conflict.chosen;
+        result[epoch] = result.fecha === source.fecha ? source[epoch] : undefined;
+      }
+      const timing = shiftTimeline(result);
+      const net = timing?.duration ?? null;
       const pause = recordPauseMinutes(result);
       const tracked = round2(num(result.horas_normales, 0) + num(result.horas_extra, 0));
-      const total = net == null || gaps == null ? null : round2((net - gaps - pause) / 60);
+      const total = timing ? round2((net - timing.gaps - pause) / 60) : null;
       const valid = isDateKey(result.fecha) && tracked >= 0 && tracked <= 24
         && (!result.entrada || !result.salida || (total != null && total >= 0 && net > 0))
         && (!result.interrupciones?.length || total != null)
@@ -1840,14 +1832,29 @@
     if (!j && jornadaForDate(today)?.salida) { toast('La jornada ya está cerrada. Edítala si necesitas corregirla.', 'warn'); return; }
     if (!j) { j = { id: uid(), fecha: today, entrada: time, salida: '', horas_normales: 0, horas_extra: 0, descanso_minutos: habitualPauseMinutes(), estado: 'confirmado', notas: '[Fichado en la app]', pagado_extras: false, fecha_pago_extras: '', auto: false, backfill: false, creado: now.toISOString() }; data.jornadas.push(j); }
     else { if (!j.entrada) j.descanso_minutos = habitualPauseMinutes(); j.entrada = time; j.estado = 'confirmado'; if (!j.notas) j.notas = '[Fichado en la app]'; }
+    j.entrada_epoch = epochMinute(now);
     j.auto = false; j.backfill = false;
     persist('Entrada guardada en este dispositivo · ' + time);
   }
 
-  function intervalsThrough(shift, time) {
+  function epochMinute(now) { return Math.floor(now.getTime() / 60000); }
+
+  function liveShift(shift, now) {
+    const time = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    const end = epochMinute(now);
     const intervals = [...(shift.interrupciones || [])];
-    if (shift.pausa_desde && shift.pausa_desde !== time) intervals.push({ desde: shift.pausa_desde, hasta: time });
-    return intervals;
+    if (shift.pausa_desde) {
+      const pauseClock = toMinutes(shift.pausa_desde);
+      const pauseDayOffset = pauseClock < toMinutes(shift.entrada) ? 1440 : 0;
+      const start = shift.pausa_epoch ?? localMinute(shift.fecha, pauseClock + pauseDayOffset);
+      if (start !== end) intervals.push({ desde: shift.pausa_desde, hasta: time, desde_epoch: start, hasta_epoch: end });
+    }
+    return { ...shift, salida: time, salida_epoch: end, interrupciones: intervals };
+  }
+
+  function liveWorkedHours(shift, now) {
+    const timing = shiftTimeline(liveShift(shift, now));
+    return timing ? round2(Math.max(0, timing.duration - timing.gaps - recordPauseMinutes(shift)) / 60) : 0;
   }
 
   function toggleLivePause() {
@@ -1856,17 +1863,19 @@
     if (!shift) return;
     const time = pad(now.getHours()) + ':' + pad(now.getMinutes());
     if (shift.pausa_desde) {
-      const intervals = intervalsThrough(shift, time);
-      if (interruptionMinutes(shift.entrada, time, intervals) == null) {
+      const current = liveShift(shift, now);
+      if (!shiftTimeline(current)) {
         toast('Revisa el horario antes de cerrar la pausa.', 'error');
         return;
       }
-      shift.interrupciones = intervals;
+      shift.interrupciones = current.interrupciones;
       delete shift.pausa_desde;
+      delete shift.pausa_epoch;
       return persist('Pausa guardada · ' + time);
     }
     if ((shift.interrupciones || []).length >= 20) { toast('Ya hay 20 pausas en esta jornada.', 'warn'); return; }
     shift.pausa_desde = time;
+    shift.pausa_epoch = epochMinute(now);
     shift.descanso_minutos = 0;
     shift.auto = false;
     return persist('Pausa iniciada · ' + time);
@@ -1878,17 +1887,17 @@
     if (!j) j = openJornadaForDate(yesterday);
     if (!j) { toast('Primero registra la entrada.', 'warn'); return; }
     if (j.salida) { toast('Ya has fichado la salida.', 'warn'); return; }
-    const elapsed = minutesBetween(j.entrada, time);
-    if (elapsed == null) { toast('Revisa la hora de entrada.', 'error'); return; }
-    const intervals = intervalsThrough(j, time);
-    const gaps = interruptionMinutes(j.entrada, time, intervals);
-    if (gaps == null) { toast('Revisa los intervalos de pausa de la jornada.', 'error'); return; }
-    const pauseMinutes = recordPauseMinutes(j) + gaps;
-    if (pauseMinutes > elapsed) { toast('La pausa supera el tiempo fichado. Edita la pausa de la jornada antes de cerrar.', 'error'); return; }
-    const worked = round2((elapsed - pauseMinutes) / 60);
+    const current = liveShift(j, now);
+    const timing = shiftTimeline(current);
+    if (!timing) { toast('Revisa la entrada y los intervalos de pausa de la jornada.', 'error'); return; }
+    const pauseMinutes = recordPauseMinutes(j) + timing.gaps;
+    if (pauseMinutes > timing.duration) { toast('La pausa supera el tiempo fichado. Edita la pausa de la jornada antes de cerrar.', 'error'); return; }
+    const worked = round2((timing.duration - pauseMinutes) / 60);
     const base = rateOn(j.fecha, 'jornada');
-    if (intervals.length) j.interrupciones = intervals;
+    if (current.interrupciones.length) j.interrupciones = current.interrupciones;
+    j.salida_epoch = current.salida_epoch;
     delete j.pausa_desde;
+    delete j.pausa_epoch;
     j.salida = time; j.horas_normales = round2(Math.min(worked, base)); j.horas_extra = round2(Math.max(0, worked - base)); j.estado = 'confirmado';
     if (worked < base) { const short = round2(base - worked); j.notas = (j.notas ? j.notas + ' | ' : '') + 'Salida anticipada: ' + fmtHours(short) + ' menos.'; }
     j.auto = false; j.backfill = false;
@@ -1896,26 +1905,41 @@
     if (!demoMode) notify('Jornada cerrada', 'Has trabajado ' + fmtHours(worked) + ' hoy.');
   }
 
-  function applyAutoClose(j, win, note) { const base = rateOn(j.fecha, 'jornada'); const gross = hoursBetween(win.start, win.end); const scheduled = round2(Math.max(0, (gross == null ? base : gross) - recordPauseMinutes(j) / 60)); j.salida = win.end; j.horas_normales = round2(Math.min(scheduled, base)); j.horas_extra = round2(Math.max(j.horas_extra, Math.max(0, scheduled - base))); j.estado = 'confirmado'; j.notas = (j.notas ? j.notas + ' | ' : '') + note; }
+  function scheduledHours(fecha, entrada, salida, pause) {
+    const timing = shiftTimeline({ fecha, entrada, salida });
+    return timing ? round2(Math.max(0, timing.duration - pause) / 60) : null;
+  }
+
+  function applyAutoClose(j, win, note) {
+    const scheduled = scheduledHours(j.fecha, j.entrada, win.end, recordPauseMinutes(j));
+    if (scheduled == null) return false;
+    const base = rateOn(j.fecha, 'jornada');
+    j.salida = win.end;
+    j.horas_normales = round2(Math.min(scheduled, base));
+    j.horas_extra = round2(Math.max(j.horas_extra, Math.max(0, scheduled - base)));
+    j.estado = 'confirmado';
+    j.notas = (j.notas ? j.notas + ' | ' : '') + note;
+    return true;
+  }
 
   function autoFichaje() {
     if (!isAutoFichaje() || loadError) return; const modalEl = $('#modal'); if (!modalEl || !modalEl.hidden) return;
     const win = scheduleWindow(); if (!win || win.overnight) return;
     const now = new Date(); const today = dateKey(now); const nowMin = now.getHours() * 60 + now.getMinutes();
     const weekAgo = dateKey(addDays(now, -7)); const openPrevious = data.jornadas.find((j) => j.auto && j.entrada && !j.salida && j.fecha < today && j.fecha >= weekAgo);
-    if (openPrevious) { applyAutoClose(openPrevious, win, '[AUTO] Cierre automático de jornada anterior.'); persist('Jornada anterior cerrada automáticamente'); return; }
+    if (openPrevious && applyAutoClose(openPrevious, win, '[AUTO] Cierre automático de jornada anterior.')) { persist('Jornada anterior cerrada automáticamente'); return; }
     if (now.getDay() === 0 || now.getDay() === 6 || calendarEntryOn(today)) return; if (setting('auto_dismissed') === today) return;
     const j = data.jornadas.find((item) => item.fecha === today && item.auto);
     if (data.jornadas.some((item) => item.fecha === today && !item.auto && item.entrada && item.salida)) return;
-    if (j && j.entrada && !j.salida && nowMin >= win.endMin) { applyAutoClose(j, win, '[AUTO] Salida automática.'); persist('Jornada cerrada automáticamente'); return; }
-    if (!data.jornadas.some((item) => item.fecha === today) && nowMin >= win.startMin && nowMin <= win.startMin + 30) { data.jornadas.push({ id: uid(), fecha: today, entrada: win.start, salida: '', horas_normales: 0, horas_extra: 0, descanso_minutos: habitualPauseMinutes(), estado: 'confirmado', notas: '[AUTO] Entrada automática (' + win.start + '–' + win.end + ').', pagado_extras: false, fecha_pago_extras: '', auto: true, backfill: false, creado: now.toISOString() }); persist('Entrada fichada automáticamente'); }
+    if (j && j.entrada && !j.salida && nowMin >= win.endMin && applyAutoClose(j, win, '[AUTO] Salida automática.')) { persist('Jornada cerrada automáticamente'); return; }
+    if (!data.jornadas.some((item) => item.fecha === today) && nowMin >= win.startMin && nowMin <= win.startMin + 30 && Number.isFinite(localMinute(today, win.startMin))) { data.jornadas.push({ id: uid(), fecha: today, entrada: win.start, salida: '', horas_normales: 0, horas_extra: 0, descanso_minutos: habitualPauseMinutes(), estado: 'confirmado', notas: '[AUTO] Entrada automática (' + win.start + '–' + win.end + ').', pagado_extras: false, fecha_pago_extras: '', auto: true, backfill: false, creado: now.toISOString() }); persist('Entrada fichada automáticamente'); }
   }
 
   function fillToday() {
     const win = scheduleWindow() || { start: '08:00', end: '16:00', hours: 8 };
     const today = dateKey(new Date());
     if (data.jornadas.some((j) => j.fecha === today)) { toast('Ya hay una jornada registrada hoy.', 'warn'); return; }
-    const pauseMinutes = habitualPauseMinutes(); const scheduled = round2(Math.max(0, (win.hours || dayHours()) - pauseMinutes / 60)); const normal = round2(Math.min(scheduled, dayHours())); const extra = round2(Math.max(0, scheduled - dayHours()));
+    const pauseMinutes = habitualPauseMinutes(); const scheduled = scheduledHours(today, win.start, win.end, pauseMinutes); if (scheduled == null) { toast('El horario habitual contiene una hora local inexistente.', 'error'); return; } const normal = round2(Math.min(scheduled, dayHours())); const extra = round2(Math.max(0, scheduled - dayHours()));
     confirmAction('Completar hoy', 'Se creará la jornada de hoy de ' + win.start + ' a ' + win.end + '.', 'Crear', () => {
       data.jornadas.push({ id: uid(), fecha: today, entrada: win.start, salida: win.end, horas_normales: normal, horas_extra: extra, descanso_minutos: pauseMinutes, estado: 'confirmado', notas: '[AUTO] Jornada según horario.', pagado_extras: false, fecha_pago_extras: '', auto: true, backfill: false, creado: new Date().toISOString() });
       persist('Jornada creada');
@@ -1931,9 +1955,17 @@
     const estimationWasOn = isEstimation();
     const extraMsg = estimationWasOn ? '\n\nLa estimación se desactivará.' : '';
     confirmAction('Completar ' + fmtMonth(month), 'Se crearán ' + missing.length + ' jornadas.' + extraMsg, 'Crear ' + missing.length, () => {
+      const planned = missing.map(day => {
+        const fecha = dateKey(day);
+        return { fecha, scheduled: scheduledHours(fecha, win.start, win.end, habitualPauseMinutes()) };
+      });
+      if (planned.some(row => row.scheduled == null)) {
+        toast('El horario habitual contiene una hora local inexistente en este mes.', 'error');
+        return;
+      }
       if (estimationWasOn) setSetting('estimation', '0');
       const stamp = new Date().toISOString();
-      missing.forEach((day) => { const fecha = dateKey(day); const base = rateOn(fecha, 'jornada'); const pauseMinutes = habitualPauseMinutes(); const scheduled = round2(Math.max(0, (win.hours || base) - pauseMinutes / 60)); const normal = round2(Math.min(scheduled, base)); const extra = round2(Math.max(0, scheduled - base)); data.jornadas.push({ id: uid(), fecha, entrada: win.start, salida: win.end, horas_normales: normal, horas_extra: extra, descanso_minutos: pauseMinutes, estado: 'confirmado', notas: '[AUTO] Jornada completada.', pagado_extras: false, fecha_pago_extras: '', auto: true, backfill: true, creado: stamp }); });
+      planned.forEach(({ fecha, scheduled }) => { const base = rateOn(fecha, 'jornada'); const pauseMinutes = habitualPauseMinutes(); const normal = round2(Math.min(scheduled, base)); const extra = round2(Math.max(0, scheduled - base)); data.jornadas.push({ id: uid(), fecha, entrada: win.start, salida: win.end, horas_normales: normal, horas_extra: extra, descanso_minutos: pauseMinutes, estado: 'confirmado', notas: '[AUTO] Jornada completada.', pagado_extras: false, fecha_pago_extras: '', auto: true, backfill: true, creado: stamp }); });
       persist(missing.length + ' jornadas creadas');
     });
   }
@@ -2045,23 +2077,38 @@
     preview();
   }
 
-  function applyExtraRule(id, capture) {
+  function shiftFormSchedule(item) {
     const fecha = $('#f-fecha').value;
-    const entry = hhmm($('#f-entrada').value);
-    const exit = hhmm($('#f-salida').value);
-    if (!isDateKey(fecha) || !entry || !exit || !minutesBetween(entry, exit)) {
-      toast('Indica primero una fecha, entrada y salida válidas.', 'warn');
-      return;
-    }
-    const duration = minutesBetween(entry, exit);
-    const pause = num($('#f-pausa').value, -1);
+    const entrada = hhmm($('#f-entrada').value);
+    const salida = hhmm($('#f-salida').value);
     const raw = ($('#shift-gaps')?.value || '').trim();
-    const intervals = raw ? raw.split(/\r?\n/).map(line => {
+    const previous = item.interrupciones || [];
+    const interruptionsChanged = raw !== previous.map(row => row.desde + '-' + row.hasta).join('\n');
+    const dateChanged = fecha !== item.fecha;
+    const entryChanged = dateChanged || entrada !== item.entrada;
+    const exitChanged = dateChanged || salida !== item.salida;
+    const interrupciones = interruptionsChanged ? raw.split(/\r?\n/).filter(Boolean).map(line => {
       const match = /^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/.exec(line.trim());
       return { desde: match?.[1], hasta: match?.[2] };
-    }) : [];
-    const gaps = interruptionMinutes(entry, exit, intervals);
-    if (gaps == null || pause < 0 || gaps + pause > duration) {
+    }) : entryChanged ? previous.map(({ desde, hasta }) => ({ desde, hasta })) : previous;
+    const schedule = {
+      fecha, entrada, salida, interrupciones,
+      entrada_epoch: entryChanged ? null : item.entrada_epoch,
+      salida_epoch: exitChanged ? null : item.salida_epoch
+    };
+    return { schedule, raw, entryChanged, exitChanged, interruptionsChanged, timing: shiftTimeline(schedule) };
+  }
+
+  function applyExtraRule(id, item, capture) {
+    const { schedule, timing, raw } = shiftFormSchedule(item);
+    const { fecha, entrada: entry, salida: exit } = schedule;
+    if (!timing?.duration) {
+      toast('Revisa la fecha, las horas locales y los intervalos de pausa.', 'warn');
+      return;
+    }
+    const { duration, gaps } = timing;
+    const pause = num($('#f-pausa').value, -1);
+    if (!Number.isInteger(pause) || pause < 0 || gaps + pause > duration) {
       toast('Revisa las pausas para calcular la regla.', 'warn');
       return;
     }
@@ -2076,19 +2123,8 @@
     }
     if (rule.mode === 'clock') {
       const cutoff = toMinutes(rule.start);
-      const start = toMinutes(entry);
-      const end = start + duration;
-      const breaks = intervals.map(interval => {
-        const from = start + (toMinutes(interval.desde) - start + 1440) % 1440;
-        return [from, from + minutesBetween(interval.desde, interval.hasta)];
-      });
-      const normalMinutes = [0, 1440].reduce((sum, day) => {
-        const from = Math.max(start, day);
-        const to = Math.min(end, day + cutoff);
-        if (to <= from) return sum;
-        return sum + to - from - breaks.reduce((total, [a, b]) =>
-          total + Math.max(0, Math.min(to, b) - Math.max(from, a)), 0);
-      }, 0);
+      const normalMinutes = [0, 1440].reduce((sum, day) => sum + workingMinutes(timing,
+        dayBoundary(fecha, day), dayBoundary(fecha, day + cutoff)), 0);
       if (pause > 0 && normalMinutes > 0 && normalMinutes < duration - gaps) {
         toast('Indica a qué hora fue la pausa para repartir las horas a ambos lados del umbral.', 'warn');
         return;
@@ -2133,24 +2169,28 @@
         if (normales < 0 || extra < 0 || normales > 24 || extra > 24) { toast('Horas entre 0 y 24.', 'error'); return false; }
         if (round2(normales + extra) > 24) { toast('No puede superar 24 h en un día.', 'error'); return false; }
         const payload = { fecha, entrada: hhmm($('#f-entrada').value), salida: hhmm($('#f-salida').value), horas_normales: round2(normales), horas_extra: round2(extra), descanso_minutos: pauseMinutes, estado: $('#f-estado').value === 'provisional' ? 'provisional' : 'confirmado', notas: $('#f-notas').value.trim() };
-        const rawIntervals = ($('#shift-gaps')?.value || '').trim();
-        if (rawIntervals || item.interrupciones?.length) {
-          const lines = rawIntervals ? rawIntervals.split(/\r?\n/) : [];
-          const intervals = lines.map(line => {
-            const match = /^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/.exec(line.trim());
-            return { desde: match?.[1], hasta: match?.[2] };
-          });
-          const gaps = interruptionMinutes(payload.entrada, payload.salida, intervals);
-          const duration = minutesBetween(payload.entrada, payload.salida);
-          if (intervals.length > 20 || gaps == null || gaps + pauseMinutes > duration) {
-            toast('Ordena los intervalos sin solaparlos y mantenlos dentro del horario.', 'error');
+        const { schedule, timing, raw, entryChanged, exitChanged, interruptionsChanged } = shiftFormSchedule(item);
+        if (entryChanged && schedule.entrada && !Number.isFinite(localMinute(fecha, toMinutes(schedule.entrada)))) {
+          toast('La hora de entrada no existe en la zona horaria del dispositivo para esa fecha.', 'error');
+          return false;
+        }
+        const timingChanged = isNew || entryChanged || exitChanged || interruptionsChanged || pauseMinutes !== item.descanso_minutos;
+        if (entryChanged && item.entrada_epoch != null) payload.entrada_epoch = null;
+        if (exitChanged && item.salida_epoch != null) payload.salida_epoch = null;
+        if (interruptionsChanged || (entryChanged && schedule.interrupciones.length)) payload.interrupciones = schedule.interrupciones;
+        if (timingChanged && ((payload.entrada && payload.salida) || schedule.interrupciones.length)) {
+          if (!timing?.duration) {
+            toast('Revisa las horas locales y ordena los intervalos de pausa dentro del turno.', 'error');
             return false;
           }
-          if (JSON.stringify(intervals) !== JSON.stringify(item.interrupciones || []) || payload.entrada !== item.entrada || payload.salida !== item.salida || pauseMinutes !== item.descanso_minutos) {
-            payload.interrupciones = intervals;
-            const worked = round2((duration - gaps - pauseMinutes) / 60);
+          if (schedule.interrupciones.length > 20 || timing.gaps + pauseMinutes > timing.duration) {
+            toast('Las pausas deben estar dentro del tiempo fichado.', 'error');
+            return false;
+          }
+          if (schedule.interrupciones.length || item.interrupciones?.length) {
+            const worked = round2((timing.duration - timing.gaps - pauseMinutes) / 60);
             const baseHours = rateOn(fecha, 'jornada');
-            const ruleApplied = $('#f-extra').dataset.ruleApplied === JSON.stringify([fecha, payload.entrada, payload.salida, pauseMinutes, rawIntervals]);
+            const ruleApplied = $('#f-extra').dataset.ruleApplied === JSON.stringify([fecha, payload.entrada, payload.salida, pauseMinutes, raw]);
             if (!ruleApplied) {
               payload.horas_normales = round2(Math.min(worked, baseHours));
               payload.horas_extra = round2(Math.max(0, worked - baseHours));
@@ -2176,15 +2216,18 @@
         const result = { ...j, ...changes };
         const duplicate = data.jornadas.find((row) => row.fecha === result.fecha && (!j || String(row.id) !== String(j.id)) && !row.auto);
         if (duplicate && (!j || j.fecha !== result.fecha)) { toast('Ya existe una jornada para esa fecha. Ábrela desde la lista y edítala para evitar duplicarla.', 'warn'); return false; }
-        const elapsed = result.entrada && result.salida ? minutesBetween(result.entrada, result.salida) : null;
-        if (result.entrada && result.salida && (!Number.isFinite(elapsed) || elapsed === 0)) { toast('Horario no válido: entrada y salida deben ser distintas.', 'error'); return false; }
+        const resultTiming = shiftTimeline(result);
+        const elapsed = resultTiming?.duration;
+        if (timingChanged && result.entrada && result.salida && (!elapsed || resultTiming.gaps + result.descanso_minutos > elapsed)) {
+          toast('Revisa las horas locales y las pausas del turno.', 'error');
+          return false;
+        }
         const durationKey = [result.fecha, result.entrada, result.salida, result.descanso_minutos].join('|');
-        if (elapsed > 16 * 60 && durationKey !== verifiedDuration && (!j || j.entrada !== result.entrada || j.salida !== result.salida)) {
+        if (elapsed > 16 * 60 && durationKey !== verifiedDuration && (!j || entryChanged || exitChanged)) {
           verifiedDuration = durationKey;
           toast('Este turno duraría ' + fmtHours(elapsed / 60) + '. Revisa las horas o pulsa Guardar otra vez para confirmar.', 'warn');
           return false;
         }
-        if (elapsed != null && result.descanso_minutos > elapsed) { toast('La pausa no puede superar el tiempo fichado.', 'error'); return false; }
         if (round2(result.horas_normales + result.horas_extra) > 24) { toast('No puede superar 24 h en un día.', 'error'); return false; }
         const automaticDuplicate = !j && data.jornadas.find((row) => row.fecha === result.fecha && row.auto);
         if (automaticDuplicate) j = automaticDuplicate;
@@ -2196,7 +2239,10 @@
           }
           if (Object.keys(before).length) j.historial = [...(j.historial || []), { fecha: new Date().toISOString(), campos: before }].slice(-12);
           Object.assign(j, changes, { auto: false, backfill: false });
-          if (j.salida) delete j.pausa_desde;
+          if (j.salida || entryChanged) {
+            delete j.pausa_desde;
+            delete j.pausa_epoch;
+          }
           if (extrasChanged) { j.pagado_extras = false; j.fecha_pago_extras = ''; delete j.reparto_extras; }
         } else data.jornadas.push({ id: uid(), pagado_extras: false, fecha_pago_extras: '', creado: new Date().toISOString(), ...payload, auto: false, backfill: false });
         const finish = saved => {
@@ -2217,7 +2263,7 @@
       } : null
     });
     wireShiftDraft(id, item);
-    $('#apply-extra-rule')?.addEventListener('click', () => applyExtraRule(id, () => $('#f-extra').dispatchEvent(new Event('input'))));
+    $('#apply-extra-rule')?.addEventListener('click', () => applyExtraRule(id, item, () => $('#f-extra').dispatchEvent(new Event('input'))));
     $('#choose-template')?.addEventListener('change', event => {
       const chosen = event.target.value === '' ? null : templates[Number(event.target.value)];
       if (!chosen) return;
@@ -2241,7 +2287,22 @@
       toast('Valores cargados. Pulsa Guardar para aplicar.', 'info');
     }));
     const calc = $('#calc-hours');
-    if (calc) calc.addEventListener('click', () => { const grossMinutes = minutesBetween($('#f-entrada').value, $('#f-salida').value); if (grossMinutes == null) { toast('Indica entrada y salida.', 'warn'); return; } const pauseMinutes = num($('#f-pausa').value, -1); if (!Number.isInteger(pauseMinutes) || pauseMinutes < 0 || pauseMinutes > grossMinutes) { toast('La pausa debe ser un número válido y no superar el tiempo fichado.', 'warn'); return; } const worked = netHoursBetween($('#f-entrada').value, $('#f-salida').value, pauseMinutes); const b = rateOn($('#f-fecha').value, 'jornada'); $('#f-normales').value = round2(Math.min(worked, b)); $('#f-extra').value = round2(Math.max(0, worked - b)); const hintEl = $('#calc-hint'); if (hintEl) hintEl.textContent = hoursFmt.format(grossMinutes / 60) + ' h fichadas − ' + pauseMinutes + ' min = ' + fmtHours(worked); toast('Horas calculadas.', 'info'); });
+    if (calc) calc.addEventListener('click', () => {
+      const { timing, schedule } = shiftFormSchedule(item);
+      if (!timing?.duration) { toast('Revisa las horas locales y los intervalos de pausa.', 'warn'); return; }
+      const pauseMinutes = num($('#f-pausa').value, -1) + timing.gaps;
+      if (!Number.isInteger(pauseMinutes) || pauseMinutes < timing.gaps || pauseMinutes > timing.duration) {
+        toast('La pausa debe ser un número válido y no superar el tiempo fichado.', 'warn');
+        return;
+      }
+      delete $('#f-extra').dataset.ruleApplied;
+      const worked = round2((timing.duration - pauseMinutes) / 60);
+      const base = rateOn(schedule.fecha, 'jornada');
+      $('#f-normales').value = round2(Math.min(worked, base));
+      $('#f-extra').value = round2(Math.max(0, worked - base));
+      $('#calc-hint').textContent = hoursFmt.format(timing.duration / 60) + ' h fichadas − ' + pauseMinutes + ' min = ' + fmtHours(worked);
+      toast('Horas calculadas.', 'info');
+    });
   }
 
   function extraModal(id) {

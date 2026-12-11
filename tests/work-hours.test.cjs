@@ -37,3 +37,43 @@ test('zero-length shifts and pauses at the full shift duration remain zero', () 
   assert.equal(workHours.netHoursBetween('08:00', '08:00', 0), 0);
   assert.equal(workHours.netHoursBetween('08:00', '16:00', 480), 0);
 });
+
+test('dated shifts use elapsed time in Atlantic/Canary across both transitions', () => {
+  const previousZone = process.env.TZ;
+  process.env.TZ = 'Atlantic/Canary';
+  try {
+    const timeline = (fecha, entrada = '00:00', salida = '04:00', interrupciones = []) =>
+      workHours.shiftTimeline({ fecha, entrada, salida, interrupciones });
+    assert.equal(timeline('2026-03-29').duration, 180);
+    assert.equal(timeline('2026-10-25').duration, 300);
+    assert.equal(timeline('2026-03-28', '22:00', '04:00').duration, 300);
+    assert.equal(timeline('2026-10-24', '22:00', '04:00').duration, 420);
+    assert.equal(timeline('2026-03-29', '01:30'), null);
+    assert.equal(timeline('2026-02-30'), null);
+    assert.equal(timeline('2026-10-25', '01:30', '02:30').duration, 120);
+    const spring = timeline('2026-03-29', '00:00', '04:00', [{ desde: '00:45', hasta: '02:15' }]);
+    assert.equal(spring.gaps, 30);
+    assert.equal(timeline('2026-03-29', '00:00', '04:00', [{ desde: '01:15', hasta: '02:15' }]), null);
+    const fall = timeline('2026-10-25', '00:00', '04:00', [{ desde: '00:45', hasta: '02:15' }]);
+    assert.equal(fall.gaps, 150);
+    assert.equal(workHours.workingMinutes(fall, fall.start, workHours.dayBoundary('2026-10-25', 180)), 90);
+    assert.equal(workHours.dayBoundary('2026-03-29', 90) - spring.start, 60);
+  } finally {
+    if (previousZone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousZone;
+  }
+});
+
+test('recorded instants distinguish identical and reversed wall times during a repeated hour', () => {
+  const epoch = value => Date.parse('2026-10-25T' + value + 'Z') / 60000;
+  const shift = {
+    fecha: '2026-10-25',
+    entrada: '01:10', entrada_epoch: epoch('00:10'),
+    salida: '01:10', salida_epoch: epoch('01:10'),
+    interrupciones: [{ desde: '01:50', desde_epoch: epoch('00:50'), hasta: '01:05', hasta_epoch: epoch('01:05') }]
+  };
+  const timing = workHours.shiftTimeline(shift);
+  assert.equal(timing.duration, 60);
+  assert.equal(timing.gaps, 15);
+  assert.equal(workHours.workingMinutes(timing, timing.start, timing.end), 45);
+});
