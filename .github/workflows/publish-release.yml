@@ -34,7 +34,6 @@ jobs:
           parallel=false
           if [[ "$GITHUB_REF_TYPE" == branch && ( "$version" == 3.3.36 || "$version" == 3.3.37 ) ]]; then
             parallel=true
-            tag="$tag-preview.1"
           fi
           echo "parallel=$parallel" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" --json url > /dev/null 2>&1; then
@@ -266,11 +265,10 @@ jobs:
           version="$(jq -er .version package.json)"
           tag="v$version"
           apk="android-assets/control-laboral-$version-android.apk"
-          release_flags=()
+          release_flags=(--generate-notes)
           if [[ "$PARALLEL_ANDROID" == true ]]; then
-            tag="$tag-preview.1"
             apk="android-assets/control-laboral-$version-android-paralelo.apk"
-            release_flags=(--prerelease)
+            release_flags+=(--notes "Android incluye el APK de la edición paralela. Se instala por separado del APK estable.")
           fi
           exe="release-assets/control-laboral-$GITHUB_REF_NAME-windows.exe"
           linux="release-assets/control-laboral-$version-linux-x64.AppImage"
@@ -288,4 +286,4 @@ jobs:
           else
             tag_args=(--target "$GITHUB_SHA")
           fi
-          gh release create "$tag" "$final" "$apk" "$linux" "$deb" "$rpm" "${tag_args[@]}" "${release_flags[@]}" --title "Control Laboral $version" --generate-notes
+          gh release create "$tag" "$final" "$apk" "$linux" "$deb" "$rpm" "${tag_args[@]}" "${release_flags[@]}" --title "Control Laboral $version"
