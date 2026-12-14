@@ -4,6 +4,13 @@
 
 <h1 align="center">Control Laboral</h1>
 
+<!-- inicio estable -->
+**[Última versión estable · v3.3.38](https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest)**
+
+[APK](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-android-paralelo.apk) · [EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-windows.exe) · [DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-amd64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-x86_64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-linux-x64.AppImage)
+<!-- fin estable -->
+
+
 <p align="center">
   Registro de jornadas, horas extra y seguimiento de cobros.<br>
   <strong>Android · Windows · Linux · Web instalable</strong>
@@ -165,7 +172,7 @@ En noviembre, el ejemplo muestra **9,00 h extra**, un valor de **177,21 €** a 
 
 ### Android
 
-Descarga el [APK paralelo de Control Laboral 3.3.38](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-android-paralelo.apk). Android puede pedir permiso de instalación al abrirlo desde el navegador o el gestor de archivos.
+Descarga el [APK · v3.3.38](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.38/control-laboral-3.3.38-android-paralelo.apk). Android puede pedir permiso de instalación al abrirlo desde el navegador o el gestor de archivos.
 
 Para actualizar, instala la APK nueva sobre la aplicación existente **con la misma firma**. La interfaz está incluida en el paquete y puede abrirse sin conexión. La actualización del diseño y de las funciones requiere una APK nueva.
 
