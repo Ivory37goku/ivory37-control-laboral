@@ -50,9 +50,15 @@ Control Laboral reúne el tiempo trabajado y el seguimiento económico en un pan
   <a href="#creditos">Créditos</a>
 </p>
 
+[Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-control-laboral) · [Catálogo completo](https://creaciones.widelemon6.chatgpt.site/)
+
 <a id="novedades"></a>
 
 ## Control Laboral 3.3.38
+
+En Creaciones, selecciona **Android** para la edición paralela o **Windows** para el instalador EXE. Antes de cambiar de edición, exporta una copia desde Ajustes. Conserva la instalación anterior hasta comprobar tus jornadas y pagos en la nueva.
+
+### Cambios de esta versión
 
 - Android empaqueta recursos web generados desde la misma fuente que la PWA.
 - Fichajes, nóminas, traducciones y renderizado se mantienen en módulos separados.
@@ -73,16 +79,18 @@ El APK paralelo convive con la edición original. En iPhone y iPad, abre la web 
 
 **Vista de escritorio · Panel Aurora**
 
-<img src="docs/windows.jpg" alt="Aplicación Windows con el panel Aurora y datos ficticios de jornadas, extras y cobros" width="100%">
+<img src="capturas/control.jpg" alt="Panel web de escritorio y datos ficticios de jornadas, extras y cobros" width="100%">
 
 <sub>Demostración con el perfil ficticio Marina Soler. Las capturas muestran la aplicación en ejecución.</sub>
+
+Al iniciar el turno, pulsa **Fichar entrada**. En **Jornadas**, revisa el horario y los descansos. Después contrasta las horas extra con los importes recibidos en **Pagos**.
 
 ### Del escritorio al móvil
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/mobile.jpg" alt="Jornada de hoy, fichaje e indicadores de cobros en móvil" width="290"><br>
+      <img src="capturas/control-movil.jpg" alt="Jornada de hoy, fichaje e indicadores de cobros en móvil" width="290"><br>
       <strong>Tu jornada de hoy</strong><br>
       <sub>Un único bloque para fichar y revisar el turno.</sub>
     </td>
@@ -105,7 +113,7 @@ En noviembre, el ejemplo muestra **9,00 h extra**, un valor de **177,21 €** a 
 <table>
   <tr>
     <td width="50%">
-      <a href="docs/jornadas.jpg"><img src="docs/jornadas.jpg" alt="Abrir captura del registro de jornadas y calendario" width="100%"></a>
+      <a href="capturas/jornadas.jpg"><img src="capturas/jornadas.jpg" alt="Abrir captura del registro de jornadas y calendario" width="100%"></a>
       <strong>Jornadas y calendario</strong><br>
       <sub>Horarios, extras, confirmaciones e incidencias.</sub>
     </td>
