@@ -2,7 +2,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const { fileURLToPath, pathToFileURL } = require('node:url');
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } = require('electron');
 
 const APP_ID = 'com.ivory37.controllaboral.desktop';
 const APP_NAME = 'Control Laboral';
@@ -33,7 +33,16 @@ function isTrustedAppDocument(value) { return isLocalApp(value); }
 
 function readStorageShadow() {
   try {
-    const raw = fs.readFileSync(storageShadowPath, 'utf8');
+    const stored = fs.readFileSync(storageShadowPath);
+    let raw;
+    if (stored.subarray(0, 8).toString('ascii') === 'IV37ENC1') {
+      if (!safeStorage.isEncryptionAvailable()) return '';
+      raw = safeStorage.decryptString(stored.subarray(8));
+    } else {
+      // Upgrade older clear text profiles when the OS key store is available.
+      raw = stored.toString('utf8');
+      if (safeStorage.isEncryptionAvailable()) writeStorageShadow(raw);
+    }
     return raw.length <= 12 * 1024 * 1024 ? raw : '';
   } catch (_) { return ''; }
 }
@@ -45,7 +54,10 @@ function writeStorageShadow(raw) {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
     fs.mkdirSync(userDataPath, { recursive: true });
     const tempPath = storageShadowPath + '.' + process.pid + '.' + Date.now() + '.' + Math.random().toString(36).slice(2) + '.tmp';
-    fs.writeFileSync(tempPath, raw, 'utf8');
+    const bytes = safeStorage.isEncryptionAvailable()
+      ? Buffer.concat([Buffer.from('IV37ENC1'), safeStorage.encryptString(raw)])
+      : Buffer.from(raw, 'utf8');
+    fs.writeFileSync(tempPath, bytes, { mode: 0o600 });
     fs.renameSync(tempPath, storageShadowPath);
   } catch (_) {}
 }

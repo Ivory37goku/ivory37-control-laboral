@@ -1,6 +1,6 @@
 {
   "name": "ivory37-control-laboral",
-  "version": "3.3.38",
+  "version": "3.3.39",
   "private": true,
   "description": "Control Laboral — jornadas, horas extra, viajes y nóminas",
   "main": "desktop/main.cjs",
@@ -64,6 +64,7 @@
       "storage.js",
       "privacy.js",
       "updates.js",
+      "base-ui.css",
       "aurora-ui.css",
       "assets/manrope.woff2",
       "assets/manrope-license.txt",

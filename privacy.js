@@ -6,6 +6,8 @@
   const key = 'ivory37_local_lock_v1';
   let blockedUntil = 0;
   let failed = 0;
+  let totalFailed = 0;
+  const maxTotalAttempts = 20;
   let hiddenAt = 0;
   let locked = false;
   const bytes = value => Uint8Array.from(atob(value), character => character.charCodeAt(0));
@@ -28,10 +30,12 @@
     document.getElementById('privacy-unlock').onclick = async () => {
       const status = document.getElementById('privacy-error'); const input = document.getElementById('privacy-pin'); const pin = input.value; input.value = '';
       if (Date.now() < blockedUntil) { status.textContent = 'Espera 30 segundos antes de reintentar.'; return; }
+      if (totalFailed >= maxTotalAttempts) { status.textContent = 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.'; return; }
       const current = config();
       if (!current || await derive(pin, current.salt) !== current.hash) {
+        totalFailed++;
         if (++failed >= 5) { blockedUntil = Date.now() + 30000; failed = 0; }
-        status.textContent = 'PIN incorrecto.'; return;
+        status.textContent = totalFailed >= maxTotalAttempts ? 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.' : 'PIN incorrecto. Intentos restantes: ' + (maxTotalAttempts - totalFailed) + '.'; return;
       }
       locked = false; failed = 0; overlay.remove();
       for (const child of document.body.children) child.inert = false;

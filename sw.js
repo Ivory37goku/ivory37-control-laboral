@@ -2,11 +2,12 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.38';
+const RELEASE_VERSION = '3.3.39';
 const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-sync-d1';
 const ASSETS = [
   './',
   './index.html',
+  './base-ui.css',
   './aurora-ui.css?v=' + RELEASE_VERSION + '',
   './app.js',
   './i18n.js',

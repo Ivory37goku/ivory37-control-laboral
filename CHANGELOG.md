@@ -1,4 +1,10 @@
 # Cambios
+## 3.3.39 — Seguridad local y CSP
+
+- Mueve los estilos base y premium a hojas externas y elimina `unsafe-inline` del CSP.
+- Cifra la copia de almacenamiento de escritorio con la protección de credenciales del sistema operativo y migra perfiles antiguos al siguiente guardado.
+- Añade límite de intentos del PIN por sesión, y refuerza el foco del diálogo modal.
+
 ## 3.3.38 — Compilación y módulos de interfaz
 
 - Recursos Android generados desde la web, con APK en GitHub Releases.
@@ -370,3 +376,8 @@
 - Sin dependencias externas: CSS, iconos SVG y gráficas propias.
 - Datos escapados, cuota de almacenamiento controlada y sincronización entre pestañas.
 - Modales accesibles, búsqueda, filtros, paginación y exportación/restauración.
+## 3.3.39 — Seguridad local y CSP
+
+- Mueve los estilos base y premium a hojas externas y elimina `unsafe-inline` del CSP.
+- Cifra la copia de almacenamiento de escritorio con la protección de credenciales del sistema operativo y migra perfiles antiguos al siguiente guardado.
+- Añade límite de intentos del PIN por sesión, y refuerza el foco del diálogo modal.
