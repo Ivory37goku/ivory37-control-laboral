@@ -56,7 +56,7 @@
 
     <div class="nav-block">
       <p class="nav-label">Menú</p>
-      <nav class="nav" aria-label="Secciones">
+      <nav class="nav">
         <button type="button" data-action="tab" data-tab="dashboard" data-i18n="Resumen"><svg class="i" aria-hidden="true"><use href="#i-gauge"></use></svg> Resumen</button>
         <button type="button" data-action="tab" data-tab="jornadas" data-i18n="Jornadas"><svg class="i" aria-hidden="true"><use href="#i-calendar"></use></svg> Jornadas</button>
         <button type="button" data-action="tab" data-tab="viajes" data-i18n="Viajes y dietas"><svg class="i" aria-hidden="true"><use href="#i-car"></use></svg> Viajes y dietas</button>
@@ -144,11 +144,11 @@
         <article class="card period-summary"><label class="field"><span>Actividad del periodo</span><select class="input" id="dashboard-period"><option value="today">Hoy</option><option value="week">Semana</option><option value="month">Mes</option></select></label><div id="dashboard-period-summary" class="metric-strip" aria-live="polite"></div><div id="dashboard-period-chart" class="period-chart" aria-label="Horas por día" hidden></div></article>
         <section id="review-queue" class="card" hidden></section>
         <div class="qa-grid">
-          <button class="qa-btn" type="button" data-action="add-extra-quick"class="inline-style-1">
+          <button class="qa-btn inline-style-1" type="button" data-action="add-extra-quick">
             <span class="qa-icon"><svg class="i"><use href="#i-bolt"></use></svg></span>
             <span><span class="qa-title">Hora extra</span><br><span class="qa-sub">Añadir rápido</span></span>
           </button>
-          <button class="qa-btn" type="button" data-action="new-trip"class="inline-style-2">
+          <button class="qa-btn inline-style-2" type="button" data-action="new-trip">
             <span class="qa-icon"><svg class="i"><use href="#i-car"></use></svg></span>
             <span><span class="qa-title">Nuevo viaje</span><br><span class="qa-sub">Dieta o km</span></span>
           </button>
@@ -237,7 +237,7 @@
                 <div class="next-pay-value" id="next-pay-value">—</div>
                 <div class="next-pay-meta" id="next-pay-meta">—</div>
               </div>
-              <button class="btn ghost sm" type="button" data-action="tab" data-tab="pagos"class="inline-style-5">
+              <button class="btn ghost sm inline-style-5" type="button" data-action="tab" data-tab="pagos">
                 <svg class="i"><use href="#i-wallet"></use></svg> Gestionar pagos
               </button>
             </article>
@@ -343,14 +343,14 @@
           </label>
         </div>
 
-        <p class="muted small" id="jornadas-count"class="inline-style-11"></p>
+        <p class="muted small inline-style-11" id="jornadas-count"></p>
 
         <div class="cards only-mobile" id="jornadas-cards"></div>
         <div class="card table-wrap only-desktop">
           <table>
             <thead>
               <tr>
-                <th>Fecha</th><th>Horario</th><thclass="inline-style-12">Horas netas</th><thclass="inline-style-13">Extra</th><th>Estado</th><thclass="inline-style-14">Acciones</th>
+                <th>Fecha</th><th>Horario</th><th class="inline-style-12">Horas netas</th><th class="inline-style-13">Extra</th><th>Estado</th><th class="inline-style-14">Acciones</th>
               </tr>
             </thead>
             <tbody id="jornadas-rows"></tbody>
@@ -460,10 +460,10 @@
 
           <div class="grid-2">
             <article class="card" id="appearance-card">
-              <h2class="inline-style-19">Apariencia</h2>
+              <h2 class="inline-style-19">Apariencia</h2>
               <label class="field"><span>Nombre de la app</span><input class="input" id="cfg-name" maxlength="40" autocomplete="off" readonly></label>
               <label class="field"><span>Color principal</span>
-                <divclass="inline-style-20">
+                <div class="inline-style-20">
                   <input type="color" id="cfg-color" class="input inline-style-21" aria-label="Selector de color">
                   <input class="input mono" id="cfg-color-hex" readonly aria-label="Código de color">
                 </div>
@@ -472,7 +472,7 @@
                 <span>Logo</span>
                 <div class="logo-zone">
                   <div class="preview"><img id="logo-preview" alt="Logo actual" hidden><svg id="logo-placeholder" class="i inline-style-22" aria-hidden="true"><use href="#i-image"></use></svg></div>
-                  <divclass="inline-style-23">
+                  <div class="inline-style-23">
                     <label class="btn ghost sm inline-style-24">Subir imagen<input type="file" id="logo-input" accept="image/*" hidden></label>
                     <button class="btn ghost sm" type="button" data-action="reset-logo">Quitar</button>
                   </div>
@@ -496,7 +496,7 @@
             </article>
 
             <article class="card" id="rates-card">
-              <h2class="inline-style-28">Tarifas y jornada</h2>
+              <h2 class="inline-style-28">Tarifas y jornada</h2>
               <div class="form-grid">
                 <label class="field"><span data-i18n="Hora normal">Hora normal</span> (€/h)<input class="input mono" id="cfg-normal" type="text" inputmode="decimal" autocomplete="off"></label>
                 <label class="field"><span data-i18n="Hora extra">Hora extra</span> (€/h)<input class="input mono" id="cfg-extra" type="text" inputmode="decimal" autocomplete="off"></label>
@@ -515,12 +515,12 @@
                 <input type="checkbox" id="cfg-estimation">
                 <span><b data-i18n="Estimación">Rellenar días sin fichaje</b> (estimación)<small>Completa los días laborables sin registro de los meses que ya tienen datos, a jornada completa.</small></span>
               </label>
-              <button class="btn primary" type="submit"class="inline-style-32"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg> <span data-i18n="Guardar">Guardar ajustes</span></button>
+              <button class="btn primary inline-style-32" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg> <span data-i18n="Guardar">Guardar ajustes</span></button>
             </article>
           </div>
         </form>
 
-        <article class="card" id="sync-card"class="inline-style-33">
+        <article class="card inline-style-33" id="sync-card">
           <div class="setup-head">
             <div><p class="eyebrow inline-style-34">Tus dispositivos</p><h2>Sincronización en la nube</h2></div>
             <span class="cloud-status" id="local-save-state" role="status">Preparando guardado…</span>
@@ -546,9 +546,9 @@
         </article>
 
         <article class="card inline-style-39"><h2>Privacidad y recordatorios</h2><p class="hint">Activa los avisos desde el botón de notificaciones. En Android funcionan con la app cerrada; el ahorro de batería puede retrasarlos. Los avisos de entrada y salida respetan tu horario habitual y se omiten en sábado, domingo y fechas marcadas como festivas en el calendario.</p><button class="btn ghost sm" id="disable-reminders" type="button">Desactivar recordatorios</button><label class="switch"><input type="checkbox" id="outdoor-toggle"><span><b>Modo exterior</b><small>Más contraste y botones de fichaje más grandes.</small></span></label><label class="field"><span>Objetivo semanal (horas)</span><input id="weekly-goal" class="input" type="number" min="1" max="168" step="0.5"></label><label class="switch"><input type="checkbox" id="extras-first"><span><b>Mostrar primero las horas extra</b></span></label><label class="switch"><input type="checkbox" id="review-month-end"><span><b>Recordatorio de revisión al final del mes</b></span></label><div id="local-lock-settings"></div><h3>Versión y actualizaciones</h3><button class="btn ghost sm" id="check-release" type="button">Comprobar actualización</button><p id="release-status" role="status">Las actualizaciones se instalan conservando el perfil de datos.</p><a class="btn primary sm" id="release-download" hidden rel="noopener noreferrer">Abrir descarga oficial</a></article>
-        <article class="card" id="data-card"class="inline-style-40">
-          <h2class="inline-style-41" data-i18n="Datos y copias">Datos y copias</h2><button class="btn ghost sm" type="button" data-action="enter-demo" data-i18n="Datos ficticios">Probar con datos ficticios</button><button class="btn ghost sm" type="button" data-action="export-encrypted" data-i18n="Guardar copia cifrada">Guardar copia cifrada</button><button class="btn ghost sm" type="button" data-action="safe-diagnostics">Exportar diagnóstico sin datos personales</button><button class="btn ghost sm" type="button" data-action="restore-previous">Restaurar copia previa</button><button class="btn ghost sm" id="undo-delete" type="button" hidden>Deshacer último borrado</button>
-          <divclass="inline-style-42">
+        <article class="card inline-style-40" id="data-card">
+          <h2 data-i18n="Datos y copias" class="inline-style-41">Datos y copias</h2><button class="btn ghost sm" type="button" data-action="enter-demo" data-i18n="Datos ficticios">Probar con datos ficticios</button><button class="btn ghost sm" type="button" data-action="export-encrypted" data-i18n="Guardar copia cifrada">Guardar copia cifrada</button><button class="btn ghost sm" type="button" data-action="safe-diagnostics">Exportar diagnóstico sin datos personales</button><button class="btn ghost sm" type="button" data-action="restore-previous">Restaurar copia previa</button><button class="btn ghost sm" id="undo-delete" type="button" hidden>Deshacer último borrado</button>
+          <div class="inline-style-42">
             <button class="btn ghost" type="button" data-action="export-json" data-i18n="Backup JSON"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Backup JSON</button>
             <label class="btn ghost inline-style-43" data-i18n="Restaurar"><svg class="i" aria-hidden="true"><use href="#i-upload"></use></svg> Restaurar<input type="file" id="import-file" accept="application/json,.json" hidden></label>
             <button class="btn ghost" type="button" data-action="restore-internal-backup"><svg class="i" aria-hidden="true"><use href="#i-refresh"></use></svg> Restaurar copia interna</button>
@@ -562,9 +562,9 @@
           <p class="hint inline-style-44">La app guarda una copia interna diaria. Al pulsar Backup JSON, confirma el guardado y búscalo en Descargas. Último backup exportado: <span id="last-backup">nunca</span>. Al iniciar sesión, los datos también sincronizan con tu cuenta.</p>
         </article>
 
-        <article class="card" id="notices-card"class="inline-style-45">
-          <h2class="inline-style-46" data-i18n="Avisos">Avisos</h2>
-          <divclass="inline-style-47">
+        <article class="card inline-style-45" id="notices-card">
+          <h2 data-i18n="Avisos" class="inline-style-46">Avisos</h2>
+          <div class="inline-style-47">
             <button class="btn ghost" type="button" data-action="request-notif" data-i18n="Activar recordatorios"><svg class="i" aria-hidden="true"><use href="#i-bell"></use></svg> Activar recordatorios</button>
             <span class="muted small">Notificaciones: <b id="notif-state">Sin comprobar</b> · Horario: <b id="reminder-timing-state">Sin comprobar</b></span>
             <button class="btn ghost sm" id="request-exact-reminders" type="button" data-action="request-exact-reminders" hidden>Permitir hora exacta</button>
@@ -589,7 +589,7 @@
 
 <div class="modal" id="modal" hidden>
   <div class="modal-backdrop" data-action="close-modal"></div>
-  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-head">
       <h2 id="modal-title">Título</h2>
       <button class="icon-btn" type="button" data-action="close-modal" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#i-x"></use></svg></button>
@@ -618,7 +618,7 @@
 
 <div id="print" aria-hidden="true"></div>
 
-<svg width="0" height="0"class="inline-style-51" aria-hidden="true" focusable="false">
+<svg width="0" height="0" aria-hidden="true" focusable="false" class="inline-style-51">
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 11-13h-7l1-7Z"/></symbol>
   <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.5 18a9 9 0 1 1 17 0"/><path d="m12 14 4-4"/><circle cx="12" cy="14" r="1"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
