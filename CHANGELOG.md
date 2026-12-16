@@ -1,4 +1,9 @@
 # Cambios
+## 3.3.41 — Notas seguras y revisión de interfaz
+
+- Escapa las notas de jornada antes de insertarlas en la pantalla.
+- Actualiza la prueba de PIN para aceptar el mensaje de reintentos vigente.
+
 ## 3.3.40 — Gráficos compatibles con CSP estricta
 
 - Restaura las barras de nóminas, extras y viajes sin estilos en línea bloqueados por la CSP.

@@ -49,7 +49,7 @@ async function main() {
     await wait(first, `Boolean(IVORY37Storage.getItem('ivory37_local_lock_v1'))`);
     await load(first); assert.equal(await run(first, `return Boolean(document.getElementById('privacy-overlay'));`), true);
     await run(first, `document.getElementById('privacy-pin').value='000000';document.getElementById('privacy-unlock').click();`);
-    await wait(first, `document.getElementById('privacy-error').textContent==='PIN incorrecto.'`);
+    await wait(first, `document.getElementById('privacy-error').textContent.startsWith('PIN incorrecto.')`);
     await run(first, `document.getElementById('privacy-pin').value='629481';document.getElementById('privacy-unlock').click();`);
     await wait(first, `!document.getElementById('privacy-overlay')`);
     const newer = await run(first, `return [IVORY37Updates.newer('v3.3.20','3.3.19'),IVORY37Updates.newer('3.3.19','3.3.19'),IVORY37Updates.newer('3.3.9','3.3.19'),IVORY37Updates.newer('x','3.3.19')];`);

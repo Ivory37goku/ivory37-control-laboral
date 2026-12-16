@@ -5,9 +5,9 @@
 <h1 align="center">Control Laboral</h1>
 
 <!-- inicio estable -->
-**[Última versión estable · v3.3.40](https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest)**
+**[Última versión estable · v3.3.41](https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest)**
 
-[APK](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-android-paralelo.apk) · [EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-windows.exe) · [DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-linux-amd64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-linux-x86_64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-linux-x64.AppImage)
+[APK](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-android-paralelo.apk) · [EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-windows.exe) · [DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-linux-amd64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-linux-x86_64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-linux-x64.AppImage)
 <!-- fin estable -->
 
 
@@ -61,9 +61,9 @@ Control Laboral reúne el tiempo trabajado y el seguimiento económico en un pan
 
 <a id="novedades"></a>
 
-## Control Laboral 3.3.40
+## Control Laboral 3.3.41
 
-La versión 3.3.40 restaura los gráficos de pagos bajo la CSP estricta. Android ofrece la edición paralela para instalarla junto a la original. Antes de cambiar de edición, exporta una copia desde Ajustes y comprueba tus jornadas y pagos.
+La versión 3.3.41 escapa las notas de jornada antes de mostrarlas y conserva las barras de nóminas, extras y viajes bajo la CSP estricta. Android ofrece la edición paralela para instalarla junto a la original. Antes de cambiar de edición, exporta una copia desde Ajustes y comprueba tus jornadas y pagos.
 
 ### Cambios de esta versión
 
@@ -74,9 +74,9 @@ La versión 3.3.40 restaura los gráficos de pagos bajo la CSP estricta. Android
 
 | Plataforma | Descarga |
 | --- | --- |
-| Android | [APK de la edición paralela](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-android-paralelo.apk) |
-| Windows x64 | [Descargar instalador](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-windows.exe) |
-| Linux x86-64 | [DEB · Ubuntu, Debian y Mint](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-linux-amd64.deb) · [RPM · Fedora](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-linux-x86_64.rpm) · [AppImage · portátil](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-linux-x64.AppImage) |
+| Android | [APK de la edición paralela](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-android-paralelo.apk) |
+| Windows x64 | [Descargar instalador](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-windows.exe) |
+| Linux x86-64 | [DEB · Ubuntu, Debian y Mint](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-linux-amd64.deb) · [RPM · Fedora](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-linux-x86_64.rpm) · [AppImage · portátil](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-linux-x64.AppImage) |
 | Web / PWA | [Abrir Control Laboral](https://ivory37goku.github.io/ivory37-control-laboral/) |
 
 El APK paralelo convive con la edición original. En iPhone y iPad, abre la web en Safari y usa **Compartir → Añadir a pantalla de inicio**.
@@ -172,7 +172,7 @@ En noviembre, el ejemplo muestra **9,00 h extra**, un valor de **177,21 €** a 
 
 ### Android
 
-Descarga el [APK · v3.3.40](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.40/control-laboral-3.3.40-android-paralelo.apk). Android puede pedir permiso de instalación al abrirlo desde el navegador o el gestor de archivos.
+Descarga el [APK · v3.3.41](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.41/control-laboral-3.3.41-android-paralelo.apk). Android puede pedir permiso de instalación al abrirlo desde el navegador o el gestor de archivos.
 
 Para actualizar, instala la APK nueva sobre la aplicación existente **con la misma firma**. La interfaz está incluida en el paquete y puede abrirse sin conexión. La actualización del diseño y de las funciones requiere una APK nueva.
 
