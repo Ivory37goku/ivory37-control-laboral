@@ -94,6 +94,27 @@ h2{margin:0;font-size:16px;letter-spacing:-.01em}
 .setup-head h2{font-size:15px}
 .setup-actions{display:flex;align-items:center;gap:8px}
 .setup-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin:12px 0 8px}
+.setup-bar span.setup-width-0 { width: 0%; }
+.setup-bar span.setup-width-5 { width: 5%; }
+.setup-bar span.setup-width-10 { width: 10%; }
+.setup-bar span.setup-width-15 { width: 15%; }
+.setup-bar span.setup-width-20 { width: 20%; }
+.setup-bar span.setup-width-25 { width: 25%; }
+.setup-bar span.setup-width-30 { width: 30%; }
+.setup-bar span.setup-width-35 { width: 35%; }
+.setup-bar span.setup-width-40 { width: 40%; }
+.setup-bar span.setup-width-45 { width: 45%; }
+.setup-bar span.setup-width-50 { width: 50%; }
+.setup-bar span.setup-width-55 { width: 55%; }
+.setup-bar span.setup-width-60 { width: 60%; }
+.setup-bar span.setup-width-65 { width: 65%; }
+.setup-bar span.setup-width-70 { width: 70%; }
+.setup-bar span.setup-width-75 { width: 75%; }
+.setup-bar span.setup-width-80 { width: 80%; }
+.setup-bar span.setup-width-85 { width: 85%; }
+.setup-bar span.setup-width-90 { width: 90%; }
+.setup-bar span.setup-width-95 { width: 95%; }
+.setup-bar span.setup-width-100 { width: 100%; }
 .setup-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--brand),color-mix(in srgb,var(--brand) 55%,#fff));transition:width .35s ease}
 .setup-list{display:grid;gap:3px}
 @media(min-width:900px){.setup-list{grid-template-columns:1fr 1fr;gap:3px 18px}}
@@ -580,6 +601,25 @@ h1,h2{letter-spacing:-.03em}
   display: flex; align-items: flex-end; gap: 3px;
   height: 36px; margin-top: 14px;
 }
+.kpi-hero-spark i.spark-height-10 { height: 10%; }
+.kpi-hero-spark i.spark-height-15 { height: 15%; }
+.kpi-hero-spark i.spark-height-20 { height: 20%; }
+.kpi-hero-spark i.spark-height-25 { height: 25%; }
+.kpi-hero-spark i.spark-height-30 { height: 30%; }
+.kpi-hero-spark i.spark-height-35 { height: 35%; }
+.kpi-hero-spark i.spark-height-40 { height: 40%; }
+.kpi-hero-spark i.spark-height-45 { height: 45%; }
+.kpi-hero-spark i.spark-height-50 { height: 50%; }
+.kpi-hero-spark i.spark-height-55 { height: 55%; }
+.kpi-hero-spark i.spark-height-60 { height: 60%; }
+.kpi-hero-spark i.spark-height-65 { height: 65%; }
+.kpi-hero-spark i.spark-height-70 { height: 70%; }
+.kpi-hero-spark i.spark-height-75 { height: 75%; }
+.kpi-hero-spark i.spark-height-80 { height: 80%; }
+.kpi-hero-spark i.spark-height-85 { height: 85%; }
+.kpi-hero-spark i.spark-height-90 { height: 90%; }
+.kpi-hero-spark i.spark-height-95 { height: 95%; }
+.kpi-hero-spark i.spark-height-100 { height: 100%; }
 .kpi-hero-spark i {
   flex: 1; min-width: 3px; border-radius: 3px 3px 0 0;
   background: linear-gradient(180deg, #34d399, rgba(52,211,153,.3));
@@ -635,6 +675,26 @@ h1,h2{letter-spacing:-.03em}
   align-items: center; gap: 6px;
   position: relative;
 }
+.week-col .bar.week-height-5 { height: 5%; }
+.week-col .bar.week-height-10 { height: 10%; }
+.week-col .bar.week-height-15 { height: 15%; }
+.week-col .bar.week-height-20 { height: 20%; }
+.week-col .bar.week-height-25 { height: 25%; }
+.week-col .bar.week-height-30 { height: 30%; }
+.week-col .bar.week-height-35 { height: 35%; }
+.week-col .bar.week-height-40 { height: 40%; }
+.week-col .bar.week-height-45 { height: 45%; }
+.week-col .bar.week-height-50 { height: 50%; }
+.week-col .bar.week-height-55 { height: 55%; }
+.week-col .bar.week-height-60 { height: 60%; }
+.week-col .bar.week-height-65 { height: 65%; }
+.week-col .bar.week-height-70 { height: 70%; }
+.week-col .bar.week-height-75 { height: 75%; }
+.week-col .bar.week-height-80 { height: 80%; }
+.week-col .bar.week-height-85 { height: 85%; }
+.week-col .bar.week-height-90 { height: 90%; }
+.week-col .bar.week-height-95 { height: 95%; }
+.week-col .bar.week-height-100 { height: 100%; }
 .week-col .bar {
   width: 100%; border-radius: 6px 6px 0 0;
   background: linear-gradient(180deg, rgba(var(--brand-rgb),.85), rgba(var(--brand-rgb),.35));
@@ -1302,7 +1362,127 @@ body::before {
 .cash-amount { grid-area: amount; color: var(--text); text-align: right; font-size: 13px; }
 .chart-month-hours { grid-area: hours; justify-self: end; color: #d8f1ab; font-size: 12px; }
 .cash-amount, .chart-month-hours { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.cash-track .cash-width-1 { width: 1%; flex: 0 0 1%; }
+.cash-track .cash-width-2 { width: 2%; flex: 0 0 2%; }
+.cash-track .cash-width-3 { width: 3%; flex: 0 0 3%; }
+.cash-track .cash-width-4 { width: 4%; flex: 0 0 4%; }
+.cash-track .cash-width-5 { width: 5%; flex: 0 0 5%; }
+.cash-track .cash-width-6 { width: 6%; flex: 0 0 6%; }
+.cash-track .cash-width-7 { width: 7%; flex: 0 0 7%; }
+.cash-track .cash-width-8 { width: 8%; flex: 0 0 8%; }
+.cash-track .cash-width-9 { width: 9%; flex: 0 0 9%; }
+.cash-track .cash-width-10 { width: 10%; flex: 0 0 10%; }
+.cash-track .cash-width-11 { width: 11%; flex: 0 0 11%; }
+.cash-track .cash-width-12 { width: 12%; flex: 0 0 12%; }
+.cash-track .cash-width-13 { width: 13%; flex: 0 0 13%; }
+.cash-track .cash-width-14 { width: 14%; flex: 0 0 14%; }
+.cash-track .cash-width-15 { width: 15%; flex: 0 0 15%; }
+.cash-track .cash-width-16 { width: 16%; flex: 0 0 16%; }
+.cash-track .cash-width-17 { width: 17%; flex: 0 0 17%; }
+.cash-track .cash-width-18 { width: 18%; flex: 0 0 18%; }
+.cash-track .cash-width-19 { width: 19%; flex: 0 0 19%; }
+.cash-track .cash-width-20 { width: 20%; flex: 0 0 20%; }
+.cash-track .cash-width-21 { width: 21%; flex: 0 0 21%; }
+.cash-track .cash-width-22 { width: 22%; flex: 0 0 22%; }
+.cash-track .cash-width-23 { width: 23%; flex: 0 0 23%; }
+.cash-track .cash-width-24 { width: 24%; flex: 0 0 24%; }
+.cash-track .cash-width-25 { width: 25%; flex: 0 0 25%; }
+.cash-track .cash-width-26 { width: 26%; flex: 0 0 26%; }
+.cash-track .cash-width-27 { width: 27%; flex: 0 0 27%; }
+.cash-track .cash-width-28 { width: 28%; flex: 0 0 28%; }
+.cash-track .cash-width-29 { width: 29%; flex: 0 0 29%; }
+.cash-track .cash-width-30 { width: 30%; flex: 0 0 30%; }
+.cash-track .cash-width-31 { width: 31%; flex: 0 0 31%; }
+.cash-track .cash-width-32 { width: 32%; flex: 0 0 32%; }
+.cash-track .cash-width-33 { width: 33%; flex: 0 0 33%; }
+.cash-track .cash-width-34 { width: 34%; flex: 0 0 34%; }
+.cash-track .cash-width-35 { width: 35%; flex: 0 0 35%; }
+.cash-track .cash-width-36 { width: 36%; flex: 0 0 36%; }
+.cash-track .cash-width-37 { width: 37%; flex: 0 0 37%; }
+.cash-track .cash-width-38 { width: 38%; flex: 0 0 38%; }
+.cash-track .cash-width-39 { width: 39%; flex: 0 0 39%; }
+.cash-track .cash-width-40 { width: 40%; flex: 0 0 40%; }
+.cash-track .cash-width-41 { width: 41%; flex: 0 0 41%; }
+.cash-track .cash-width-42 { width: 42%; flex: 0 0 42%; }
+.cash-track .cash-width-43 { width: 43%; flex: 0 0 43%; }
+.cash-track .cash-width-44 { width: 44%; flex: 0 0 44%; }
+.cash-track .cash-width-45 { width: 45%; flex: 0 0 45%; }
+.cash-track .cash-width-46 { width: 46%; flex: 0 0 46%; }
+.cash-track .cash-width-47 { width: 47%; flex: 0 0 47%; }
+.cash-track .cash-width-48 { width: 48%; flex: 0 0 48%; }
+.cash-track .cash-width-49 { width: 49%; flex: 0 0 49%; }
+.cash-track .cash-width-50 { width: 50%; flex: 0 0 50%; }
+.cash-track .cash-width-51 { width: 51%; flex: 0 0 51%; }
+.cash-track .cash-width-52 { width: 52%; flex: 0 0 52%; }
+.cash-track .cash-width-53 { width: 53%; flex: 0 0 53%; }
+.cash-track .cash-width-54 { width: 54%; flex: 0 0 54%; }
+.cash-track .cash-width-55 { width: 55%; flex: 0 0 55%; }
+.cash-track .cash-width-56 { width: 56%; flex: 0 0 56%; }
+.cash-track .cash-width-57 { width: 57%; flex: 0 0 57%; }
+.cash-track .cash-width-58 { width: 58%; flex: 0 0 58%; }
+.cash-track .cash-width-59 { width: 59%; flex: 0 0 59%; }
+.cash-track .cash-width-60 { width: 60%; flex: 0 0 60%; }
+.cash-track .cash-width-61 { width: 61%; flex: 0 0 61%; }
+.cash-track .cash-width-62 { width: 62%; flex: 0 0 62%; }
+.cash-track .cash-width-63 { width: 63%; flex: 0 0 63%; }
+.cash-track .cash-width-64 { width: 64%; flex: 0 0 64%; }
+.cash-track .cash-width-65 { width: 65%; flex: 0 0 65%; }
+.cash-track .cash-width-66 { width: 66%; flex: 0 0 66%; }
+.cash-track .cash-width-67 { width: 67%; flex: 0 0 67%; }
+.cash-track .cash-width-68 { width: 68%; flex: 0 0 68%; }
+.cash-track .cash-width-69 { width: 69%; flex: 0 0 69%; }
+.cash-track .cash-width-70 { width: 70%; flex: 0 0 70%; }
+.cash-track .cash-width-71 { width: 71%; flex: 0 0 71%; }
+.cash-track .cash-width-72 { width: 72%; flex: 0 0 72%; }
+.cash-track .cash-width-73 { width: 73%; flex: 0 0 73%; }
+.cash-track .cash-width-74 { width: 74%; flex: 0 0 74%; }
+.cash-track .cash-width-75 { width: 75%; flex: 0 0 75%; }
+.cash-track .cash-width-76 { width: 76%; flex: 0 0 76%; }
+.cash-track .cash-width-77 { width: 77%; flex: 0 0 77%; }
+.cash-track .cash-width-78 { width: 78%; flex: 0 0 78%; }
+.cash-track .cash-width-79 { width: 79%; flex: 0 0 79%; }
+.cash-track .cash-width-80 { width: 80%; flex: 0 0 80%; }
+.cash-track .cash-width-81 { width: 81%; flex: 0 0 81%; }
+.cash-track .cash-width-82 { width: 82%; flex: 0 0 82%; }
+.cash-track .cash-width-83 { width: 83%; flex: 0 0 83%; }
+.cash-track .cash-width-84 { width: 84%; flex: 0 0 84%; }
+.cash-track .cash-width-85 { width: 85%; flex: 0 0 85%; }
+.cash-track .cash-width-86 { width: 86%; flex: 0 0 86%; }
+.cash-track .cash-width-87 { width: 87%; flex: 0 0 87%; }
+.cash-track .cash-width-88 { width: 88%; flex: 0 0 88%; }
+.cash-track .cash-width-89 { width: 89%; flex: 0 0 89%; }
+.cash-track .cash-width-90 { width: 90%; flex: 0 0 90%; }
+.cash-track .cash-width-91 { width: 91%; flex: 0 0 91%; }
+.cash-track .cash-width-92 { width: 92%; flex: 0 0 92%; }
+.cash-track .cash-width-93 { width: 93%; flex: 0 0 93%; }
+.cash-track .cash-width-94 { width: 94%; flex: 0 0 94%; }
+.cash-track .cash-width-95 { width: 95%; flex: 0 0 95%; }
+.cash-track .cash-width-96 { width: 96%; flex: 0 0 96%; }
+.cash-track .cash-width-97 { width: 97%; flex: 0 0 97%; }
+.cash-track .cash-width-98 { width: 98%; flex: 0 0 98%; }
+.cash-track .cash-width-99 { width: 99%; flex: 0 0 99%; }
+.cash-track .cash-width-100 { width: 100%; flex: 0 0 100%; }
 .cash-track { grid-area: track; display: flex; overflow: hidden; height: 5px; border-radius: 6px; background: rgba(233,255,233,.08); }
+.cash-track .cash-width-5 { width: 5%; flex: 0 0 5%; }
+.cash-track .cash-width-10 { width: 10%; flex: 0 0 10%; }
+.cash-track .cash-width-15 { width: 15%; flex: 0 0 15%; }
+.cash-track .cash-width-20 { width: 20%; flex: 0 0 20%; }
+.cash-track .cash-width-25 { width: 25%; flex: 0 0 25%; }
+.cash-track .cash-width-30 { width: 30%; flex: 0 0 30%; }
+.cash-track .cash-width-35 { width: 35%; flex: 0 0 35%; }
+.cash-track .cash-width-40 { width: 40%; flex: 0 0 40%; }
+.cash-track .cash-width-45 { width: 45%; flex: 0 0 45%; }
+.cash-track .cash-width-50 { width: 50%; flex: 0 0 50%; }
+.cash-track .cash-width-55 { width: 55%; flex: 0 0 55%; }
+.cash-track .cash-width-60 { width: 60%; flex: 0 0 60%; }
+.cash-track .cash-width-65 { width: 65%; flex: 0 0 65%; }
+.cash-track .cash-width-70 { width: 70%; flex: 0 0 70%; }
+.cash-track .cash-width-75 { width: 75%; flex: 0 0 75%; }
+.cash-track .cash-width-80 { width: 80%; flex: 0 0 80%; }
+.cash-track .cash-width-85 { width: 85%; flex: 0 0 85%; }
+.cash-track .cash-width-90 { width: 90%; flex: 0 0 90%; }
+.cash-track .cash-width-95 { width: 95%; flex: 0 0 95%; }
+.cash-track .cash-width-100 { width: 100%; flex: 0 0 100%; }
 .cash-payroll { background: #8db8df; }
 .cash-extras { background: #d6e88e; }
 .cash-trips { background: #edb37b; }

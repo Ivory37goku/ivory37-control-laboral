@@ -8,7 +8,7 @@
   window.IVORY37AppReady = false;
 
   const KEY = '工V龱尺ㄚ㇌7_data_v1';
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.39';
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.40';
   const backupTools = window.IVORY37BackupTools;
   const themeTools = window.IVORY37Theme;
   const NOTIF_KEY = '工V龱尺ㄚ㇌7_reminder';
@@ -591,7 +591,10 @@
       return paid;
     });
     const max = Math.max.apply(null, values.concat([1]));
-    spark.innerHTML = values.map((v) => '<i style="height:' + Math.max(8, (v / max) * 100).toFixed(1) + '%"></i>').join('');
+    spark.innerHTML = values.map((v) => {
+      const height = Math.min(100, Math.max(10, Math.round((v / max) * 20) * 5));
+      return '<i class="spark-height-' + height + '"></i>';
+    }).join('');
   }
 
   function renderWeek() {
@@ -607,7 +610,8 @@
     box.innerHTML = days.map((d) => {
       const h = (d.hours / max) * 100;
       const label = d.d.toLocaleDateString('es-ES', { weekday: 'short' });
-      return '<div class="week-col' + (d.isToday ? ' is-today' : '') + '"><div class="bar" style="height:' + Math.max(3, h).toFixed(1) + '%">' + (d.hours > 0 ? '<span class="h">' + hoursFmt.format(d.hours) + '</span>' : '') + '</div><span class="d">' + esc(label) + '</span></div>';
+      const height = Math.min(100, Math.max(5, Math.round(Math.max(3, h) / 5) * 5));
+      return '<div class="week-col' + (d.isToday ? ' is-today' : '') + '"><div class="bar week-height-' + height + '">' + (d.hours > 0 ? '<span class="h">' + hoursFmt.format(d.hours) + '</span>' : '') + '</div><span class="d">' + esc(label) + '</span></div>';
     }).join('');
     if (badge) badge.textContent = fmtHours(total);
     if (summary) { const baseWeek = round2(dayHours() * 5); const pct = baseWeek > 0 ? Math.round((total / baseWeek) * 100) : 0; summary.innerHTML = '<span>Total <b>' + fmtHours(total) + '</b> / ' + fmtHours(baseWeek) + '</span><span><b>' + pct + '%</b></span>'; }
@@ -779,8 +783,10 @@
       : '<ul class="cash-chart">' + rows.map((row) => {
         const month = fmtMonth(row.month);
         const detail = series.map(({ key, label }) => label + ': ' + fmtMoney(row[key])).join(' · ');
-        const segments = series.filter(({ key }) => row[key] > 0).map(({ key }) =>
-          '<span class="cash-' + key + '" style="width:' + (100 * row[key] / max).toFixed(3) + '%"></span>').join('');
+        const segments = series.filter(({ key }) => row[key] > 0).map(({ key }) => {
+          const width = Math.max(1, Math.min(100, Math.round(100 * row[key] / max)));
+          return '<span class="cash-' + key + ' cash-width-' + width + '"></span>';
+        }).join('');
         return `<li class="cash-row" title="${esc(detail)}">
           <span class="chart-month-name">${esc(month)}</span>
           <strong class="cash-amount">${esc(fmtMoney(row.total))}</strong>
@@ -847,7 +853,10 @@
     if (hasData) items.push({ done: recentBackup(), label: 'Descarga copia de seguridad', action: 'export-json' });
     const done = items.filter((i) => i.done).length;
     const progEl = $('#setup-progress'); if (progEl) progEl.textContent = done + '/' + items.length;
-    const barEl = $('#setup-bar'); if (barEl) barEl.style.width = (done / items.length) * 100 + '%';
+    const barEl = $('#setup-bar'); if (barEl) {
+      const width = Math.round((done / items.length) * 100 / 5) * 5;
+      barEl.className = 'setup-width-' + width;
+    }
     const listEl = $('#setup-list'); if (listEl) listEl.innerHTML = items.map((item) => '<button class="setup-item' + (item.done ? ' done' : '') + '" type="button" data-action="' + item.action + '"><span class="setup-check" aria-hidden="true">' + (item.done ? '✓' : '') + '</span><span>' + esc(item.label) + '</span><span class="setup-arrow" aria-hidden="true">›</span></button>').join('');
     card.hidden = done === items.length;
   }

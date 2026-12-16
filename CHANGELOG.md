@@ -1,4 +1,10 @@
 # Cambios
+## 3.3.40 — Gráficos compatibles con CSP estricta
+
+- Restaura las barras de nóminas, extras y viajes sin estilos en línea bloqueados por la CSP.
+- Ajusta de la misma forma el gráfico semanal, las mini barras y el progreso de configuración.
+- Añade una prueba de regresión para los tamaños de las barras.
+
 ## 3.3.39 — Seguridad local y CSP
 
 - Mueve los estilos base y premium a hojas externas y elimina `unsafe-inline` del CSP.
