@@ -72,6 +72,13 @@ test('PWA offers only newer service workers and keeps updates out of active form
   assert.doesNotMatch(pwa, /else window\.location\.reload\(\)/);
 });
 
+test('Android exposes saved native reminder state and hides unsupported PWA push control', () => {
+  assert.match(read('index.html'), /id="reminders-enabled-state"/);
+  assert.match(read('app.js'), /enabled\.textContent = setting\('reminders_enabled', '0'\) === '1' \? 'Activados' : 'Desactivados'/);
+  assert.match(read('pwa.js'), /if \(nativeAndroid && !hostedApp\)[\s\S]*?pushToggleRow\.hidden = true;/);
+  assert.match(read('pwa.js'), /var pushToggle = document\.getElementById\('push-toggle'\)/);
+});
+
 test('Windows release creates only the installer, never a portable executable', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.scripts['dist:win'], 'electron-builder --win nsis --x64');

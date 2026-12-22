@@ -1,4 +1,10 @@
 # Cambios
+## 3.3.42 — Estado claro de recordatorios Android
+
+- Muestra por separado si los recordatorios están activados, el permiso de notificaciones y la precisión del horario.
+- Oculta el control de push PWA sin backend dentro de Android, donde los avisos se gestionan con alarmas nativas.
+- Añade una comprobación de regresión para esos estados.
+
 ## 3.3.41 — Notas seguras y revisión de interfaz
 
 - Escapa las notas de jornada antes de insertarlas en la pantalla.

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1015">
-  <meta name="app-version" content="3.3.41">
+  <meta name="app-version" content="3.3.42">
 <meta name="description" content="Control de jornadas, horas extra, viajes y nóminas. Funciona sin conexión y sincroniza tus dispositivos con tu cuenta.">
 <meta name="application-name" content="Control Laboral">
 <meta property="og:title" content="Control Laboral">
@@ -35,7 +35,7 @@
 
 
 
-<link rel="stylesheet" href="./base-ui.css"><link rel="stylesheet" href="./aurora-ui.css?v=3.3.41">
+<link rel="stylesheet" href="./base-ui.css"><link rel="stylesheet" href="./aurora-ui.css?v=3.3.42">
 <!-- chart-month-hours -->
 </head>
 <body class="aurora-polished">
@@ -566,10 +566,10 @@
           <h2 data-i18n="Avisos" class="inline-style-46">Avisos</h2>
           <div class="inline-style-47">
             <button class="btn ghost" type="button" data-action="request-notif" data-i18n="Activar recordatorios"><svg class="i" aria-hidden="true"><use href="#i-bell"></use></svg> Activar recordatorios</button>
-            <span class="muted small">Notificaciones: <b id="notif-state">Sin comprobar</b> · Horario: <b id="reminder-timing-state">Sin comprobar</b></span>
+            <span class="muted small">Recordatorios: <b id="reminders-enabled-state">Sin activar</b> · Permiso: <b id="notif-state">Sin comprobar</b> · Horario: <b id="reminder-timing-state">Sin comprobar</b></span>
             <button class="btn ghost sm" id="request-exact-reminders" type="button" data-action="request-exact-reminders" hidden>Permitir hora exacta</button>
           </div>
-          <label class="switch inline-style-48"><input type="checkbox" id="push-toggle"><span><b data-i18n="Notificaciones push (PWA)">Notificaciones push (PWA)</b><small data-i18n="Recibir avisos incluso con la app cerrada.">Recibir avisos incluso con la app cerrada.</small></span></label>
+          <label class="switch inline-style-48" id="push-toggle-row"><input type="checkbox" id="push-toggle"><span><b data-i18n="Notificaciones push (PWA)">Notificaciones push (PWA)</b><small data-i18n="Recibir avisos incluso con la app cerrada.">Recibir avisos incluso con la app cerrada.</small></span></label>
           <p class="hint inline-style-49">Usa las horas de entrada y salida de tu horario habitual. En Android, el acceso «Alarmas y recordatorios» permite avisar a la hora exacta incluso con la app cerrada. Si no lo concedes, los avisos seguirán activos, pero Android puede retrasarlos por el ahorro de batería.</p>
         </article>
 

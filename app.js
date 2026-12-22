@@ -8,7 +8,7 @@
   window.IVORY37AppReady = false;
 
   const KEY = '工V龱尺ㄚ㇌7_data_v1';
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.41';
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '3.3.42';
   const backupTools = window.IVORY37BackupTools;
   const themeTools = window.IVORY37Theme;
   const NOTIF_KEY = '工V龱尺ㄚ㇌7_reminder';
@@ -485,6 +485,7 @@
     return 'Con la app abierta';
   }
   function renderNotifState() {
+    const enabled = $('#reminders-enabled-state'); if (enabled) enabled.textContent = setting('reminders_enabled', '0') === '1' ? 'Activados' : 'Desactivados';
     const el = $('#notif-state'); if (el) el.textContent = notificationState();
     const timing = $('#reminder-timing-state'); if (timing) timing.textContent = reminderTimingState();
     const exactButton = $('#request-exact-reminders'); if (exactButton) exactButton.hidden = !window.AndroidBridge || reminderTimingState() === 'Puntuales';

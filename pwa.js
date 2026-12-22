@@ -13,6 +13,12 @@
   var nativeDesktop = Boolean(window.IVORY37DesktopBridge);
   var nativeWrapper = nativeAndroid || nativeDesktop;
   var hostedApp = location.hostname === 'ivory37goku.github.io' && location.pathname.indexOf('/ivory37-control-laboral/') === 0;
+  // Android usa alarmas nativas configuradas desde app.js. El push PWA no tiene
+  // un servidor VAPID configurado y este script sale antes de registrar su manejador.
+  if (nativeAndroid && !hostedApp) {
+    var pushToggleRow = document.getElementById('push-toggle-row');
+    if (pushToggleRow) pushToggleRow.hidden = true;
+  }
   if (installBtn && nativeWrapper) { installBtn.classList.remove('show'); installBtn.hidden = true; }
   else if (installBtn && !standalone) installBtn.classList.add('show');
   if (nativeAndroid && !hostedApp) return;
