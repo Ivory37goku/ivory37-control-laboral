@@ -2424,14 +2424,18 @@
           return false;
         }
         if (!isDateKey(from) || !isDateKey(to) || from > to) { toast('Elige un periodo válido.', 'error'); return false; }
-        const dates = window.IVORY37Calendar.datesInRange(from, to, parseKey, dateKey, addDays, 366);
-        if (!dates.length) { toast('El periodo no puede superar un año.', 'error'); return false; }
+        const range = window.IVORY37Calendar.datesInRange(from, to, parseKey, dateKey, addDays, 366);
+        if (!range.length) { toast('El periodo no puede superar un año.', 'error'); return false; }
+        // Cada fecha admite una sola incidencia: las vacaciones respetan los festivos ya anotados y ocupan el resto.
+        const holidays = new Set(tipo === 'vacaciones' ? data.ausencias.filter((row) => row.tipo === 'festivo' && String(row.grupo || row.id) !== group).map((row) => row.fecha) : []);
+        const dates = range.filter((fecha) => !holidays.has(fecha));
+        if (!dates.length) { toast('Todas las fechas del periodo ya son festivos.', 'warn'); return false; }
         const conflicts = data.ausencias.filter((row) => dates.includes(row.fecha) && String(row.grupo || row.id) !== group);
         if (conflicts.length) { toast('Ya hay incidencias en ' + conflicts.length + ' fecha(s) del periodo. Edita o elimina esas fechas primero.', 'warn'); return false; }
         const payload = { tipo, concepto: $('#c-concepto').value.trim(), notas: $('#c-notas').value.trim() };
         if (existing) data.ausencias = data.ausencias.filter((row) => String(row.grupo || row.id) !== group);
         const created = new Date().toISOString();
-        dates.forEach((fecha, index) => data.ausencias.push(Object.assign({ id: existing && index === 0 ? existing.id : uid(), grupo, fecha, creado: existing && index === 0 ? existing.creado : created }, payload)));
+        dates.forEach((fecha, index) => data.ausencias.push(Object.assign({ id: existing && index === 0 ? existing.id : uid(), grupo: group, fecha, creado: existing && index === 0 ? existing.creado : created }, payload)));
         return persist(existing ? 'Incidencia actualizada' : dates.length === 1 ? 'Fecha añadida al calendario' : dates.length + ' fechas añadidas al calendario');
       },
       onDelete: existing ? () => {

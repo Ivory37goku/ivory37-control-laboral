@@ -1,0 +1,13 @@
+# Comprobaciones equivalentes a .github/workflows/quality.yml (job "javascript").
+stages: [test]
+
+calidad:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.56.1-noble
+  variables:
+    TZ: Europe/Madrid
+    ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  script:
+    - npm run check
+    - npm ci
+    - npm run test:browser

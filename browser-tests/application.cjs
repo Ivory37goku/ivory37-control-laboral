@@ -271,3 +271,53 @@ test('manual calculation and overtime use the dated Canary shift', async (t) => 
   await page.locator('#modal-save').click();
   await page.locator('#modal').waitFor({ state: 'hidden' });
 });
+
+test('saves and edits vacations around existing holidays', async (t) => {
+  const { page, url } = await openApp(t);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(({ key }) => {
+    if (!localStorage.getItem(key + '_test_loaded')) {
+      localStorage.setItem(key, JSON.stringify({
+        jornadas: [],
+        ausencias: [{ id: 'festivo', fecha: '2026-12-08', tipo: 'festivo', concepto: 'Inmaculada' }],
+        ajustes: [{ clave: 'auto_fichaje', valor: '0' }]
+      }));
+      localStorage.setItem(key + '_test_loaded', '1');
+    }
+  }, { key });
+  await page.goto(url + '/#jornadas');
+  await page.waitForFunction(key => window.IVORY37AppReady && window.IVORY37Storage.getItem(key), key);
+  const rows = () => page.evaluate(key => JSON.parse(window.IVORY37Storage.getItem(key)).ausencias, key);
+  const save = async (from, to, name) => {
+    await page.locator('#c-desde').fill(from);
+    await page.locator('#c-hasta').fill(to);
+    await page.locator('#c-tipo').selectOption('vacaciones');
+    await page.locator('#c-concepto').fill(name);
+    await page.locator('#modal-save').click();
+  };
+
+  await page.locator('[data-action="new-calendar-entry"]:visible').first().click();
+  await save('2026-12-07', '2026-12-09', 'Puente');
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  let saved = await rows();
+  assert.deepEqual(saved.map(row => [row.fecha, row.tipo]).sort(), [
+    ['2026-12-07', 'vacaciones'], ['2026-12-08', 'festivo'], ['2026-12-09', 'vacaciones']
+  ]);
+  const vacations = saved.filter(row => row.tipo === 'vacaciones');
+  assert.ok(vacations[0].grupo);
+  assert.equal(vacations[0].grupo, vacations[1].grupo);
+
+  await page.locator('#calendar-list .row', { hasText: 'Puente' }).locator('[data-action="edit-calendar"]').first().click();
+  await save('2026-12-07', '2026-12-10', 'Puente largo');
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  saved = await rows();
+  assert.equal(saved.filter(row => row.concepto === 'Puente largo').length, 3);
+  assert.equal(saved.filter(row => row.tipo === 'festivo').length, 1);
+
+  await page.locator('[data-action="new-calendar-entry"]:visible').first().click();
+  await save('2026-12-08', '2026-12-08', 'Solo festivo');
+  await page.getByText('Todas las fechas del periodo ya son festivos.').waitFor();
+  assert.equal((await rows()).length, 4);
+  assert.deepEqual(errors, []);
+});
