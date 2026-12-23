@@ -1,375 +1,150 @@
 <p align="center">
-  <img src="docs/aurora-cover.svg" alt="Control Laboral Aurora, creado por 工V龱尺ㄚ㇌7" width="100%">
+  <img src="docs/aurora-cover.svg" alt="Control Laboral · Aurora" width="100%">
 </p>
 
 <h1 align="center">Control Laboral</h1>
 
-<!-- inicio estable -->
-**[Última versión estable · v3.3.45](https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest)**
-
-[APK](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-android-paralelo.apk) · [EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-windows.exe) · [DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-amd64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-x86_64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-x64.AppImage)
-<!-- fin estable -->
-
-
 <p align="center">
-  Registro de jornadas, horas extra y seguimiento de cobros.<br>
-  <strong>Android · Windows · Linux · Web instalable</strong>
+  <strong>Tu jornada, tus extras y tus cobros en un solo lugar.</strong><br>
+  Android · Windows · Linux · Web instalable
 </p>
 
 <p align="center">
-  <a href="https://ivory37goku.github.io/ivory37-control-laboral/"><img src="https://img.shields.io/badge/ABRIR_LA_APP-152824?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=b5eed8" alt="Abrir la aplicación web"></a>
-  <a href="#instalacion"><img src="https://img.shields.io/badge/INSTALACI%C3%93N-152824?style=for-the-badge&amp;logo=files&amp;logoColor=b5eed8" alt="Instalación de Android y Windows"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/NOVEDADES-152824?style=for-the-badge&amp;logo=github&amp;logoColor=b5eed8" alt="Ver el historial de cambios"></a>
+  <a href="https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest"><img src="https://img.shields.io/badge/Descargar-v3.3.45-9bd83f?style=for-the-badge" alt="Descargar Control Laboral 3.3.45"></a>
+  <a href="https://ivory37goku.github.io/ivory37-control-laboral/"><img src="https://img.shields.io/badge/Abrir_app_web-152824?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=b5eed8" alt="Abrir la aplicación web"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Historial_de_cambios-152824?style=for-the-badge&amp;logo=github&amp;logoColor=b5eed8" alt="Consultar cambios"></a>
 </p>
 
 <p align="center">
-  Versión actual <strong>3.3.38</strong>
-  &nbsp;·&nbsp; <a href="LICENSE">Licencia MIT</a>
-  &nbsp;·&nbsp; Creado por <strong>工V龱尺ㄚ㇌7</strong>
-</p>
-
----
-
-Control Laboral reúne el tiempo trabajado y el seguimiento económico en un panel personal. Ficha tu jornada, consulta las horas extra de cada mes y contrasta su valor con el pago recibido. El diseño **Aurora** combina tarjetas de vidrio verde menta con una vista adaptada a móvil y escritorio.
-
-<table>
-  <tr>
-    <th align="left" width="33%">Jornada al día</th>
-    <th align="left" width="33%">Cobros a la vista</th>
-    <th align="left" width="33%">Datos contigo</th>
-  </tr>
-  <tr>
-    <td>Entrada, salida, pausas y turnos nocturnos desde un mismo registro.</td>
-    <td>Horas extra, tarifas y pagos organizados por mes.</td>
-    <td>Guardado local, copias JSON y sincronización opcional entre dispositivos.</td>
-  </tr>
-</table>
-
-<p align="center">
+  <a href="#descargas">Descargas</a> ·
   <a href="#novedades">Novedades</a> ·
-  <a href="#capturas">Capturas</a> ·
   <a href="#funciones">Funciones</a> ·
-  <a href="#instalacion">Instalación</a> ·
-  <a href="#primeros-pasos">Primeros pasos</a> ·
-  <a href="#datos">Tus datos</a> ·
-  <a href="#seguridad">Seguridad y pruebas</a> ·
-  <a href="#desarrollo">Desarrollo</a> ·
-  <a href="#creditos">Créditos</a>
+  <a href="#empezar">Empezar</a> ·
+  <a href="#datos-y-privacidad">Datos y privacidad</a> ·
+  <a href="#desarrollo">Desarrollo</a>
 </p>
-
-[Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-control-laboral) · [Catálogo completo](https://creaciones.widelemon6.chatgpt.site/)
-
-<a id="novedades"></a>
-
-## Control Laboral 3.3.41
-
-La versión 3.3.41 escapa las notas de jornada antes de mostrarlas y conserva las barras de nóminas, extras y viajes bajo la CSP estricta. Android ofrece la edición paralela para instalarla junto a la original. Antes de cambiar de edición, exporta una copia desde Ajustes y comprueba tus jornadas y pagos.
-
-### Cambios de esta versión
-
-- Restaura los gráficos de nóminas, extras y viajes bajo la CSP estricta.
-- Las barras de nóminas, extras y viajes vuelven a mostrarse con estilos compatibles con la CSP estricta.
-- El gráfico semanal, las mini barras y la barra de progreso también usan clases CSS.
-- La suite automatizada cubre la regresión visual.
-
-| Plataforma | Descarga |
-| --- | --- |
-| Android | [APK de la edición paralela](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-android-paralelo.apk) |
-| Windows x64 | [Descargar instalador](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-windows.exe) |
-| Linux x86-64 | [DEB · Ubuntu, Debian y Mint](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-amd64.deb) · [RPM · Fedora](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-x86_64.rpm) · [AppImage · portátil](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-x64.AppImage) |
-| Web / PWA | [Abrir Control Laboral](https://ivory37goku.github.io/ivory37-control-laboral/) |
-
-El APK paralelo convive con la edición original. En iPhone y iPad, abre la web en Safari y usa **Compartir → Añadir a pantalla de inicio**.
-
-<a id="capturas"></a>
-## Así se ve Control Laboral
-
-**Vista de escritorio · Panel Aurora**
-
-<img src="capturas/control.jpg" alt="Panel web de escritorio y datos ficticios de jornadas, extras y cobros" width="100%">
-
-<sub>Demostración con el perfil ficticio Marina Soler. Las capturas muestran la aplicación en ejecución.</sub>
-
-Al iniciar el turno, pulsa **Fichar entrada**. En **Jornadas**, revisa el horario y los descansos. Después contrasta las horas extra con los importes recibidos en **Pagos**.
-
-### Del escritorio al móvil
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="capturas/control-movil.jpg" alt="Jornada de hoy, fichaje e indicadores de cobros en móvil" width="290"><br>
-      <strong>Tu jornada de hoy</strong><br>
-      <sub>Un único bloque para fichar y revisar el turno.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/mobile-cash.jpg" alt="Vista móvil de las horas extra y el dinero pendiente de cada mes" width="290"><br>
-      <strong>Cada mes, en detalle</strong><br>
-      <sub>Horas extra visibles, también cuando quedan 0 € pendientes.</sub>
-    </td>
-  </tr>
-</table>
-
-### Lo trabajado y lo recibido
-
-<img src="docs/extras-mensuales.jpg" alt="Comparativa mensual de horas extra, valor por tarifa, pago recibido y diferencia" width="100%">
-
-En noviembre, el ejemplo muestra **9,00 h extra**, un valor de **177,21 €** a **19,69 €/h** y **120,00 €** recibidos. La comparativa devuelve **13,33 €/h** de media y **57,21 €** de diferencia.
-
-### Un recorrido por la aplicación
-
-<table>
-  <tr>
-    <td width="50%">
-      <a href="capturas/jornadas.jpg"><img src="capturas/jornadas.jpg" alt="Abrir captura del registro de jornadas y calendario" width="100%"></a>
-      <strong>Jornadas y calendario</strong><br>
-      <sub>Horarios, extras, confirmaciones e incidencias.</sub>
-    </td>
-    <td width="50%">
-      <a href="docs/pagos.jpg"><img src="docs/pagos.jpg" alt="Abrir captura de nóminas y pagos de horas extra" width="100%"></a>
-      <strong>Nóminas y pagos</strong><br>
-      <sub>Importes cobrados y pendientes de revisar.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <a href="docs/viajes.jpg"><img src="docs/viajes.jpg" alt="Abrir captura de viajes y dietas" width="100%"></a>
-      <strong>Viajes y dietas</strong><br>
-      <sub>Desplazamientos con fecha, concepto e importe.</sub>
-    </td>
-    <td width="50%">
-      <a href="docs/ajustes.jpg"><img src="docs/ajustes.jpg" alt="Abrir captura de ajustes y perfil" width="100%"></a>
-      <strong>Perfil y ajustes</strong><br>
-      <sub>Tu imagen, horario, tarifas y copias.</sub>
-    </td>
-  </tr>
-</table>
-
-> Todas las jornadas, incidencias, nóminas y viajes de las imágenes son ficticios. Pulsa una captura de la galería para verla a tamaño completo.
 
 ---
 
-<a id="funciones"></a>
+Control Laboral te ayuda a registrar turnos y pausas, revisar horas extra y seguir nóminas, viajes y pagos pendientes. La interfaz Aurora se adapta a móvil y escritorio. Puedes usar la aplicación localmente y sin conexión; la sincronización entre dispositivos es opcional.
+
+## Descargas
+
+La versión estable actual es **3.3.45**. Descarga el instalador correspondiente a tu dispositivo:
+
+| Plataforma | Instalador |
+| --- | --- |
+| Android | [APK paralelo](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-android-paralelo.apk) |
+| Windows x64 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-windows.exe) |
+| Linux · Ubuntu, Debian y Mint | [Paquete DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-amd64.deb) |
+| Linux · Fedora y derivados | [Paquete RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-x86_64.rpm) |
+| Linux · portátil | [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-x64.AppImage) |
+| Web / PWA | [Abrir la app](https://ivory37goku.github.io/ivory37-control-laboral/) |
+
+También puedes consultar [todos los instaladores y sus sumas SHA-256](https://github.com/Ivory37goku/ivory37-control-laboral/releases/tag/v3.3.45) o abrir el [catálogo Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-control-laboral).
+
+El APK publicado es la edición paralela: se instala junto a la edición original y conserva sus propios datos. Para instalarlo, descarga el archivo y autoriza la instalación desde el navegador o gestor de archivos cuando Android lo solicite. En Windows, ejecuta el EXE y sigue el asistente. En iPhone y iPad, abre la web en Safari y elige **Compartir → Añadir a pantalla de inicio**.
+
+## Novedades
+
+La versión **3.3.45** mejora la lectura y el manejo diario:
+
+- El resumen incorpora un anillo de progreso, un contador que se actualiza mientras trabajas y el registro de las últimas ocho semanas.
+- La vista de jornadas presenta el calendario mensual por colores; los filtros y ajustes se pliegan para dar más espacio al contenido en móvil.
+- Los viajes ocupan menos espacio y las acciones para eliminar quedan dentro de un menú.
+- Las horas se muestran en formato fácil de leer, como **7 h 30 min**; los cálculos y los informes mantienen los valores decimales.
+- El cierre mensual se presenta como un recibo, y «Cobrado» indica la parte ya recibida.
+- Mejoras de tipografía, avisos y foco al abrir formularios.
+
+En Android, **Ajustes → Privacidad y recordatorios** muestra por separado si los recordatorios están activados, el permiso de notificaciones y la precisión del horario. Android puede aplazar alarmas por ahorro de batería; la precisión al minuto depende del dispositivo.
+
 ## Funciones
 
-| Área | Herramientas disponibles |
-| --- | --- |
-| **Panel Aurora** | Jornada de hoy, un único bloque de entrada/salida y revisión, indicadores de cobro, actividad semanal y flujo de caja mensual. |
-| **Jornadas** | Entrada y salida, registro manual, turnos nocturnos, pausas no computables, filtros y confirmación de jornadas provisionales. |
-| **Horas extra** | Horas confirmadas por mes, valor según tarifa histórica, pago real anotado, importe medio recibido por hora y diferencia. |
-| **Nóminas** | Propuestas mensuales calculadas a partir de las jornadas, edición de importes y confirmación de cobros. |
-| **Viajes y dietas** | Concepto, fecha, importe y seguimiento de los desplazamientos pendientes o cobrados. |
-| **Calendario** | Anotaciones de descansos, vacaciones, bajas, festivos y otras incidencias. |
-| **Informes** | Consulta por período, exportación CSV e impresión o guardado en PDF. |
-| **Copias y recuperación** | Exportación e importación JSON y recuperación de la copia interna disponible. |
-| **Sincronización** | Cuenta opcional para compartir registros entre instalaciones y revisar cambios incompatibles. |
-| **Personalización** | Perfil, imagen, logotipo, color, horario habitual y tarifas. |
+- **Jornadas y fichaje:** registra entrada, salida, pausas, turnos nocturnos, incidencias y jornadas provisionales o confirmadas.
+- **Horas y tarifas:** calcula horas normales y extra, admite tarifas con vigencia por fecha y conserva los valores de jornadas ya registradas.
+- **Calendario:** consulta turnos, vacaciones, festivos e incidencias.
+- **Nóminas y cobros:** organiza pagos, extras y viajes; revisa importes cobrados y pendientes por periodo.
+- **Viajes y dietas:** guarda fechas, conceptos e importes y marca su estado de cobro.
+- **Informes:** consulta y exporta información de jornadas y pagos.
+- **Copias de seguridad:** exporta o restaura registros mediante archivos JSON; puedes exportar registros a CSV.
+- **Sincronización privada opcional:** usa una cuenta para mantener registros en varios dispositivos.
+- **Uso sin conexión:** la app instalada y la PWA con recursos en caché permiten trabajar sin conexión; el acceso a la nube requiere Internet.
 
+## Empezar
 
----
+1. Abre Control Laboral y completa tu perfil y horario en **Ajustes**.
+2. Configura la tarifa normal y las tarifas de horas extra que necesites.
+3. Registra el turno con el fichaje o añádelo manualmente desde **Jornadas**.
+4. Revisa las horas, los viajes y los pagos en el resumen y las secciones correspondientes.
+5. Exporta una copia desde **Ajustes → Datos y copias**. Hazlo antes de cambiar de dispositivo o reinstalar.
 
-<a id="instalacion"></a>
-## Instalación y actualizaciones
+### Actualizar
 
-### Android
+- **Android:** la actualización directa requiere que el APK conserve la misma firma que la app instalada. Si Android indica que no se puede actualizar, exporta una copia y no desinstales la app hasta confirmar cómo conservar tus datos.
+- **Windows:** ejecuta el nuevo instalador sobre la instalación existente.
+- **Web / PWA:** abre la aplicación y sigue el aviso de actualización cuando aparezca.
 
-Descarga el [APK · v3.3.45](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-android-paralelo.apk). Android puede pedir permiso de instalación al abrirlo desde el navegador o el gestor de archivos.
+## Datos y privacidad
 
-Para actualizar, instala la APK nueva sobre la aplicación existente **con la misma firma**. La interfaz está incluida en el paquete y puede abrirse sin conexión. La actualización del diseño y de las funciones requiere una APK nueva.
+Los registros se guardan en el dispositivo. Si activas la cuenta de sincronización, la aplicación también intercambia datos con el servicio privado de nube. La cuenta y la sincronización no son necesarias para el uso local.
 
-Requisitos y compilación en la [guía de Android](android-app/README.md).
+Las copias JSON contienen datos personales y **no están cifradas**. Guárdalas en un lugar protegido y evita compartirlas. El PIN de la aplicación bloquea la pantalla, pero no cifra por sí mismo los datos del dispositivo. Protege el móvil o el PC con el bloqueo y cifrado del sistema operativo. Borrar los datos del navegador o desinstalar puede eliminar información local; conserva una copia antes.
 
-### Windows
+En Android, los recordatorios usan alarmas del sistema. El ahorro de batería puede retrasarlas; forzar la detención desde Ajustes puede impedir que se ejecuten hasta volver a abrir la aplicación.
 
-Ejecuta **Control Laboral Setup … .exe** y sigue el asistente. El instalador permite elegir la ubicación y crear accesos directos.
+## Capturas
 
-Para actualizar, ejecuta el Setup nuevo sobre la instalación existente. Windows conserva el perfil en `%APPDATA%\IVORY37 Control Laboral`. La aplicación incluye sus archivos y puede arrancar sin conexión.
+Las imágenes del repositorio muestran la interfaz con datos de demostración:
 
-Instrucciones en la [guía de Windows](desktop/README.md).
+<p align="center"><img src="capturas/control.jpg" alt="Panel Aurora de Control Laboral en escritorio" width="100%"></p>
 
-### Web y PWA
+<p align="center">
+  <img src="capturas/control-movil.jpg" alt="Vista móvil de fichaje y resumen" width="31%">
+  <img src="capturas/jornadas.jpg" alt="Jornadas y calendario" width="31%">
+  <img src="docs/pagos.jpg" alt="Nóminas y pagos" width="31%">
+</p>
 
-Abre [Control Laboral en el navegador](https://ivory37goku.github.io/ivory37-control-laboral/). En un navegador compatible, usa **Instalar app**. En iPhone o iPad, utiliza **Compartir → Añadir a pantalla de inicio**.
+## Desarrollo
 
-Después de la primera carga, la PWA dispone de caché para abrir sin conexión. Si detecta una versión posterior, ofrece un aviso para aplicarla.
-
-> La versión de la web depende de la entrega publicada. Las instrucciones para generar APK y EXE están en [Desarrollo](#desarrollo).
-
-<a id="primeros-pasos"></a>
-## Primeros pasos
-
-1. **Configura tu perfil.** Indica tu nombre y, si quieres, una imagen o un logotipo desde Ajustes.
-2. **Revisa el horario y las tarifas.** Establece las horas normales diarias, el precio de cada hora y la pausa no computable.
-3. **Registra tu jornada.** Ficha desde el panel o añade el turno manualmente. En el formulario puedes calcular las horas a partir de la entrada, la salida y la pausa.
-4. **Revisa los cobros.** Confirma las nóminas recibidas y marca las extras y los viajes cobrados.
-5. **Compara el pago de extras.** Anota el total recibido por mes para contrastarlo con las horas y las tarifas registradas.
-6. **Guarda una copia.** Exporta un JSON desde **Ajustes → Datos y copias**. Si deseas sincronizar dispositivos, inicia sesión con la misma cuenta en cada instalación.
-
-<a id="horas-e-importes"></a>
-## Cómo interpretar las horas y los importes
-
-| Concepto | Qué representa |
-| --- | --- |
-| **Jornada confirmada** | Registro incluido en los cálculos de horas e importes correspondientes. |
-| **Jornada provisional** | Registro pendiente de confirmar, excluido de los cálculos que requieren confirmación. |
-| **Pausa no computable** | Minutos descontados al calcular las horas desde el fichaje. |
-| **Valor de extras** | Horas extra confirmadas valoradas con la tarifa aplicable a la fecha de cada jornada. |
-| **Recibido real** | Importe que anotas para comparar el pago de las extras del mes. |
-| **Recibido por hora** | Pago real anotado dividido entre todas las horas extra confirmadas del mes. |
-| **Pendiente de cobro** | Importe calculado según los estados de nóminas, extras y viajes. |
-
-Anotar el pago real en la comparativa mensual sirve para revisar la diferencia con la tarifa. Para actualizar el pendiente, utiliza también las marcas de cobro de las jornadas y los pagos.
-
-Las incidencias del calendario se guardan como anotaciones. Las nóminas propuestas se calculan a partir de las jornadas y tarifas de la aplicación. Los registros confirmados o editados a mano conservan sus importes.
-
-<a id="datos"></a>
-## Datos, copias y sincronización
-
-**Guardado local.** Cada instalación mantiene sus registros en el dispositivo. El inicio de sesión activa la sincronización opcional mediante Cloudflare D1.
-
-**Trabajo sin conexión.** Puedes trabajar con los archivos instalados o la caché disponible. La autenticación y el intercambio de datos entre dispositivos requieren conexión.
-
-**Cambios entre dispositivos.** Las versiones incompatibles pueden requerir revisión. Si un registro cambia mientras editas su formulario, la aplicación comprueba los campos al guardar y avisa cuando necesita que revises la última versión.
-
-**Copias de seguridad.** Las importaciones validan las colecciones y limitan el conjunto a 50.000 registros. Una restauración guardada actualiza también la copia de recuperación nativa. Exporta JSON periódicamente y antes de cambiar de dispositivo. La copia interna disponible permite recuperar un estado anterior. Borrar el almacenamiento del navegador o desinstalar la aplicación puede eliminar los datos locales.
-
-**Pagos históricos.** Cuando existen varios pagos confirmados o editados manualmente para un mismo mes, se conservan para que puedas revisar su contenido.
-
-<a id="seguridad"></a>
-## Seguridad, con resultados verificables
-
-La cuenta de sincronización es opcional. La aplicación también puede usarse en local. Para usar la nube, solicita un código por correo y configura una contraseña. Puedes usar esa misma cuenta en Gestión Clientes.
-
-<img src="docs/nube.jpg" alt="Pantalla de Ajustes: sincronización opcional, requisitos de contraseña para nuevas cuentas y herramientas de copia y recuperación; sin credenciales ni sesión real" width="100%">
-
-<sub>Captura de demostración sin iniciar sesión. No se muestran correos, contraseñas ni tokens de personas.</sub>
-
-| Protección | Estado comprobado |
-| --- | --- |
-| **Nuevas contraseñas** | Mínimo de 12 caracteres, con mayúsculas, minúsculas, números y símbolos; aplicado en el servidor y reflejado en el formulario. Las cuentas existentes usan su contraseña actual para entrar. |
-| **Cuenta y correo** | Verificación por código de correo y revocación de sesiones al restablecer la contraseña. |
-| **Acceso a los datos** | El Worker identifica al propietario de cada solicitud con su sesión y limita las lecturas y escrituras al usuario autenticado. |
-| **Sesiones y recuperación** | Las copias nativas excluyen tokens; se comprueba la cuenta antes y después de las peticiones y se descartan respuestas de sesión antiguas. |
-| **Interfaz y permisos** | CSP restrictiva. Windows deniega cámara, micrófono, ubicación y otros permisos no utilizados; conserva avisos locales. |
-| **Dependencias npm** | Cero avisos conocidos en la auditoría completa de la 3.3.17, incluidas las dependencias de compilación. |
-| **APK de producción** | Depuración desactivada. La edición paralela tiene su propio paquete y certificado. |
-
-**Qué se ha probado.** Además de las pruebas automáticas, se recorrieron fichaje, edición, viajes, las cinco pantallas, notas HTML y restauración en Electron y una APK aislada de auditoría. Esto no sustituye la verificación en un teléfono físico ni pruebas completas con cuentas reales del servicio Auth.
-
-<details>
-<summary><strong>Límites y configuración adicional</strong></summary>
-
-- CAPTCHA y MFA de la cuenta administradora **no están activados**. Requieren integración o configuración adicional; no se presentan como protecciones ya disponibles.
-- El instalador Windows no tiene certificado de editor.
-- Las sesiones persistentes y los backups de datos personales necesitan un dispositivo protegido. Las copias JSON no están cifradas.
-- La auditoría npm no incluye por sí sola AndroidX ni el WebView del sistema. Cero avisos conocidos no significa ausencia garantizada de vulnerabilidades.
-
-</details>
-
-Consulta el [informe de seguridad gratuita de la 3.3.17](docs/SECURITY-FREE-3.3.17.md), la [auditoría funcional y de seguridad](docs/AUDIT-3.3.16.md) y la [guía de comprobaciones](docs/QUALITY-CHECKLIST.md).
-
-### Formularios con el mismo acabado
-
-Campos más legibles y acciones de guardar o cancelar visibles al desplazarse. Ejemplo real con una jornada ficticia.
-
-<img src="docs/formulario-jornada.jpg" alt="Formulario Aurora con jornada ficticia de ocho horas normales y tres horas extra" width="100%">
-
-<a id="desarrollo"></a>
-## Desarrollo y compilación
-
-La interfaz está escrita en HTML, CSS y JavaScript. Android utiliza WebView y Windows utiliza Electron. La sincronización opcional usa el Worker compartido de Cloudflare D1.
-
-### Preparar el proyecto
-
-Desde la raíz del repositorio, con Node.js y npm instalados, ejecuta lo siguiente. La comprobación de GitHub Actions utiliza Node.js 22.
+**Requisitos:** Node.js y npm para las herramientas web y Windows. Android se compila con JDK 17 y Android SDK Platform 36.
 
 ```bash
 npm ci
 npm run check
 ```
 
-### Ejecutar la web local
-
-Con Python instalado, inicia el servidor y abre `http://localhost:8080`.
-
-```bash
-python -m http.server 8080
-```
-
-### Ejecutar y empaquetar Windows
-
-Ejecuta la aplicación en desarrollo con este comando.
+Para abrir la aplicación de escritorio en desarrollo:
 
 ```bash
 npm start
 ```
 
-Genera el instalador desde Windows.
+Para compilar el instalador Windows, ejecuta en Windows:
 
 ```powershell
 npm run dist:win:setup
 ```
 
-El Setup queda en `desktop-dist/`.
-
-### Compilar Android
-
-El proyecto utiliza JDK 17 y Android SDK Platform 36. En PowerShell, desde la raíz, ejecuta lo siguiente.
+Para compilar Android desde PowerShell:
 
 ```powershell
 cd android-app
 .\gradlew.bat assembleRelease
 ```
 
-El resultado queda en `android-app/app/build/outputs/apk/release/app-release.apk`. Esta configuración desactiva la depuración y conserva la firma heredada para actualizar las instalaciones anteriores. Los requisitos para una firma de producción se explican en la [guía de Android](android-app/README.md).
+Las guías de plataforma están en [Android](android-app/README.md) y [Windows](desktop/README.md). El proyecto incluye pruebas automáticas con `npm test` y pruebas de interfaz y fiabilidad documentadas en `docs/`.
 
-### Comprobaciones
-
-`npm run check` valida la sintaxis y ejecuta las **92 pruebas** de horas, tarifas, calendario, copias, exportación, sincronización simulada, sesiones y regresiones de guardado y nóminas. La [auditoría de seguimiento 3.3.19](docs/AUDIT-3.3.19.md) detalla las correcciones de importes, PDF y avisos nativos, conservación de jornadas, UUID y caché de tarifas, además de los pendientes.
-
-`npm run test:reliability` prueba migración, aborto de transacciones, concurrencia entre ventanas, almacenamiento de 7 MB con reinicio y PIN. El recorrido de interfaz está en `scripts/qa-ui.cjs` y se ejecuta con `npm run test:ui`; la prueba RLS transaccional, en `supabase/tests/rls-isolation.sql`. El paquete Android de auditoría usa un identificador separado para mantener aislados los datos de prueba. `npm run sync:android` copia los recursos web; Gradle también lo ejecuta antes de compilar.
-
-Las capturas se regeneran con `electron scripts/capture-readme.cjs`: el script usa un perfil temporal y un conjunto ficticio de jornadas, viajes y pagos.
-
-La revisión visual y las pruebas de instalación se describen en la [guía de calidad](docs/QUALITY-CHECKLIST.md). Las capturas ilustran el uso de la aplicación con datos ficticios.
-
-### Organización del código
-
-| Ruta | Responsabilidad |
-| --- | --- |
-| `index.html` | Interfaz, componentes y estilos. |
-| `app.js` | Jornadas, panel, pagos y ajustes. |
-| `work-hours.js`, `rates.js`, `overtime-tools.js` | Duración de turnos, tarifas y resumen de extras. |
-| `calendar.js`, `reports.js`, `backup-tools.js` | Calendario, informes y copias. |
-| `theme-tools.js` | Personalización de color. |
-| `d1-sync.js`, `cloud-config.js` | Sincronización privada y configuración del Worker. |
-| `pwa.js`, `sw.js` | Instalación, caché y actualización de la PWA. |
-| `android-app/`, `desktop/` | Aplicaciones Android y Windows. |
-| `tests/`, `docs/` | Pruebas, documentación y capturas. |
-
-<a id="documentacion"></a>
 ## Documentación y soporte
 
-- [Historial de versiones y cambios](CHANGELOG.md)
-- [Compilación y uso en Android](android-app/README.md)
-- [Compilación y uso en Windows](desktop/README.md)
-- [Worker compartido de Cloudflare](https://github.com/Ivory37goku/gestion-clientes/tree/main/cloudflare)
-- [Seguridad 3.3.17 y configuración gratuita](docs/SECURITY-FREE-3.3.17.md)
-- [Auditoría 3.3.16: funcionamiento, seguridad y pruebas reales](docs/AUDIT-3.3.16.md)
-- [Auditoría y comprobaciones de calidad](docs/QUALITY-CHECKLIST.md)
-- [Comunicar un fallo en GitHub](https://github.com/Ivory37goku/ivory37-control-laboral/issues)
+- [Historial de cambios](CHANGELOG.md)
+- [Guía de Android](android-app/README.md)
+- [Guía de Windows](desktop/README.md)
+- [Documentación de calidad](docs/QUALITY-CHECKLIST.md)
+- [Catálogo de descargas](https://creaciones.widelemon6.chatgpt.site/)
+- [Informar de un problema](https://github.com/Ivory37goku/ivory37-control-laboral/issues)
 
-Para comunicar un fallo, indica la versión de Control Laboral, la plataforma y los pasos necesarios para reproducirlo. Utiliza ejemplos ficticios u oculta los datos personales de las capturas.
+Al comunicar un fallo, indica **3.3.45**, el dispositivo y los pasos para reproducirlo. Oculta datos personales en capturas o archivos de ejemplo.
 
-<a id="creditos"></a>
 ## Créditos y licencia
 
-**Creador de Control Laboral · 工V龱尺ㄚ㇌7**
-
-Cuenta del proyecto en GitHub · [Ivory37goku](https://github.com/Ivory37goku).
-
-Distribuido bajo la [licencia MIT](LICENSE), con la atribución de copyright de Ivory37goku. Electron y los demás componentes de terceros conservan sus licencias correspondientes.
-
-<p align="center">
-  <strong>Control Laboral</strong><br>
-  Creado por <strong>工V龱尺ㄚ㇌7</strong>
-</p>
+Creado por **工V龱尺ㄚ㇌7** · [GitHub](https://github.com/Ivory37goku). Distribuido bajo [licencia MIT](LICENSE). Los componentes de terceros conservan sus licencias correspondientes.
