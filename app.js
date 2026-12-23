@@ -1827,7 +1827,7 @@
     $('#modal-title').textContent = options.title || ''; $('#modal-body').innerHTML = options.body || '';
     const save = $('#modal-save'); save.textContent = options.saveText || 'Guardar'; save.className = 'btn ' + (options.danger ? 'danger' : 'primary'); save.hidden = Boolean(options.hideSave);
     $('#modal-delete').hidden = !modalDelete; $('#modal').hidden = false; document.body.style.overflow = 'hidden';
-    setTimeout(() => { const first = $('#modal-body input:not([type="hidden"]), #modal-body select, #modal-body textarea, #modal-save:not([hidden])') || $('.modal-panel'); if (first) first.focus(); }, 40);
+    setTimeout(() => { const first = $('#modal-body input:not([type="hidden"]), #modal-body select, #modal-body textarea, #modal-save:not([hidden])') || $('.modal-panel'); if (first && !$('#modal-body').contains(document.activeElement)) first.focus(); }, 40);
   }
 
   function closeModal() { $('#modal').hidden = true; document.body.style.overflow = ''; modalSave = null; modalDelete = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
