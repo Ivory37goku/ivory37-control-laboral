@@ -187,6 +187,8 @@ test('shows a weekly overnight shift, applies an overtime rule and records a mon
 
 test('reuses a mileage route, warns on a duplicate and includes the trip in its project', async t => {
   const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  // Los gastos de esta prueba pertenecen al mismo mes, sin fichajes implícitos.
+  await page.clock.setFixedTime(new Date('2026-03-10T11:00:00Z'));
   await page.goto(url + '/#viajes');
   await page.waitForFunction(() => window.IVORY37AppReady);
   await page.locator('[data-action="new-trip"]:visible').first().click();
