@@ -1,0 +1,33 @@
+# Uso único: descarga las versiones de GitLab sin cuenta y comprueba sus huellas.
+name: Comprobar descargas de GitLab
+on:
+  push:
+    branches: [claude/copiar-versiones]
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [ivory37-control-laboral, gestion-clientes, ivory37-iptv, ivory37-terminal]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          m=.github/copia/${{ matrix.app }}.json
+          tag=$(jq -r '.versiones[0].tag' $m)
+          base=https://gitlab.com/Ivory37goku/${{ matrix.app }}/-/releases/$tag/downloads
+          curl -fsS "https://gitlab.com/api/v4/projects/Ivory37goku%2F${{ matrix.app }}/releases" | jq -r '.[]|"\(.name) · \(.tag_name) · \(.released_at) · \(.assets.links|length) archivos"'
+          jq -r '.versiones[0].archivos[]|"\(.sha256)  \(.nombre)"' $m > esperado
+          curl -fsSL -o publicado "$base/SHA256SUMS"
+          diff esperado publicado
+          while read -r _ nombre; do curl -fsSL -o "$nombre" "$base/$nombre"; done < esperado
+          sha256sum -c esperado
+          echo "== cabeceras CORS"
+          curl -sSI -H 'Origin: https://ivory37goku.github.io' "https://gitlab.com/api/v4/projects/Ivory37goku%2F${{ matrix.app }}/releases" | grep -iE '^HTTP|access-control-allow-origin|ratelimit-limit'
+      - if: matrix.app == 'gestion-clientes'
+        run: for p in PY creaciones super-saiyan; do curl -s -o /dev/null -w "$p %{http_code}\n" "https://gitlab.com/api/v4/projects/Ivory37goku%2F$p"; done
