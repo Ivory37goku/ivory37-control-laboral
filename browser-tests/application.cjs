@@ -236,6 +236,7 @@ test('manual calculation and overtime use the dated Canary shift', async (t) => 
     }));
   }, key);
   await page.goto(url);
+  await page.waitForFunction(() => window.IVORY37AppReady);
   await page.locator('#hero-manual-action').click();
   await page.locator('#f-fecha').fill('2026-03-29');
   await page.locator('#f-entrada').fill('00:00');

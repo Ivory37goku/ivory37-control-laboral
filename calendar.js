@@ -1,6 +1,13 @@
 /* Normalización y reglas de fechas de calendario. */
 (function () {
   'use strict';
+  const pad = (n) => String(n).padStart(2, '0');
+  function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseKey(key) { const parts = String(key).split('-').map(Number); const d = new Date(0); d.setHours(0, 0, 0, 0); d.setFullYear(parts[0], (parts[1] || 1) - 1, parts[2] || 1); return d; }
+  function monthKey(date) { return dateKey(date).slice(0, 7); }
+  function addDays(date, days) { const d = new Date(date); d.setDate(d.getDate() + days); return d; }
+  function isDateKey(value) { const v = String(value == null ? '' : value); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m) return false; const d = parseKey(v); return d.getFullYear() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[3]); }
+
   var TYPES = ['descanso', 'vacaciones', 'baja', 'festivo', 'otro'];
   var LABELS = { descanso: 'Descanso', vacaciones: 'Vacaciones', baja: 'Baja', festivo: 'Festivo', otro: 'Otra incidencia' };
 
@@ -36,5 +43,5 @@
   function hasDate(rows, date) { return (rows || []).some(function (item) { return item.fecha === date; }); }
   function label(type) { return LABELS[type] || 'Incidencia'; }
 
-  window.IVORY37Calendar = Object.freeze({ types: TYPES.slice(), normalize: normalize, datesInRange: datesInRange, hasDate: hasDate, label: label });
+  window.IVORY37Calendar = Object.freeze({ dateKey, parseKey, monthKey, addDays, isDateKey, types: TYPES.slice(), normalize: normalize, datesInRange: datesInRange, hasDate: hasDate, label: label });
 })();

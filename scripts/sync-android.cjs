@@ -14,6 +14,7 @@ for (const file of files) {
     if (!fs.existsSync(target) || !fs.readFileSync(source).equals(fs.readFileSync(target))) mismatches.push(file);
     continue;
   }
+  if (fs.existsSync(target) && fs.readFileSync(source).equals(fs.readFileSync(target))) continue;
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.copyFileSync(source, target);
 }
