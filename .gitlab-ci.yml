@@ -1,7 +1,6 @@
 # Pipeline de GitLab para Control Laboral.
-# Equivale a los workflows de GitHub que SÍ caben en runners Linux:
-#   quality.yml (tests) + compilación Linux + APK de Android.
-# Windows NO se compila aquí: GitLab.com gratis solo ofrece runners Linux.
+# Tests (quality.yml) + instaladores de Linux y Windows + APK de Android.
+# Cada subida a una rama lanza el pipeline y consume minutos de CI.
 stages: [test, build, release]
 
 default:
@@ -41,7 +40,56 @@ linux:
       - desktop-dist/*.rpm
     expire_in: 1 week
 
-# APK de Android. Sin firma por defecto (assembleDebug).
+# Instalador de Windows, con prueba de instalación, arranque y desinstalación
+# (como el job windows de publish-release.yml). Runner alojado en beta.
+windows:
+  stage: build
+  tags: [saas-windows-medium-amd64]
+  timeout: 40m
+  variables:
+    NODE_VERSION: "22.20.0"
+    NODE_SHA256: "bb819d6eb8f5bfda294bbc83a7e4ec6539da67c4233d54b0d655b9248b15e29d"
+  script:
+    - $ErrorActionPreference = "Stop"
+    - $ProgressPreference = "SilentlyContinue"
+    - $node = "node-v$env:NODE_VERSION-win-x64"
+    - Invoke-WebRequest -UseBasicParsing "https://nodejs.org/dist/v$env:NODE_VERSION/$node.zip" -OutFile "$env:TEMP\node.zip"
+    - if ((Get-FileHash "$env:TEMP\node.zip" -Algorithm SHA256).Hash -ne $env:NODE_SHA256) { throw "La descarga de Node no coincide" }
+    - Expand-Archive "$env:TEMP\node.zip" -DestinationPath "$env:TEMP\node" -Force
+    - $env:PATH = "$env:TEMP\node\$node;$env:PATH"
+    - npm ci
+    - npm run dist:win:setup -- --publish never
+    - |
+      $installer = @(Get-ChildItem desktop-dist -File -Filter "*.exe")
+      if ($installer.Count -ne 1) { throw "Se esperaba un instalador NSIS" }
+      $installPath = Join-Path $env:TEMP "ivory37-release"
+      $install = Start-Process -FilePath $installer[0].FullName -ArgumentList "/S /D=$installPath" -Wait -PassThru
+      if ($install.ExitCode -ne 0) { throw "El instalador devolvio $($install.ExitCode)" }
+      $appPath = Join-Path $installPath "Control Laboral.exe"
+      if (!(Test-Path $appPath -PathType Leaf)) { throw "No se encontro la app instalada" }
+      $app = Start-Process -FilePath $appPath -PassThru
+      try {
+        $deadline = (Get-Date).AddSeconds(45)
+        do {
+          Start-Sleep -Seconds 1
+          $app.Refresh()
+          if ($app.HasExited) { throw "La app se cerro antes de mostrar la ventana" }
+          if ($app.MainWindowTitle -like "*Control Laboral*") { break }
+        } while ((Get-Date) -lt $deadline)
+        if ($app.MainWindowTitle -notlike "*Control Laboral*") { throw "No se abrio la ventana" }
+      } finally {
+        if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
+      }
+      $uninstaller = @(Get-ChildItem $installPath -File -Filter "Uninstall*.exe")
+      if ($uninstaller.Count -ne 1) { throw "No se encontro el desinstalador" }
+      $uninstall = Start-Process -FilePath $uninstaller[0].FullName -ArgumentList "/S" -Wait -PassThru
+      if ($uninstall.ExitCode -ne 0 -or (Test-Path $appPath)) { throw "No se completo la desinstalacion" }
+  artifacts:
+    paths:
+      - desktop-dist/*.exe
+    expire_in: 1 week
+
+# APK de Android. Firma de depuración (assembleDebug), no la de producción.
 # Para el APK firmado hacen falta las variables ANDROID_KEYSTORE_BASE64 y
 # ANDROID_KEYSTORE_PASSWORD en Ajustes > CI/CD > Variables (enmascaradas).
 android:
@@ -52,7 +100,8 @@ android:
     - apt-get install -y --no-install-recommends nodejs npm >/dev/null
   script:
     - npm run check:android
-    - cd android-app && ./gradlew --no-daemon assembleDebug
+    # gradlew no tiene permiso de ejecución en el repositorio.
+    - cd android-app && bash ./gradlew --no-daemon assembleDebug
   artifacts:
     paths:
       - android-app/app/build/outputs/apk/debug/*.apk
