@@ -321,3 +321,17 @@ test('saves and edits vacations around existing holidays', async (t) => {
   assert.equal((await rows()).length, 4);
   assert.deepEqual(errors, []);
 });
+
+test('opening a form does not steal focus from a field already in use', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  await page.goto(url + '/#viajes');
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  const focused = await page.evaluate(async () => {
+    const button = [...document.querySelectorAll('[data-action="new-trip"]')].find(item => item.offsetParent);
+    button.click();
+    document.querySelector('#trip-km').focus();
+    await new Promise(resolve => setTimeout(resolve, 150));
+    return document.activeElement.id;
+  });
+  assert.equal(focused, 'trip-km');
+});
