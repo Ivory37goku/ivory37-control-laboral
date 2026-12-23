@@ -1,6 +1,7 @@
 # Pipeline de GitLab para Control Laboral.
 # Tests (quality.yml) + instaladores de Linux y Windows + APK de Android.
 # Cada subida a una rama lanza el pipeline y consume minutos de CI.
+# Solo una etiqueta vX.Y.Z firma el APK y publica la versión.
 stages: [test, build, release]
 
 default:
@@ -8,6 +9,8 @@ default:
 
 variables:
   ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  # "paralelo" (la edición que se publica ahora) o "estable".
+  ANDROID_EDICION: paralelo
 
 # Tests y comprobaciones de calidad (como quality.yml).
 calidad:
@@ -84,20 +87,25 @@ windows:
       if ($uninstaller.Count -ne 1) { throw "No se encontro el desinstalador" }
       $uninstall = Start-Process -FilePath $uninstaller[0].FullName -ArgumentList "/S" -Wait -PassThru
       if ($uninstall.ExitCode -ne 0 -or (Test-Path $appPath)) { throw "No se completo la desinstalacion" }
+    - $version = node -p "require('./package.json').version"
+    - Move-Item $installer[0].FullName "desktop-dist/control-laboral-$version-windows.exe"
   artifacts:
     paths:
       - desktop-dist/*.exe
     expire_in: 1 week
 
-# APK de Android. Firma de depuración (assembleDebug), no la de producción.
-# Para el APK firmado hacen falta las variables ANDROID_KEYSTORE_BASE64 y
-# ANDROID_KEYSTORE_PASSWORD en Ajustes > CI/CD > Variables (enmascaradas).
-android:
+.android:
   stage: build
   image: ghcr.io/cirruslabs/android-sdk:36
   before_script:
     - apt-get update -qq
     - apt-get install -y --no-install-recommends nodejs npm >/dev/null
+
+# En las ramas: APK de depuración, sin claves.
+android:
+  extends: .android
+  rules:
+    - if: $CI_COMMIT_BRANCH
   script:
     - npm run check:android
     # gradlew no tiene permiso de ejecución en el repositorio.
@@ -107,16 +115,43 @@ android:
       - android-app/app/build/outputs/apk/debug/*.apk
     expire_in: 1 week
 
-# Crea la Release en GitLab al subir una etiqueta vX.Y.Z.
-# De momento solo registra la versión; adjuntar los binarios como assets
-# es un paso posterior (subida al Package Registry).
-release:
-  stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
-  rules:
+# Con etiqueta: APK de producción. Necesita ANDROID_KEYSTORE_BASE64 y
+# ANDROID_KEYSTORE_PASSWORD en Ajustes > CI/CD > Variables (protegidas y ocultas).
+android-firmado:
+  extends: .android
+  rules: &solo-version
     - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
   script:
-    - echo "Publicando $CI_COMMIT_TAG"
-  release:
-    tag_name: $CI_COMMIT_TAG
-    description: "Control Laboral $CI_COMMIT_TAG"
+    - npm run check:android
+    - bash scripts/gitlab-android.sh verified-apk
+  artifacts:
+    paths:
+      - verified-apk/*.apk
+    expire_in: 1 week
+
+# Comprueba los cinco instaladores como al publicar, pero sin subir nada.
+# El APK de depuración ocupa aquí el lugar del firmado.
+ensayo:
+  stage: release
+  image: node:22-bookworm
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^claude\/publicar/
+  needs: [calidad, linux, windows, android]
+  script:
+    - version=$(node -p "require('./package.json').version")
+    - sufijo=$([ "$ANDROID_EDICION" = estable ] || echo -paralelo)
+    - cp android-app/app/build/outputs/apk/debug/*.apk "desktop-dist/control-laboral-$version-android$sufijo.apk"
+    - node scripts/gitlab-release.cjs --ensayo desktop-dist
+
+# Sube los instaladores al registro de paquetes y crea la versión en GitLab.
+publicar:
+  stage: release
+  image: node:22-bookworm
+  interruptible: false
+  resource_group: publicar
+  rules: *solo-version
+  needs: [calidad, linux, windows, android-firmado]
+  script:
+    - mkdir instaladores
+    - cp desktop-dist/control-laboral-* verified-apk/*.apk instaladores/
+    - node scripts/gitlab-release.cjs instaladores

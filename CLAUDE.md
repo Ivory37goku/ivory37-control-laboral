@@ -63,4 +63,6 @@ La versión debe coincidir en `package.json`, `package-lock.json` (2 veces), `in
 
 `publish-release.yml` tiene una lista de versiones de la edición paralela de Android (paquete `.preview`, con otro certificado). Si la versión nueva no se añade a esa lista, se compila la edición estable, que no actualiza las instalaciones paralelas.
 
+En GitLab (`.gitlab-ci.yml`) solo publica una etiqueta `vX.Y.Z` igual a la versión de `package.json`: `scripts/gitlab-android.sh` firma el APK y `scripts/gitlab-release.cjs` sube los instaladores y crea la versión. La edición de Android la decide `ANDROID_EDICION` (`paralelo` o `estable`). Las ramas `claude/publicar*` hacen un ensayo sin subir nada. Las claves de firma son variables protegidas, así que las etiquetas `v*` deben estar protegidas.
+
 Los enlaces de descarga del README los actualiza un workflow después de publicar; no los edites a mano.
