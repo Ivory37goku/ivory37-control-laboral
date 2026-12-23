@@ -1,13 +1,71 @@
-# Comprobaciones equivalentes a .github/workflows/quality.yml (job "javascript").
-stages: [test]
+# Pipeline de GitLab para Control Laboral.
+# Equivale a los workflows de GitHub que SÍ caben en runners Linux:
+#   quality.yml (tests) + compilación Linux + APK de Android.
+# Windows NO se compila aquí: GitLab.com gratis solo ofrece runners Linux.
+stages: [test, build, release]
 
+default:
+  interruptible: true
+
+variables:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+
+# Tests y comprobaciones de calidad (como quality.yml).
 calidad:
   stage: test
   image: mcr.microsoft.com/playwright:v1.56.1-noble
   variables:
     TZ: Europe/Madrid
-    ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
   script:
-    - npm run check
     - npm ci
+    - npm run check
     - npm run test:browser
+
+# Instaladores de Linux: AppImage, DEB y RPM (como el job linux de publish-release.yml).
+linux:
+  stage: build
+  image: node:22-bookworm
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends rpm >/dev/null
+  script:
+    - npm ci
+    - npm run dist:linux -- --publish never
+    - version=$(node -p "require('./package.json').version")
+    - bash scripts/package-linux-deb.sh "$version" "desktop-dist/control-laboral-$version-linux-x64.AppImage" "desktop-dist/control-laboral-$version-linux-amd64.deb"
+    - bash scripts/package-linux-rpm.sh "$version" "desktop-dist/control-laboral-$version-linux-amd64.deb" "desktop-dist/control-laboral-$version-linux-x86_64.rpm"
+  artifacts:
+    paths:
+      - desktop-dist/*.AppImage
+      - desktop-dist/*.deb
+      - desktop-dist/*.rpm
+    expire_in: 1 week
+
+# APK de Android. Sin firma por defecto (assembleDebug).
+# Para el APK firmado hacen falta las variables ANDROID_KEYSTORE_BASE64 y
+# ANDROID_KEYSTORE_PASSWORD en Ajustes > CI/CD > Variables (enmascaradas).
+android:
+  stage: build
+  image: ghcr.io/cirruslabs/android-sdk:36
+  script:
+    - npm ci
+    - npm run check:android
+    - cd android-app && ./gradlew --no-daemon assembleDebug
+  artifacts:
+    paths:
+      - android-app/app/build/outputs/apk/debug/*.apk
+    expire_in: 1 week
+
+# Crea la Release en GitLab al subir una etiqueta vX.Y.Z.
+# De momento solo registra la versión; adjuntar los binarios como assets
+# es un paso posterior (subida al Package Registry).
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+  script:
+    - echo "Publicando $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    description: "Control Laboral $CI_COMMIT_TAG"
