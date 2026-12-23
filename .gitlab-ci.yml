@@ -47,8 +47,10 @@ linux:
 android:
   stage: build
   image: ghcr.io/cirruslabs/android-sdk:36
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends nodejs npm >/dev/null
   script:
-    - npm ci
     - npm run check:android
     - cd android-app && ./gradlew --no-daemon assembleDebug
   artifacts:
