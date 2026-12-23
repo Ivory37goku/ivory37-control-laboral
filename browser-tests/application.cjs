@@ -61,6 +61,8 @@ test('migrates a legacy snapshot, preserves existing dates and downloads numeric
 
 test('keeps the new clock panel first and can clock in from a narrow screen', async (t) => {
   const { page, url } = await openApp(t, { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
+  // Un día laborable fuera de la ventana de entrada automática (08:00–08:30).
+  await page.clock.setFixedTime(new Date('2026-03-10T11:00:00Z'));
   await page.goto(url);
   await page.getByRole('heading', { name: 'Resumen de tu jornada' }).waitFor();
   const clock = page.getByRole('button', { name: 'Fichar entrada' });
@@ -73,6 +75,19 @@ test('keeps the new clock panel first and can clock in from a narrow screen', as
   await clock.click();
   await page.getByRole('button', { name: 'Fichar salida' }).waitFor();
   await page.locator('#hero-clock-state[data-state="working"]').waitFor();
+});
+
+test('automatic clock-in starts only one shift inside the local schedule window', async t => {
+  const { page, url } = await openApp(t, { timezoneId: 'Europe/Madrid' });
+  await page.clock.setFixedTime(new Date('2026-03-10T07:15:00Z'));
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Fichar salida' }).waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: 'Fichar salida' }).waitFor();
+  const shifts = await page.evaluate(key => JSON.parse(window.IVORY37Storage.getItem(key)).jornadas, key);
+  assert.equal(shifts.length, 1);
+  assert.equal(shifts[0].entrada, '08:00');
+  assert.equal(shifts[0].auto, true);
 });
 
 test('can restore a shift draft and distribute a payment across extras and mileage', async t => {
@@ -172,6 +187,8 @@ test('shows a weekly overnight shift, applies an overtime rule and records a mon
 
 test('reuses a mileage route, warns on a duplicate and includes the trip in its project', async t => {
   const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  // Los gastos de esta prueba pertenecen al mismo mes, sin fichajes implícitos.
+  await page.clock.setFixedTime(new Date('2026-03-10T11:00:00Z'));
   await page.goto(url + '/#viajes');
   await page.waitForFunction(() => window.IVORY37AppReady);
   await page.locator('[data-action="new-trip"]:visible').first().click();
@@ -232,10 +249,11 @@ test('manual calculation and overtime use the dated Canary shift', async (t) => 
   const { page, url } = await openApp(t, { timezoneId: 'Atlantic/Canary' });
   await page.addInitScript(key => {
     localStorage.setItem(key, JSON.stringify({
-      ajustes: [{ clave: 'extra_rule', valor: JSON.stringify({ mode: 'clock', start: '02:00' }) }]
+      ajustes: [{ clave: 'auto_fichaje', valor: '0' }, { clave: 'extra_rule', valor: JSON.stringify({ mode: 'clock', start: '02:00' }) }]
     }));
   }, key);
   await page.goto(url);
+  await page.waitForFunction(() => window.IVORY37AppReady);
   await page.locator('#hero-manual-action').click();
   await page.locator('#f-fecha').fill('2026-03-29');
   await page.locator('#f-entrada').fill('00:00');

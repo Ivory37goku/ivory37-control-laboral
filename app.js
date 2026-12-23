@@ -82,17 +82,14 @@
     const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
     return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
   }
-  function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function parseKey(key) { const parts = String(key).split('-').map(Number); const d = new Date(0); d.setHours(0, 0, 0, 0); d.setFullYear(parts[0], (parts[1] || 1) - 1, parts[2] || 1); return d; }
-  function monthKey(date) { return dateKey(date).slice(0, 7); }
-  function addDays(date, days) { const d = new Date(date); d.setDate(d.getDate() + days); return d; }
+  const { dateKey, parseKey, monthKey, addDays, isDateKey } = window.IVORY37Calendar;
 
   const moneyFmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
   const hoursFmt = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtMoney = (n) => moneyFmt.format(Number.isFinite(Number(n)) ? Number(n) : 0);
   const fmtHours = (n) => hoursFmt.format(Number.isFinite(Number(n)) ? Number(n) : 0) + ' h';
 
-  function isDateKey(value) { const v = String(value == null ? '' : value); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m) return false; const d = parseKey(v); return d.getFullYear() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[3]); }
+
   function fmtDate(key) { if (!isDateKey(key)) return '—'; return parseKey(key).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }); }
   function fmtMonth(key) { if (!isDateKey(String(key) + '-01')) return String(key || '—'); return parseKey(key + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }); }
   function hhmm(value) { const v = String(value == null ? '' : value).trim(); return /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : ''; }

@@ -67,7 +67,17 @@
     reg.update().catch(function () {});
   }).catch(function (err) { console.warn('SW error:', err); });
   var refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', function () { if (refreshing) return; refreshing = true; window.location.reload(); });
+  var controlled = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (refreshing || !navigator.serviceWorker.controller) return;
+    // La primera instalación toma el control sin interrumpir formularios abiertos.
+    if (!controlled) {
+      controlled = true;
+      return;
+    }
+    refreshing = true;
+    window.location.reload();
+  });
   function safeToUpdate() {
     var modal = document.getElementById('modal');
     if (modal && !modal.hidden) return false;
