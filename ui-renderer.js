@@ -49,7 +49,7 @@
       if (empty) {
         empty.hidden = false;
         empty.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-calendar"></use></svg><strong>Sin jornadas</strong>' +
-          (ui.query || ui.filter !== 'all' ? 'Prueba otro filtro.' : 'Crea la primera con «Nueva».');
+          (data.jornadas.length ? '<p>Prueba otro filtro.</p>' : '<p>Ficha la entrada o apunta tu primera jornada.</p><button class="btn primary" type="button" data-action="new-jornada">Añadir la primera jornada</button>');
       }
       if (more) more.hidden = true;
       return;
@@ -87,14 +87,24 @@
       box.innerHTML = '';
       if (empty) {
         empty.hidden = false;
-        empty.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-car"></use></svg><strong>Sin viajes</strong>Añade dietas o kilometraje.';
+        empty.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-car"></use></svg><strong>Sin viajes todavía</strong><p>Apunta dietas o kilómetros y sabrás qué te deben.</p><button class="btn primary" type="button" data-action="new-trip">Añadir el primer viaje</button>';
       }
       return;
     }
     if (empty) empty.hidden = true;
     box.innerHTML = list.map((v) => {
       const paid = v.pagado === 1;
-      return '<div class="row" style="--edge:' + (paid ? 'var(--ok)' : 'var(--bad)') + '"><div class="main"><p class="title">' + esc(v.concepto) + '</p><p class="sub"><span>' + esc(fmtDate(v.fecha)) + '</span>' + (v.notas ? '<span>' + esc(v.notas) + '</span>' : '') + '<span class="badge ' + (paid ? 'ok' : 'bad') + '">' + (paid ? 'Cobrado' : 'Pendiente') + '</span></p></div><div class="row-actions"><span class="amount">' + fmtMoney(v.importe) + '</span>' + (paid ? '<button class="btn ghost sm" type="button" data-action="unmark-trip" data-id="' + esc(v.id) + '">Deshacer</button>' : '<button class="btn primary sm" type="button" data-action="mark-trip" data-id="' + esc(v.id) + '">Cobrado</button>') + '<button class="icon-btn" type="button" data-action="edit-trip" data-id="' + esc(v.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button><button class="icon-btn bad" type="button" data-action="delete-trip" data-id="' + esc(v.id) + '" aria-label="Eliminar"><svg class="i"><use href="#i-trash"></use></svg></button></div></div>';
+      const id = esc(v.id);
+      const meta = [fmtDate(v.fecha), v.km ? String(v.km).replace('.', ',') + ' km' : '', v.proyecto || '', v.notas || ''].filter(Boolean);
+      return '<div class="row trip-row" data-paid="' + paid + '"><div class="main"><p class="title">' + esc(v.concepto) + '</p><p class="sub">' +
+        meta.map((text) => '<span>' + esc(text) + '</span>').join('') + '</p></div>' +
+        '<div class="trip-side"><span class="amount">' + fmtMoney(v.importe) + '</span><span class="badge ' + (paid ? 'ok' : 'warn') + '">' + (paid ? 'Cobrado' : 'Pendiente') + '</span></div>' +
+        '<div class="row-actions">' +
+        (paid ? '<button class="btn ghost sm" type="button" data-action="unmark-trip" data-id="' + id + '">Deshacer cobro</button>'
+          : '<button class="btn ghost sm" type="button" data-action="mark-trip" data-id="' + id + '"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg> Marcar cobrado</button>') +
+        '<button class="btn ghost sm" type="button" data-action="edit-trip" data-id="' + id + '"><svg class="i" aria-hidden="true"><use href="#i-pen"></use></svg> Editar</button>' +
+        '<details class="more-menu"><summary aria-label="Más opciones">⋮</summary><button class="btn danger-ghost sm" type="button" data-action="delete-trip" data-id="' + id + '"><svg class="i" aria-hidden="true"><use href="#i-trash"></use></svg> Eliminar viaje</button></details>' +
+        '</div></div>';
     }).join('');
   }
 

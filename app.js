@@ -36,6 +36,7 @@
   const ui = { tab: 'dashboard', filter: 'all', query: '', limit: 30, today: '', hour: -1 };
 
   const pad = (n) => String(n).padStart(2, '0');
+  const pageSize = () => window.matchMedia?.('(max-width:760px)').matches ? 10 : 30;
   const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
   const fmtInput = (n) => String(n == null ? '' : n).replace('.', ',');
@@ -87,7 +88,15 @@
   const moneyFmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
   const hoursFmt = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtMoney = (n) => moneyFmt.format(Number.isFinite(Number(n)) ? Number(n) : 0);
-  const fmtHours = (n) => hoursFmt.format(Number.isFinite(Number(n)) ? Number(n) : 0) + ' h';
+  const fmtHoursDecimal = (n) => hoursFmt.format(Number.isFinite(Number(n)) ? Number(n) : 0) + ' h';
+  // En pantalla: «7 h 30 min». Los informes y las multiplicaciones usan decimales.
+  const fmtHours = (n) => {
+    const minutes = Math.round((Number.isFinite(Number(n)) ? Number(n) : 0) * 60);
+    const hours = Math.floor(Math.abs(minutes) / 60);
+    const rest = Math.abs(minutes) % 60;
+    return (minutes < 0 ? '−' : '') + (rest ? (hours ? hours + ' h ' : '') + rest + ' min' : hours + ' h');
+  };
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 
   function fmtDate(key) { if (!isDateKey(key)) return '—'; return parseKey(key).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }); }
@@ -507,6 +516,7 @@
     const todayLabel = $('#today-label'); if (todayLabel) todayLabel.textContent = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
     const name = String(setting('user_name') || 'Control Laboral').trim() || 'Control Laboral';
     const nameEl = $('#hero-name'); if (nameEl) nameEl.textContent = name;
+    const nameWrap = $('#hero-name-wrap'); if (nameWrap) nameWrap.hidden = !String(setting('user_name') || '').trim();
     const today = dateKey(now);
     const j = jornadaForDate(today);
     let todayHours = 0; let metaText = 'Sin fichar';
@@ -569,9 +579,21 @@
       }
       const heroHours = $('#hero-today-hours');
       const heroMeta = $('#hero-today-meta');
-      if (heroHours) heroHours.textContent = fmtHours(worked);
+      const running = open && !j.pausa_desde;
+      if (heroHours) heroHours.textContent = running ? liveClock(worked, now) : fmtHours(worked);
+      const ring = $('#hero-ring');
+      if (ring) {
+        const length = 2 * Math.PI * 50;
+        const goal = dayHours();
+        ring.setAttribute('stroke-dasharray', ((goal > 0 ? clamp(worked / goal, 0, 1) : 0) * length).toFixed(2) + ' ' + length.toFixed(2));
+      }
       if (heroMeta) heroMeta.textContent = subLabel;
     }
+  }
+
+  function liveClock(hours, now) {
+    const minutes = Math.round(hours * 60);
+    return Math.floor(minutes / 60) + ':' + pad(minutes % 60) + ':' + pad(now.getSeconds());
   }
 
   function renderSparklines() {
@@ -580,7 +602,9 @@
     data.pagos.forEach((p) => months.add(p.mes_key));
     data.jornadas.forEach((j) => months.add(j.fecha.slice(0, 7)));
     const list = Array.from(months).filter(Boolean).sort().slice(-8);
-    if (!list.length) { spark.innerHTML = ''; return; }
+    // Con un solo mes la barra saldría siempre llena y parecería que todo está cobrado.
+    spark.hidden = list.length < 2;
+    if (spark.hidden) { spark.innerHTML = ''; return; }
     const values = list.map((m) => {
       let paid = 0;
       data.pagos.forEach((p) => { if (p.mes_key === m && p.confirmado) paid += p.importe; });
@@ -609,10 +633,33 @@
       const h = (d.hours / max) * 100;
       const label = d.d.toLocaleDateString('es-ES', { weekday: 'short' });
       const height = Math.min(100, Math.max(5, Math.round(Math.max(3, h) / 5) * 5));
-      return '<div class="week-col' + (d.isToday ? ' is-today' : '') + '"><div class="bar week-height-' + height + '">' + (d.hours > 0 ? '<span class="h">' + hoursFmt.format(d.hours) + '</span>' : '') + '</div><span class="d">' + esc(label) + '</span></div>';
+      return '<div class="week-col' + (d.isToday ? ' is-today' : '') + '"><div class="bar week-height-' + height + '">' + (d.hours > 0 ? '<span class="h">' + fmtInput(round2(d.hours)) + '</span>' : '') + '</div><span class="d">' + esc(label) + '</span></div>';
     }).join('');
     if (badge) badge.textContent = fmtHours(total);
     if (summary) { const baseWeek = round2(dayHours() * 5); const pct = baseWeek > 0 ? Math.round((total / baseWeek) * 100) : 0; summary.innerHTML = '<span>Total <b>' + fmtHours(total) + '</b> / ' + fmtHours(baseWeek) + '</span><span><b>' + pct + '%</b></span>'; }
+  }
+
+  // Ocho semanas; atributos SVG porque la CSP no admite estilos en línea.
+  function renderWeeksChart() {
+    const box = $('#weeks-chart'); if (!box) return;
+    const now = new Date();
+    const monday = addDays(parseKey(dateKey(now)), -((now.getDay() + 6) % 7));
+    const weeks = Array.from({ length: 8 }, (_, i) => {
+      const from = dateKey(addDays(monday, (i - 7) * 7)); const to = dateKey(addDays(monday, (i - 7) * 7 + 6));
+      const rows = data.jornadas.filter(row => row.fecha >= from && row.fecha <= to && row.estado === 'confirmado');
+      return { from, normal: rows.reduce((sum, row) => sum + row.horas_normales, 0), extra: rows.reduce((sum, row) => sum + row.horas_extra, 0) };
+    });
+    const max = Math.max(1, ...weeks.map(week => week.normal + week.extra));
+    box.innerHTML = '<svg viewBox="0 0 320 132" role="img" aria-label="Horas de las últimas ocho semanas">' + weeks.map((week, i) => {
+      const x = i * 40 + 7; const normal = week.normal / max * 92; const extra = week.extra / max * 92; const total = round2(week.normal + week.extra);
+      const start = parseKey(week.from);
+      return '<g><title>' + esc('Semana del ' + fmtDate(week.from) + ': ' + fmtHours(week.normal) + ' normales y ' + fmtHours(week.extra) + ' extra') + '</title>' +
+        '<rect class="base" x="' + x + '" y="110" width="26" height="2" rx="1"></rect>' +
+        (normal ? '<rect class="normal" x="' + x + '" y="' + (110 - normal).toFixed(1) + '" width="26" height="' + normal.toFixed(1) + '" rx="3"></rect>' : '') +
+        (extra ? '<rect class="extra" x="' + x + '" y="' + (110 - normal - extra - 2).toFixed(1) + '" width="26" height="' + extra.toFixed(1) + '" rx="3"></rect>' : '') +
+        (total ? '<text class="value" x="' + (x + 13) + '" y="' + (103 - normal - extra).toFixed(1) + '">' + Math.round(total) + '</text>' : '') +
+        '<text x="' + (x + 13) + '" y="127">' + start.getDate() + '/' + (start.getMonth() + 1) + '</text></g>';
+    }).join('') + '</svg>';
   }
 
   function renderNextPayroll() {
@@ -722,9 +769,9 @@
     const unpaidTrips = data.viajes.filter(row => !row.pagado).length;
     host.hidden = !incidents.length && !unpaidTrips;
     host.innerHTML = '<h2>Incidencias de fichaje</h2>' +
-      (incidents.length ? '<details><summary>' + incidents.length + ' jornadas por revisar</summary>' +
+      (incidents.length ? '<details><summary>' + plural(incidents.length, 'jornada', 'jornadas') + ' por revisar</summary>' +
         incidentRows(incidents) + '</details>' : '<p class="muted">No hay incidencias de fichaje.</p>') +
-      (unpaidTrips ? '<button class="btn ghost sm" type="button" data-action="tab" data-tab="viajes">' + unpaidTrips + ' viajes pendientes de cobro</button>' : '');
+      (unpaidTrips ? '<button class="btn ghost sm" type="button" data-action="tab" data-tab="viajes">' + plural(unpaidTrips, 'viaje pendiente', 'viajes pendientes') + ' de cobro</button>' : '');
   }
 
   function renderDashboard() {
@@ -737,6 +784,7 @@
     const extraValEl = $('#kpi-extra-value'); if (extraValEl) extraValEl.textContent = fmtMoney(t.extraValue);
     const estFlag = $('#kpi-est-flag'); if (estFlag) estFlag.hidden = !isEstimation();
     const pct = t.earned > 0 ? clamp(t.collected / t.earned, 0, 1) : 0;
+    const share = $('#kpi-collected-share'); if (share) share.textContent = t.earned > 0 ? Math.round(pct * 100) + ' % de lo previsto' : 'Sin movimientos';
     const circumference = 2 * Math.PI * 50;
     const arc = $('#donut-arc');
     if (arc) arc.setAttribute('stroke-dasharray', (pct * circumference).toFixed(2) + ' ' + circumference.toFixed(2));
@@ -749,7 +797,7 @@
       status.textContent = !hasIncome ? 'Sin movimientos' : pct >= 1 ? 'Al día' : pct >= 0.9 ? 'Casi al día' : pct >= 0.5 ? 'Parcial' : 'Pendiente';
       status.className = 'badge ' + (!hasIncome ? 'muted' : pct >= 1 ? 'ok' : pct >= 0.5 ? 'warn' : 'bad');
     }
-    renderBars(); renderRecentPayrolls(); renderHero(); renderTodayClock(); renderSparklines(); renderWeek(); renderNextPayroll(); renderHeatmap();
+    renderBars(); renderRecentPayrolls(); renderHero(); renderTodayClock(); renderSparklines(); renderWeek(); renderWeeksChart(); renderNextPayroll(); renderHeatmap();
   }
 
   function renderBars() {
@@ -875,9 +923,9 @@
 
   function badgeFor(j) { const state = j.estado === 'provisional' ? '<span class="badge warn">Provisional</span>' : '<span class="badge ok">Confirmada</span>'; return state + (j.auto ? '<span class="badge info">Auto</span>' : '') + '<span class="badge muted">' + esc(cloudSync?.jornadaSyncStatus?.(j) || 'Guardada en este dispositivo') + '</span>'; }
 
-  document.querySelector('#jornadas-month')?.addEventListener('change', () => { ui.limit = 30; renderJornadas(); });
+  document.querySelector('#jornadas-month')?.addEventListener('change', () => { ui.limit = pageSize(); renderJornadas(); });
 
-  $('#jornadas-project')?.addEventListener('input', () => { ui.limit = 30; renderJornadas(); });
+  $('#jornadas-project')?.addEventListener('input', () => { ui.limit = pageSize(); renderJornadas(); });
 
   function shiftDetailsMarkup(row) {
     if (window.IVORY37UIShifts) {
@@ -897,7 +945,7 @@
   function renderJornadas() {
     const weekInput = $('#week-reference');
     if (weekInput && !weekInput.value) weekInput.value = dateKey(new Date());
-    renderWeek();
+    renderWeeklyShifts();
     const provisional = data.jornadas.filter((j) => j.estado === 'provisional').length;
     const confirmAll = $('#confirm-all-btn');
     if (confirmAll) { confirmAll.hidden = provisional === 0; const label = $('#confirm-all-label'); if (label) label.textContent = provisional === 1 ? 'Confirmar 1 provisional' : 'Confirmar ' + provisional + ' provisionales'; }
@@ -1046,7 +1094,7 @@
       })).filter(segment => segment.gross > 0);
   }
 
-  function renderWeek() {
+  function renderWeeklyShifts() {
     const input = $('#week-reference');
     const host = $('#weekly-shifts');
     if (!input || !host || !host.closest('details')?.open || !isDateKey(input.value)) return;
@@ -1192,15 +1240,15 @@
     const comparison = comparisonMonth ? monthlyFigures(comparisonMonth) : null;
     const review = shiftIncidents(data.jornadas).filter(issue => issue.row.fecha.startsWith(month));
     host.innerHTML = '<div class="page-head"><div><h2>Cierre mensual</h2><p class="muted">Importes por mes trabajado</p></div><label class="field"><span>Mes</span><input class="input" type="month" id="closing-month" value="' + esc(month) + '"></label></div>'
-      + '<div class="form-grid">' + [['Días registrados', stats.days], ['Horas normales', fmtHours(stats.normal)], ['Horas extra', fmtHours(stats.extra)], ['Viajes y dietas', fmtMoney(trips.reduce((sum, row) => sum + row.importe, 0))], ['Previsto', fmtMoney(expected)], ['Cobrado por este trabajo', fmtMoney(received)], ['Ingresado en este mes', fmtMoney(cash)], ['Diferencia', fmtMoney(round2(expected - received))]].map(([label, value]) => '<div class="row"><span>' + label + '</span><strong>' + esc(value) + '</strong></div>').join('') + '</div>'
+      + '<div class="receipt">' + [['Días registrados', stats.days], ['Horas normales', fmtHours(stats.normal)], ['Horas extra', fmtHours(stats.extra)], ['Viajes y dietas', fmtMoney(trips.reduce((sum, row) => sum + row.importe, 0))], ['Previsto', fmtMoney(expected)], ['Cobrado por este trabajo', fmtMoney(received)], ['Ingresado en este mes', fmtMoney(cash)], ['Diferencia', fmtMoney(round2(expected - received))]].map(([label, value]) => '<div class="receipt-line' + (label === 'Diferencia' ? ' total' : '') + '"><span>' + label + '</span><strong>' + esc(value) + '</strong></div>').join('') + '</div>'
       + '<h3>Jornadas por revisar</h3>' + (review.length ? incidentRows(review) : '<p class="muted">Sin incidencias en este mes.</p>')
       + '<details><summary>Cómo se calculan las horas y los importes</summary>' + rows.map(row => {
         const normalRate = rateOn(row.fecha, 'normal');
         const extraRate = rateOn(row.fecha, 'extra');
         const extra = hoursToBill(row);
         return '<div class="incident-row"><button type="button" class="btn ghost sm" data-action="edit-jornada" data-id="' + esc(row.id) + '">' +
-          esc(fmtDate(row.fecha)) + '</button><p>' + esc(fmtHours(row.horas_normales) + ' × ' + fmtMoney(normalRate) +
-          ' = ' + fmtMoney(round2(row.horas_normales * normalRate)) + ' de horas normales · ' + fmtHours(extra) +
+          esc(fmtDate(row.fecha)) + '</button><p>' + esc(fmtHoursDecimal(row.horas_normales) + ' × ' + fmtMoney(normalRate) +
+          ' = ' + fmtMoney(round2(row.horas_normales * normalRate)) + ' de horas normales · ' + fmtHoursDecimal(extra) +
           ' × ' + fmtMoney(extraRate) + ' = ' + fmtMoney(round2(extra * extraRate)) + ' de extras facturables') + '</p></div>';
       }).join('') + '</details>';
     host.insertAdjacentHTML('beforeend', '<label class="field"><span>Comparar con otro mes</span><input class="input" type="month" id="closing-compare" value="' + esc(comparisonMonth) + '"></label>'
@@ -1579,6 +1627,25 @@
     $$('[data-action="logo-bg"]').forEach((btn) => { btn.setAttribute('aria-pressed', String(btn.dataset.bg === logoBg)); });
   }
 
+  function setSectionOpen(card, open) {
+    if (!card) return;
+    card.classList.toggle('is-collapsed', !open);
+    card.querySelector('.collapse-toggle')?.setAttribute('aria-expanded', String(open));
+  }
+  // En el móvil, Ajustes empieza plegado: solo queda abierto el perfil.
+  function setupCollapsibleSettings() {
+    const small = window.matchMedia('(max-width:760px)').matches;
+    $$('[data-tab-panel="ajustes"] .card').forEach((card) => {
+      const heading = card.querySelector('h2');
+      if (!heading || card.id === 'profile-card') return;
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'collapse-toggle'; button.dataset.action = 'toggle-section';
+      button.setAttribute('aria-label', 'Mostrar u ocultar ' + heading.textContent.trim());
+      card.classList.add('collapsible'); card.prepend(button);
+      setSectionOpen(card, !small);
+    });
+  }
+
   function renderAjustes() {
     const setVal = (id, val) => { const el = $(id); if (el) el.value = val; };
     setVal('#cfg-name', 'Control Laboral');
@@ -1612,7 +1679,7 @@
     }).join('');
   }
 
-  $('#calendar-inspect')?.addEventListener('change', renderCalendarDay);
+  $('#calendar-inspect')?.addEventListener('change', () => { calendarMonth = isDateKey($('#calendar-inspect').value) ? $('#calendar-inspect').value.slice(0, 7) : ''; renderMonthCalendar(); renderCalendarDay(); });
   function renderCalendarDay() {
     const host = $('#calendar-day-detail');
     const date = $('#calendar-inspect')?.value;
@@ -1633,9 +1700,38 @@
       + '<button type="button" class="btn ghost sm" data-action="' + (incident ? 'edit-calendar' : 'calendar-inspect-add') + '" data-id="' + esc(incident?.id || '') + '">' + (incident ? 'Editar incidencia' : 'Añadir incidencia este día') + '</button>';
   }
 
+  let calendarMonth = '';
+  function renderMonthCalendar() {
+    const host = $('#month-calendar'); if (!host) return;
+    const month = calendarMonth || monthKey(new Date());
+    const first = parseKey(month + '-01');
+    const total = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const today = dateKey(new Date()); const chosen = $('#calendar-inspect')?.value;
+    const shifts = new Map();
+    data.jornadas.filter(row => row.fecha.startsWith(month)).forEach(row => {
+      const day = shifts.get(row.fecha) || { hours: 0, extra: 0 };
+      day.hours += row.horas_normales + row.horas_extra; day.extra += row.horas_extra; shifts.set(row.fecha, day);
+    });
+    const cells = Array.from({ length: total }, (_, i) => {
+      const date = month + '-' + pad(i + 1); const shift = shifts.get(date); const entry = calendarEntryOn(date);
+      const kind = entry ? entry.tipo : shift ? (shift.extra > 0 ? 'extra' : 'trabajo') : '';
+      const note = [entry ? calendarLabel(entry.tipo) : '', shift ? fmtHours(shift.hours) + (shift.extra > 0 ? ', ' + fmtHours(shift.extra) + ' extra' : '') : ''].filter(Boolean).join(' · ') || 'Sin registros';
+      return '<button type="button" class="cal-day' + (date === today ? ' is-today' : '') + '" data-action="calendar-pick" data-date="' + date + '"' + (kind ? ' data-kind="' + esc(kind) + '"' : '') +
+        ' aria-pressed="' + (date === chosen) + '" aria-label="' + esc(fmtDate(date) + ': ' + note) + '"><b>' + (i + 1) + '</b><small>' +
+        esc(shift ? fmtInput(round2(shift.hours)) + ' h' : entry ? calendarLabel(entry.tipo).slice(0, 3) + '.' : '') + '</small></button>';
+    });
+    const title = fmtMonth(month);
+    host.innerHTML = '<div class="cal-head"><button type="button" class="icon-btn" data-action="calendar-month" data-step="-1" aria-label="Mes anterior">‹</button><strong aria-live="polite">' +
+      esc(title.charAt(0).toUpperCase() + title.slice(1)) + '</strong><button type="button" class="icon-btn" data-action="calendar-month" data-step="1" aria-label="Mes siguiente">›</button></div>' +
+      '<div class="cal-grid"><i>L</i><i>M</i><i>X</i><i>J</i><i>V</i><i>S</i><i>D</i>' + '<span></span>'.repeat((first.getDay() + 6) % 7) + cells.join('') + '</div>' +
+      '<p class="cal-legend">' + [['trabajo', 'Trabajado'], ['extra', 'Con extra'], ['vacaciones', 'Vacaciones'], ['festivo', 'Festivo'], ['baja', 'Baja'], ['descanso', 'Descanso']]
+        .map(([kind, label]) => '<span data-kind="' + kind + '">' + label + '</span>').join('') + '</p>';
+  }
+
   function renderCalendar() {
     const dateField = $('#calendar-inspect');
     if (dateField && !dateField.value) dateField.value = dateKey(new Date());
+    renderMonthCalendar();
     renderCalendarDay();
     const box = $('#calendar-list'); const empty = $('#calendar-empty'); if (!box) return;
     const rows = data.ausencias.slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
@@ -1806,7 +1902,7 @@
 
   function showTab(tab) {
     if (!['dashboard', 'jornadas', 'viajes', 'pagos', 'ajustes'].includes(tab)) tab = 'dashboard';
-    ui.tab = tab; ui.limit = 30;
+    ui.tab = tab; ui.limit = pageSize();
     $$('[data-tab-panel]').forEach((section) => { section.hidden = section.dataset.tabPanel !== tab; });
     $$('[data-action="tab"]').forEach((btn) => { const active = btn.dataset.tab === tab; btn.classList.toggle('active', active); if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current'); });
     renderAll();
@@ -1819,6 +1915,7 @@
     text.textContent = message;
     box.className = 'toast show ' + (type === 'warn' ? 'warn' : type === 'error' ? 'error' : type === 'info' ? 'info' : '');
     if (icon) icon.setAttribute('href', type === 'warn' || type === 'error' || type === 'info' ? '#i-alert' : '#i-check');
+    box.classList.toggle('at-top', !$('#modal').hidden);
     clearTimeout(toast._timer); toast._timer = setTimeout(() => { box.classList.remove('show'); }, 3200);
   }
 
@@ -1946,7 +2043,7 @@
     delete j.pausa_desde;
     delete j.pausa_epoch;
     j.salida = time; j.horas_normales = round2(Math.min(worked, base)); j.horas_extra = round2(Math.max(0, worked - base)); j.estado = 'confirmado';
-    if (worked < base) { const short = round2(base - worked); j.notas = (j.notas ? j.notas + ' | ' : '') + 'Salida anticipada: ' + fmtHours(short) + ' menos.'; }
+    if (worked < base) { const short = round2(base - worked); j.notas = (j.notas ? j.notas + ' | ' : '') + 'Salida anticipada: ' + fmtHoursDecimal(short) + ' menos.'; }
     j.auto = false; j.backfill = false;
     if (!await persist('Salida guardada en este dispositivo · ' + time + ' · ' + fmtHours(worked))) return;
     if (!demoMode) notify('Jornada cerrada', 'Has trabajado ' + fmtHours(worked) + ' hoy.');
@@ -2859,7 +2956,7 @@
     const paymentRows = payments.map((item) => '<tr><td>' + esc(fmtDate(item.fecha)) + '</td><td>' + esc(item.concepto) + '</td><td>' + (item.tipo === 'nomina_auto' ? 'Automática' : 'Manual') + '</td><td class="num">' + fmtMoney(item.importe) + '</td><td>' + (item.confirmado ? 'Confirmada' : 'Pendiente') + '</td></tr>').join('');
     const name = 'Control Laboral'; const logo = setting('custom_logo') || './assets/ivory37-logo.jpg'; const person = String(setting('user_name') || '').trim();
     const total = round2(normalValue + extraValue + tripTotal);
-    $('#print').innerHTML = '<div class="print-head">' + (logo && isSafeImage(logo) ? '<img src="' + esc(logo) + '" alt="">' : '') + '<h1>' + esc(name) + '</h1></div>' + '<p class="sub">' + (person ? esc(person) + ' · ' : '') + 'Informe · ' + esc(fmtDate(from)) + ' – ' + esc(fmtDate(to)) + '</p>' + '<div class="totals"><div>Horas normales<b>' + fmtHours(normalHours) + '</b></div><div>Horas extra<b>' + fmtHours(extraHours) + '</b></div><div>Valor normales<b>' + fmtMoney(normalValue) + '</b></div><div>Valor extras<b>' + fmtMoney(extraValue) + '</b></div><div>Viajes y dietas<b>' + fmtMoney(tripTotal) + '</b></div><div>Total estimado<b>' + fmtMoney(total) + '</b></div></div>' + (isEstimation() ? '<p class="sub">El cálculo incluye estimaciones de días laborables sin jornada ni incidencia registrada.</p>' : '') + (provisionalCount ? '<p class="sub">' + provisionalCount + ' jornada(s) provisional(es) aparecen para revisión y no se incluyen en los importes.</p>' : '') + (options.summary ? '' : '<h2>Jornadas</h2>' + (jornadaRows ? '<table><thead><tr><th>Fecha</th><th>Horario</th><th class="num">Pausa</th><th class="num">Norm.</th><th class="num">Extra</th><th class="num">€/h norm.</th><th class="num">€/h extra</th><th>Estado</th></tr></thead><tbody>' + jornadaRows + '</tbody></table>' : '<p>Sin jornadas en el periodo.</p>') + (exceptions.length ? '<h2>Calendario e incidencias</h2><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Notas</th></tr></thead><tbody>' + exceptionRows + '</tbody></table>' : '') + (trips.length ? '<h2>Viajes y dietas</h2><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Importe</th><th>Estado</th></tr></thead><tbody>' + tripRows + '</tbody></table>' : '') + (payments.length ? '<h2>Pagos registrados</h2><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="num">Importe</th><th>Estado</th></tr></thead><tbody>' + paymentRows + '</tbody></table>' : '') ) + '<footer>Las incidencias son anotaciones de calendario. El total estimado no sustituye una nómina oficial. Generado por ' + esc(name) + '</footer>';
+    $('#print').innerHTML = '<div class="print-head">' + (logo && isSafeImage(logo) ? '<img src="' + esc(logo) + '" alt="">' : '') + '<h1>' + esc(name) + '</h1></div>' + '<p class="sub">' + (person ? esc(person) + ' · ' : '') + 'Informe · ' + esc(fmtDate(from)) + ' – ' + esc(fmtDate(to)) + '</p>' + '<div class="totals"><div>Horas normales<b>' + fmtHoursDecimal(normalHours) + '</b></div><div>Horas extra<b>' + fmtHoursDecimal(extraHours) + '</b></div><div>Valor normales<b>' + fmtMoney(normalValue) + '</b></div><div>Valor extras<b>' + fmtMoney(extraValue) + '</b></div><div>Viajes y dietas<b>' + fmtMoney(tripTotal) + '</b></div><div>Total estimado<b>' + fmtMoney(total) + '</b></div></div>' + (isEstimation() ? '<p class="sub">El cálculo incluye estimaciones de días laborables sin jornada ni incidencia registrada.</p>' : '') + (provisionalCount ? '<p class="sub">' + provisionalCount + ' jornada(s) provisional(es) aparecen para revisión y no se incluyen en los importes.</p>' : '') + (options.summary ? '' : '<h2>Jornadas</h2>' + (jornadaRows ? '<table><thead><tr><th>Fecha</th><th>Horario</th><th class="num">Pausa</th><th class="num">Norm.</th><th class="num">Extra</th><th class="num">€/h norm.</th><th class="num">€/h extra</th><th>Estado</th></tr></thead><tbody>' + jornadaRows + '</tbody></table>' : '<p>Sin jornadas en el periodo.</p>') + (exceptions.length ? '<h2>Calendario e incidencias</h2><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Notas</th></tr></thead><tbody>' + exceptionRows + '</tbody></table>' : '') + (trips.length ? '<h2>Viajes y dietas</h2><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Importe</th><th>Estado</th></tr></thead><tbody>' + tripRows + '</tbody></table>' : '') + (payments.length ? '<h2>Pagos registrados</h2><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="num">Importe</th><th>Estado</th></tr></thead><tbody>' + paymentRows + '</tbody></table>' : '') ) + '<footer>Las incidencias son anotaciones de calendario. El total estimado no sustituye una nómina oficial. Generado por ' + esc(name) + '</footer>';
     setTimeout(printPreparedReport, 60);
   }
 
@@ -2934,6 +3031,20 @@
       case 'live-pause': toggleLivePause(); break;
       case 'clock-out': clockOut(); break;
       case 'save-profile': { const name = $('#cfg-user-name').value.trim().slice(0, 40); const role = $('#cfg-user-role').value.trim().slice(0, 40); setSetting('user_name', name); setSetting('user_role', role || 'Control laboral'); applyBranding(); persist('Perfil guardado'); break; }
+      case 'calendar-pick': {
+        const picked = el.dataset.date; const field = $('#calendar-inspect'); if (field) field.value = picked;
+        renderMonthCalendar(); renderCalendarDay();
+        $('.cal-day[data-date="' + picked + '"]')?.focus({ preventScroll: true });
+        break;
+      }
+      case 'calendar-month': {
+        const base = parseKey((calendarMonth || monthKey(new Date())) + '-01'); const step = Number(el.dataset.step);
+        calendarMonth = monthKey(new Date(base.getFullYear(), base.getMonth() + step, 1));
+        renderMonthCalendar();
+        $('[data-action="calendar-month"][data-step="' + step + '"]')?.focus({ preventScroll: true });
+        break;
+      }
+      case 'toggle-section': setSectionOpen(el.closest('.collapsible'), el.getAttribute('aria-expanded') !== 'true'); break;
       case 'calendar-inspect-add': {
         const chosen = $('#calendar-inspect')?.value;
         if (isDateKey(chosen)) calendarModal(null, chosen);
@@ -2973,7 +3084,7 @@
       case 'delete-trip': { const v = data.viajes.find((x) => String(x.id) === String(id)); if (v) confirmAction('Eliminar viaje', '¿Eliminar «' + v.concepto + '»?', 'Eliminar', () => { data.viajes = data.viajes.filter((x) => String(x.id) !== String(id)); persist('Viaje eliminado'); }, true); break; }
       case 'mark-trip': { const v = data.viajes.find((x) => String(x.id) === String(id)); if (v) { v.pagado = 1; v.fecha_pago = dateKey(new Date()); persist('Viaje cobrado'); } break; }
       case 'unmark-trip': { const v = data.viajes.find((x) => String(x.id) === String(id)); if (v) { v.pagado = 0; v.fecha_pago = ''; delete v.reparto; persist('Viaje devuelto'); } break; }
-      case 'filter': { ui.filter = el.dataset.filter || 'all'; ui.limit = 30; $$('[data-action="filter"]').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filter === ui.filter))); renderJornadas(); break; }
+      case 'filter': { ui.filter = el.dataset.filter || 'all'; ui.limit = pageSize(); $$('[data-action="filter"]').forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filter === ui.filter))); renderJornadas(); break; }
       case 'load-more': ui.limit += 30; renderJornadas(); break;
       case 'recalc': setSetting('nomina_auto_omitidas', ''); syncPayrolls(); persist('Nóminas recalculadas; se regeneran las nóminas eliminadas'); break;
       case 'month-correction': payConceptModal('entry', null, true); break;
@@ -3038,7 +3149,7 @@
       case 'restore-previous': restoreInternalBackup(KEY + '_recovery'); break;
       case 'request-notif': if (demoMode) break; setSetting('reminders_enabled', '1'); Promise.resolve(persist()).then(saved => { if (saved) { requestNotifications(); mirrorNativeStorage(); } }); break;
       case 'request-exact-reminders': requestExactReminders(); break;
-      case 'settings-jump': { const target = el.dataset.target ? document.querySelector(el.dataset.target) : null; if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
+      case 'settings-jump': { const target = el.dataset.target ? document.querySelector(el.dataset.target) : null; setSectionOpen(target?.closest('.collapsible'), true); if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
       case 'open-profile': { showTab('ajustes'); setTimeout(() => { const field = $('#cfg-user-name'); if (field) { field.focus(); if (field.scrollIntoView) field.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 120); break; }
       case 'open-schedule': { showTab('ajustes'); setTimeout(() => { const field = $('#cfg-schedule'); if (field) { field.focus(); if (field.scrollIntoView) field.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 120); break; }
       case 'setup-dismiss': { setSetting('setup_dismissed', '1'); persist('Ocultos'); break; }
@@ -3056,7 +3167,7 @@
     }
   });
 
-  document.addEventListener('input', (event) => { if (['cfg-normal', 'cfg-extra', 'cfg-day', 'cfg-rate-date'].includes(event.target.id)) ratesDirty = true; if (event.target.id === 'jornadas-search') { ui.query = event.target.value; ui.limit = 30; renderJornadas(); } if (event.target.id === 'cfg-color') { const value = event.target.value; applyBrandColor(value); const hex = $('#cfg-color-hex'); if (hex) hex.value = value; } });
+  document.addEventListener('input', (event) => { if (['cfg-normal', 'cfg-extra', 'cfg-day', 'cfg-rate-date'].includes(event.target.id)) ratesDirty = true; if (event.target.id === 'jornadas-search') { ui.query = event.target.value; ui.limit = pageSize(); renderJornadas(); } if (event.target.id === 'cfg-color') { const value = event.target.value; applyBrandColor(value); const hex = $('#cfg-color-hex'); if (hex) hex.value = value; } });
 
   document.addEventListener('change', (event) => {
     if (event.target.id === 'import-file') { importJSON(event.target.files && event.target.files[0]); event.target.value = ''; }
@@ -3161,8 +3272,8 @@
     if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
   });
 
-  $('#week-reference')?.addEventListener('change', renderWeek);
-  $('#weekly-shifts')?.closest('details').addEventListener('toggle', renderWeek);
+  $('#week-reference')?.addEventListener('change', renderWeeklyShifts);
+  $('#weekly-shifts')?.closest('details').addEventListener('toggle', renderWeeklyShifts);
   window.addEventListener('storage', (event) => { if (event.key !== KEY) return; data = loadData(); applyBranding(); probeLogoRatio(); renderAll(); renderAjustes(); toast('Datos sincronizados.', 'info'); });
   window.addEventListener('ivory37:sync-conflicts', renderSyncConflicts);
   window.addEventListener('ivory37:sync-acknowledged', () => { if (!demoMode && data && ui.tab === 'jornadas') renderJornadas(); });
@@ -3244,7 +3355,7 @@
       $('#sync-card').hidden = true;
     }
     applyBranding(); probeLogoRatio();
-    applyLanguage(); setupLanguageSelector();
+    applyLanguage(); setupLanguageSelector(); setupCollapsibleSettings();
     if (!loadError) { try { syncPayrolls(); localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) { console.warn(err); } }
     const verEl = $('#app-version'); if (verEl) verEl.textContent = APP_VERSION;
     ui.hour = new Date().getHours(); showTab(ui.tab); renderAll(); renderAjustes(); updateStorageUsage(); autoFichaje(); tick();
@@ -3272,7 +3383,7 @@
       if (lastDay - now.getDate() <= 2) {
         const open = data.jornadas.filter(row => row.fecha.startsWith(month) && row.entrada && !row.salida).length;
         const pendingTrips = data.viajes.filter(row => row.fecha.startsWith(month) && !row.pagado).length;
-        if (open || pendingTrips) setTimeout(() => toast('Fin de mes · ' + open + ' jornadas sin salida y ' + pendingTrips + ' viajes pendientes. Revisa Pagos.', 'info'), 1200);
+        if (open || pendingTrips) setTimeout(() => toast('Fin de mes · ' + plural(open, 'jornada', 'jornadas') + ' sin salida y ' + plural(pendingTrips, 'viaje pendiente', 'viajes pendientes') + '. Revisa Pagos.', 'info'), 1200);
       }
     }
     window.IVORY37AppReady = !loadError;

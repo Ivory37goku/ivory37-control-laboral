@@ -155,9 +155,10 @@ test('shows a weekly overnight shift, applies an overtime rule and records a mon
   await page.getByText('Vista semanal', { exact: true }).click();
   await page.locator('#week-reference').fill('2026-10-31');
   const week = page.locator('#weekly-shifts');
-  await week.getByText(/2,00 h este día/).waitFor();
-  await week.getByText(/4,00 h este día/).waitFor();
+  await week.getByText(/2 h este día/).waitFor();
+  await week.getByText(/4 h este día/).waitFor();
   await week.getByText(/domingo.*Festivo/i).waitFor();
+  await page.getByText('Filtros y herramientas', { exact: true }).click();
   await page.getByRole('button', { name: 'Regla de horas extra' }).click();
   await page.locator('#rule-limit').fill('4');
   await page.locator('#modal-save').click();
@@ -334,4 +335,65 @@ test('opening a form does not steal focus from a field already in use', async t 
     return document.activeElement.id;
   });
   assert.equal(focused, 'trip-km');
+});
+
+test('keeps trip deletion in a menu, paints the month calendar and folds settings on a phone', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block', viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const snapshot = {
+    ...initial,
+    jornadas: [{ ...initial.jornadas[0], fecha: '2026-11-03', salida: '17:30', horas_extra: 1.5 }],
+    viajes: [{ id: 'uno', fecha: '2026-11-04', concepto: 'Obra', importe: 20, pagado: 0 }]
+  };
+  await page.addInitScript(({ key, snapshot }) => localStorage.setItem(key, JSON.stringify(snapshot)), { key, snapshot });
+  const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await page.goto(url);
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  assert.equal(await page.locator('#hero-name').isVisible(), false);
+  await page.locator('#review-queue').getByText('1 viaje pendiente de cobro', { exact: true }).waitFor();
+  assert.equal(await page.locator('#weeks-chart g').count(), 8);
+  assert.equal(await page.locator('#week-chart .week-col').count(), 7);
+  await noOverflow();
+
+  await page.locator('.tabbar [data-tab="viajes"]').click();
+  const remove = page.locator('#trips-list [data-action="delete-trip"]');
+  assert.equal(await remove.isVisible(), false);
+  assert.ok((await page.locator('.trip-row').boundingBox()).height < 190);
+  await page.locator('#trips-list .more-menu summary').click();
+  await remove.click();
+  await page.locator('#modal-save').click();
+  await page.getByRole('button', { name: 'Añadir el primer viaje' }).waitFor();
+
+  await page.locator('.tabbar [data-tab="jornadas"]').click();
+  await page.locator('#jornadas-cards').getByText('9 h 30 min netas').waitFor();
+  await page.locator('#calendar-inspect').fill('2026-11-03');
+  await page.locator('.cal-day[data-date="2026-11-03"][data-kind="extra"][aria-pressed="true"]').waitFor();
+  await page.locator('.cal-day[data-date="2026-11-02"][data-kind="vacaciones"]').click();
+  assert.equal(await page.locator('#calendar-inspect').inputValue(), '2026-11-02');
+  await page.locator('[data-action="calendar-month"][data-step="1"]').click();
+  await page.locator('.cal-day[data-date="2026-12-31"]').waitFor();
+  await noOverflow();
+
+  await page.locator('.tabbar [data-tab="ajustes"]').click();
+  assert.ok((await page.locator('#data-card').boundingBox()).height < 60);
+  await page.locator('[data-action="settings-jump"][data-target="#data-card"]').click();
+  assert.ok((await page.locator('#data-card').boundingBox()).height > 60);
+  await noOverflow();
+  assert.deepEqual(errors, []);
+});
+
+test('shows a running clock and progress ring while working', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  await page.addInitScript(({ key }) => localStorage.setItem(key, JSON.stringify({ ajustes: [{ clave: 'auto_fichaje', valor: '0' }] })), { key });
+  await page.clock.install({ time: new Date('2026-11-03T08:00:00') });
+  await page.goto(url);
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  await page.locator('#hero-clock-action').click();
+  await page.locator('#hero-clock-state[data-state="working"]').waitFor();
+  await page.clock.fastForward('02:00:15');
+  await page.clock.runFor(1100);
+  assert.match(await page.locator('#hero-today-hours').textContent(), /^2:00:\d\d$/);
+  assert.ok(parseFloat(await page.locator('#hero-ring').getAttribute('stroke-dasharray')) > 50);
 });

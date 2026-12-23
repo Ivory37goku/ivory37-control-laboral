@@ -1,4 +1,14 @@
 # Cambios
+## Sin publicar — Revisión estética
+
+- Resumen con anillo de progreso, contador en vivo mientras trabajas y horas de las últimas ocho semanas. El gráfico «Esta semana» vuelve a mostrarse.
+- Jornadas empieza por el título, añade un calendario del mes por colores y pliega los filtros. Los ajustes empiezan plegados en el móvil.
+- Viajes sin huecos y con «Eliminar» en un menú aparte. El cierre mensual se lee como un recibo.
+- Las horas se muestran como «7 h 30 min»; el informe imprimible y los cálculos siguen en decimales.
+- «Cobrado» indica qué parte de lo previsto has cobrado. «Instalar app» pasa a Ajustes y los avisos salen abajo.
+- Letra de 12 px como mínimo y menos tamaños distintos.
+- Abrir un formulario ya no quita el foco al campo que estás usando.
+
 ## 3.3.44 — Vacaciones y festivos
 
 - Corrige el error que impedía guardar o editar vacaciones, bajas, descansos y otras incidencias.
