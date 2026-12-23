@@ -1,4 +1,9 @@
 # Cambios
+## 3.3.44 — Vacaciones y festivos
+
+- Corrige el error que impedía guardar o editar vacaciones, bajas, descansos y otras incidencias.
+- Permite registrar vacaciones en periodos con festivos: los festivos se conservan y las vacaciones ocupan el resto.
+
 ## 3.3.43 — Fichaje y navegación por teclado
 
 - Mantiene abiertos los formularios al instalar la aplicación web por primera vez.
