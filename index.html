@@ -109,7 +109,7 @@
             <div>
               <p class="dash-hero-greeting" id="today-label">—</p>
               <h1 class="dash-hero-title">Resumen de <span class="aurora-title-accent">tu jornada</span></h1>
-              <p class="aurora-greeting"><span id="hero-greeting">Buenos días</span>, <span id="hero-name">Control Laboral</span>.</p>
+              <p class="aurora-greeting"><span id="hero-greeting">Buenos días</span><span id="hero-name-wrap" hidden>, <span id="hero-name">Control Laboral</span></span>.</p>
               <div id="hero-badges" class="hero-badges"></div>
             </div>
             <div class="dash-hero-actions">
@@ -120,7 +120,10 @@
           </div>
           <div class="dash-hero-today" role="group" aria-label="Fichaje de hoy">
             <div class="shift-readout">
-              <div class="shift-arc" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <svg class="shift-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="track" cx="60" cy="60" r="50"></circle>
+                <circle class="arc" id="hero-ring" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="0 314.16"></circle>
+              </svg>
               <div class="shift-time">
                 <span class="aurora-section-label">Fichaje de hoy</span>
                 <strong class="big" id="hero-today-hours">0,00 h</strong>
@@ -158,7 +161,8 @@
           <article class="card dash-metric finance-collected">
             <div class="dash-metric-head"><span class="kpi-mini-icon"><svg class="i" aria-hidden="true"><use href="#i-wallet"></use></svg></span><h2>Cobrado</h2></div>
             <strong id="kpi-collected">0,00 €</strong>
-            <div class="kpi-hero-spark" id="kpi-hero-spark" aria-hidden="true"></div>
+            <small id="kpi-collected-share"></small>
+            <div class="kpi-hero-spark" id="kpi-hero-spark" aria-hidden="true" hidden></div>
           </article>
           <article class="card dash-metric finance-pending">
             <div class="dash-metric-head"><span class="kpi-mini-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"></use></svg></span><h2>Pendiente</h2></div>
@@ -256,6 +260,15 @@
 
           <article class="card">
             <div class="chart-head">
+              <h2>Horas por semana</h2>
+              <span class="badge muted">8 semanas</span>
+            </div>
+            <div class="weeks-chart" id="weeks-chart"></div>
+            <p class="weeks-legend"><span class="dot-normal">Normales</span><span class="dot-extra">Extra</span></p>
+          </article>
+
+          <article class="card">
+            <div class="chart-head">
               <h2>Actividad</h2>
               <span class="badge muted">12 semanas</span>
             </div>
@@ -301,7 +314,6 @@
 
       <!-- ============ JORNADAS ============ -->
       <section class="panel" data-tab-panel="jornadas" hidden>
-        <label class="field"><span>Filtrar por mes</span><input class="input" type="month" id="jornadas-month"></label><label class="field"><span>Empresa, obra o proyecto</span><input class="input" type="search" id="jornadas-project"></label><button class="btn ghost sm" type="button" data-action="save-shift-template">Crear plantilla de jornada</button><button class="btn ghost sm" type="button" data-action="extra-rule">Regla de horas extra</button><button class="btn ghost sm" type="button" data-action="export-project-hours">Exportar horas por proyecto</button>
         <header class="page-head">
           <div><p class="eyebrow">Registro</p><h1>Jornadas</h1></div>
           <div class="head-actions">
@@ -313,6 +325,16 @@
         </header>
         <p class="hint inline-style-8">Las jornadas provisionales no se incluyen en nóminas ni en importes pendientes hasta confirmarlas.</p>
 
+        <article class="card inline-style-9">
+          <div class="chart-head"><div><h2>Calendario e incidencias</h2><p class="hint inline-style-10">Registra descansos, vacaciones, bajas y festivos. No modifica jornadas ni calcula derechos salariales.</p></div><button class="btn ghost sm" type="button" data-action="new-calendar-entry"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg> Añadir fecha</button></div>
+          <div class="month-calendar" id="month-calendar"></div>
+          <label class="field"><span>Consultar un día</span><input type="date" class="input" id="calendar-inspect"></label>
+          <div id="calendar-day-detail"></div>
+          <p><button class="btn ghost sm" type="button" data-action="import-holidays">Importar festivos del BOE</button></p>
+          <div class="list" id="calendar-list"></div>
+          <div class="empty" id="calendar-empty" hidden></div>
+        </article>
+
         <details class="card">
           <summary>Vista semanal</summary>
           <label class="field"><span>Elige un día de la semana</span><input class="input" type="date" id="week-reference"></label>
@@ -320,14 +342,11 @@
           <div id="weekly-shifts"></div>
         </details>
 
-        <article class="card inline-style-9">
-          <div class="chart-head"><div><h2>Calendario e incidencias</h2><p class="hint inline-style-10">Registra descansos, vacaciones, bajas y festivos. No modifica jornadas ni calcula derechos salariales.</p></div><button class="btn ghost sm" type="button" data-action="new-calendar-entry"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg> Añadir fecha</button></div>
-          <label class="field"><span>Consultar un día</span><input type="date" class="input" id="calendar-inspect"></label>
-          <div id="calendar-day-detail"></div>
-          <p><button class="btn ghost sm" type="button" data-action="import-holidays">Importar festivos del BOE</button></p>
-          <div class="list" id="calendar-list"></div>
-          <div class="empty" id="calendar-empty" hidden></div>
-        </article>
+        <details class="card tools-card">
+          <summary>Filtros y herramientas</summary>
+          <div class="form-grid"><label class="field"><span>Filtrar por mes</span><input class="input" type="month" id="jornadas-month"></label><label class="field"><span>Empresa, obra o proyecto</span><input class="input" type="search" id="jornadas-project"></label></div>
+          <div class="hint-row"><button class="btn ghost sm" type="button" data-action="save-shift-template">Crear plantilla de jornada</button><button class="btn ghost sm" type="button" data-action="extra-rule">Regla de horas extra</button><button class="btn ghost sm" type="button" data-action="export-project-hours">Exportar horas por proyecto</button></div>
+        </details>
 
         <div class="toolbar">
           <div class="chips" role="group" aria-label="Filtrar jornadas">
@@ -372,12 +391,12 @@
 
       <!-- ============ PAGOS ============ -->
       <section class="panel" data-tab-panel="pagos" hidden>
-        <article class="card" id="monthly-closing"></article>
         <header class="page-head">
           <div><p class="eyebrow">Finanzas</p><h1>Pagos</h1></div>
           <div class="head-actions"><button class="btn ghost" type="button" data-action="recalc"><svg class="i" aria-hidden="true"><use href="#i-refresh"></use></svg> Recalcular</button></div>
         </header>
 
+        <article class="card" id="monthly-closing"></article>
         <section class="card" aria-labelledby="payments-summary-heading">
           <h2 id="payments-summary-heading">Balance de todos los registros</h2>
           <div class="metric-strip">
@@ -423,6 +442,7 @@
       <section class="panel" data-tab-panel="ajustes" hidden>
         <header class="page-head">
           <div><p class="eyebrow">Sistema</p><h1>Ajustes</h1></div>
+          <div class="head-actions"><button type="button" id="pwa-install-btn" class="btn ghost" aria-label="Instalar app"><svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Instalar app</button></div>
         </header>
 
         <div class="chips settings-nav" role="group" aria-label="Ir a una sección de ajustes">
@@ -607,10 +627,6 @@
   <span>Hay una nueva versión disponible.</span>
   <button type="button" id="pwa-update-btn">Actualizar</button>
 </div>
-
-<button type="button" id="pwa-install-btn" aria-label="Instalar app">
-  <svg class="i" aria-hidden="true"><use href="#i-download"></use></svg> Instalar app
-</button>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
   <svg class="i" aria-hidden="true"><use href="#i-check"></use></svg><span id="toast-text"></span>
