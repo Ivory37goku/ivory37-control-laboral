@@ -1,0 +1,34 @@
+{
+ "paquete": "ivory37-iptv",
+ "versiones": [
+  {
+   "tag": "v1.0.15",
+   "nombre": "Ivory37 IPTV 1.0.15",
+   "fecha": "2026-12-19T21:14:43Z",
+   "origen": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/",
+   "archivos": [
+    {
+     "nombre": "Ivory37-IPTV-1.0.25.apk",
+     "sha256": "2234bf59207540a3efbbccdbc4e265569e85e060a2085fb45ba5a97ff6ea19c8"
+    },
+    {
+     "nombre": "ivory37-iptv-1.0.15-x64.exe",
+     "sha256": "c8823a585cc085d0a9a32b69a3e2826306befaa29b56349bc68dcf40e526bea9"
+    },
+    {
+     "nombre": "ivory37-iptv-1.0.15-x64.AppImage",
+     "sha256": "8db85321ec2668a87d2b6da578f9996f0d4eb6108a32b1c907f9b3e9d03f8c06"
+    },
+    {
+     "nombre": "ivory37-iptv-1.0.15-x64.deb",
+     "sha256": "7905ea8fbaa69a4547ab884d87bce578c5bfef5f3d360d165a9ef9cd76e83f08"
+    },
+    {
+     "nombre": "ivory37-iptv-1.0.15-x64.rpm",
+     "sha256": "5d054c2dfe441c7a2e9180d65e8e9ec07f86a2d3299d063f5e396553bde6e430"
+    }
+   ],
+   "descripcion": "## Reproducción en Android\n\n- Pantalla completa que oculta las barras y las muestra al tocar.\n- Xtream Live alterna MPEG-TS y HLS si falla la señal inicial.\n- Las películas y los episodios recurren al reproductor de Android cuando hace falta.\n\n## Descargas\n\n| Sistema | Instalador |\n|---|---|\n| Android | [Ivory37-IPTV-1.0.25.apk](https://gitlab.com/Ivory37goku/ivory37-iptv/-/releases/v1.0.15/downloads/Ivory37-IPTV-1.0.25.apk) |\n| Windows | [ivory37-iptv-1.0.15-x64.exe](https://gitlab.com/Ivory37goku/ivory37-iptv/-/releases/v1.0.15/downloads/ivory37-iptv-1.0.15-x64.exe) |\n| Linux (AppImage) | [ivory37-iptv-1.0.15-x64.AppImage](https://gitlab.com/Ivory37goku/ivory37-iptv/-/releases/v1.0.15/downloads/ivory37-iptv-1.0.15-x64.AppImage) |\n| Linux Debian/Ubuntu (DEB) | [ivory37-iptv-1.0.15-x64.deb](https://gitlab.com/Ivory37goku/ivory37-iptv/-/releases/v1.0.15/downloads/ivory37-iptv-1.0.15-x64.deb) |\n| Linux Fedora (RPM) | [ivory37-iptv-1.0.15-x64.rpm](https://gitlab.com/Ivory37goku/ivory37-iptv/-/releases/v1.0.15/downloads/ivory37-iptv-1.0.15-x64.rpm) |\n\nEl APK conserva la firma de siempre: se instala encima de la versión que ya tengas.\n\n## Comprobar la descarga\n\nLas huellas SHA-256 están en [SHA256SUMS](https://gitlab.com/Ivory37goku/ivory37-iptv/-/releases/v1.0.15/downloads/SHA256SUMS). Son los mismos instaladores publicados en GitHub.\n"
+  }
+ ]
+}

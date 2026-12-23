@@ -1,0 +1,34 @@
+{
+ "paquete": "ivory37-terminal",
+ "versiones": [
+  {
+   "tag": "v1.22.1",
+   "nombre": "Terminal Ivory37 1.22.1",
+   "fecha": "2026-12-14T17:14:39Z",
+   "origen": "https://github.com/Ivory37goku/ivory37-terminal/releases/download/v1.22.1/",
+   "archivos": [
+    {
+     "nombre": "Termux-Ivory37-1.22.apk",
+     "sha256": "a051c91ad01a8533ff548bf6b222c1dbfc8f3561aca6380961561f074137e37a"
+    },
+    {
+     "nombre": "ivory37-terminal-1.22.1-x64.exe",
+     "sha256": "c4981b5308e3156f5891ad71f361e7e789ca35d746c232224343307e77d14fe8"
+    },
+    {
+     "nombre": "ivory37-terminal-1.22.1-x64.AppImage",
+     "sha256": "e33e9cfa2493b0ee7fec7b9ec490cf65b9c2d24995e01d29f9b19547b31f943f"
+    },
+    {
+     "nombre": "ivory37-terminal-1.22.1-x64.deb",
+     "sha256": "bc9d882ea749f1220da21ff73ddac8f58dec49b3a2d11082c32274b3167ba41a"
+    },
+    {
+     "nombre": "ivory37-terminal-1.22.1-x64.rpm",
+     "sha256": "fee83ff0615fbd8e472fabe6b2688ecc13e5b4f91f1d94c78868aae6066056b0"
+    }
+   ],
+   "descripcion": "## Consola para escritorio\n\n- Windows y Linux incluyen la consola BashKit con almacenamiento virtual.\n- El APK ARM64 1.22 conserva Bash y Ubuntu.\n\n## Descargas\n\n| Sistema | Instalador |\n|---|---|\n| Android | [Termux-Ivory37-1.22.apk](https://gitlab.com/Ivory37goku/ivory37-terminal/-/releases/v1.22.1/downloads/Termux-Ivory37-1.22.apk) |\n| Windows | [ivory37-terminal-1.22.1-x64.exe](https://gitlab.com/Ivory37goku/ivory37-terminal/-/releases/v1.22.1/downloads/ivory37-terminal-1.22.1-x64.exe) |\n| Linux (AppImage) | [ivory37-terminal-1.22.1-x64.AppImage](https://gitlab.com/Ivory37goku/ivory37-terminal/-/releases/v1.22.1/downloads/ivory37-terminal-1.22.1-x64.AppImage) |\n| Linux Debian/Ubuntu (DEB) | [ivory37-terminal-1.22.1-x64.deb](https://gitlab.com/Ivory37goku/ivory37-terminal/-/releases/v1.22.1/downloads/ivory37-terminal-1.22.1-x64.deb) |\n| Linux Fedora (RPM) | [ivory37-terminal-1.22.1-x64.rpm](https://gitlab.com/Ivory37goku/ivory37-terminal/-/releases/v1.22.1/downloads/ivory37-terminal-1.22.1-x64.rpm) |\n\nEl APK es para móviles **ARM64**.\n\n## Comprobar la descarga\n\nLas huellas SHA-256 están en [SHA256SUMS](https://gitlab.com/Ivory37goku/ivory37-terminal/-/releases/v1.22.1/downloads/SHA256SUMS). Son los mismos instaladores publicados en GitHub.\n"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+# Uso único: copia a GitLab la última versión publicada de las cuatro apps públicas.
+# Solo se ejecuta al subir la rama claude/copiar-versiones.
+name: Copiar versiones a GitLab
+
+on:
+  push:
+    branches: [claude/copiar-versiones]
+
+permissions:
+  contents: read
+
+jobs:
+  copiar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: ivory37-control-laboral, id: 90655440 }
+          - { app: gestion-clientes, id: 90655442 }
+          - { app: ivory37-iptv, id: 90655444 }
+          - { app: ivory37-terminal, id: 90655445 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Descargar, comprobar y publicar
+        env:
+          CI_API_V4_URL: https://gitlab.com/api/v4
+          CI_PROJECT_ID: ${{ matrix.id }}
+          VERSIONES: .github/copia/${{ matrix.app }}.json
+          GITLAB_TOKEN_TEMPORAL: ${{ secrets.GITLAB_TOKEN_TEMPORAL }}
+        run: node .github/copia/copiar-versiones.cjs
+      # Aprobado por el propietario: estos cuatro proyectos ya son públicos en GitHub.
+      - name: Hacer público el proyecto en GitLab
+        env:
+          GITLAB_TOKEN_TEMPORAL: ${{ secrets.GITLAB_TOKEN_TEMPORAL }}
+        run: |
+          estado=$(printf 'PRIVATE-TOKEN: %s' "$GITLAB_TOKEN_TEMPORAL" | curl -sS -o /dev/null -w '%{http_code}' -X PUT -H @- -d visibility=public "https://gitlab.com/api/v4/projects/${{ matrix.id }}")
+          echo "Cambio de visibilidad: $estado"
+          test "$estado" = 200

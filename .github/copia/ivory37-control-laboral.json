@@ -1,0 +1,34 @@
+{
+ "paquete": "control-laboral",
+ "versiones": [
+  {
+   "tag": "v3.3.45",
+   "nombre": "Control Laboral 3.3.45",
+   "fecha": "2026-12-23T09:34:19Z",
+   "origen": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/",
+   "archivos": [
+    {
+     "nombre": "control-laboral-3.3.45-android-paralelo.apk",
+     "sha256": "196bec71353cc74a2f3129e6e38504c1fea5feb56dff6b36924a8711d69c3f6d"
+    },
+    {
+     "nombre": "control-laboral-3.3.45-windows.exe",
+     "sha256": "78a71e89c5ff32ab42aee6e50c2bdf758e5868fc05b3c9b73c49129f6004211b"
+    },
+    {
+     "nombre": "control-laboral-3.3.45-linux-x64.AppImage",
+     "sha256": "59e34d43891d66fe19f0368c6b695b4c7eeb3045ee1f5af6f03d151190a79e0a"
+    },
+    {
+     "nombre": "control-laboral-3.3.45-linux-amd64.deb",
+     "sha256": "e8cd28561d760735f308dd37d60a8b69109940c9580f0d629743e27ef7f431c3"
+    },
+    {
+     "nombre": "control-laboral-3.3.45-linux-x86_64.rpm",
+     "sha256": "85394b6cf133395c03f85a674e7badcd649293541b7c9fbd9efda028fac4b318"
+    }
+   ],
+   "descripcion": "## Revisión estética\n\n- Resumen con anillo de progreso, contador en vivo mientras trabajas y horas de las últimas ocho semanas. El gráfico «Esta semana» vuelve a mostrarse.\n- Jornadas empieza por el título, añade un calendario del mes por colores y pliega los filtros. Los ajustes empiezan plegados en el móvil.\n- Viajes sin huecos y con «Eliminar» en un menú aparte. El cierre mensual se lee como un recibo.\n- Las horas se muestran como «7 h 30 min»; el informe imprimible y los cálculos siguen en decimales.\n- «Cobrado» indica qué parte de lo previsto has cobrado. «Instalar app» pasa a Ajustes y los avisos salen abajo.\n- Letra de 12 px como mínimo y menos tamaños distintos.\n- Abrir un formulario ya no quita el foco al campo que estás usando.\n\n## Descargas\n\n| Sistema | Instalador |\n|---|---|\n| Android | [control-laboral-3.3.45-android-paralelo.apk](https://gitlab.com/Ivory37goku/ivory37-control-laboral/-/releases/v3.3.45/downloads/control-laboral-3.3.45-android-paralelo.apk) |\n| Windows | [control-laboral-3.3.45-windows.exe](https://gitlab.com/Ivory37goku/ivory37-control-laboral/-/releases/v3.3.45/downloads/control-laboral-3.3.45-windows.exe) |\n| Linux (AppImage) | [control-laboral-3.3.45-linux-x64.AppImage](https://gitlab.com/Ivory37goku/ivory37-control-laboral/-/releases/v3.3.45/downloads/control-laboral-3.3.45-linux-x64.AppImage) |\n| Linux Debian/Ubuntu (DEB) | [control-laboral-3.3.45-linux-amd64.deb](https://gitlab.com/Ivory37goku/ivory37-control-laboral/-/releases/v3.3.45/downloads/control-laboral-3.3.45-linux-amd64.deb) |\n| Linux Fedora (RPM) | [control-laboral-3.3.45-linux-x86_64.rpm](https://gitlab.com/Ivory37goku/ivory37-control-laboral/-/releases/v3.3.45/downloads/control-laboral-3.3.45-linux-x86_64.rpm) |\n\nEl APK es el de la **edición paralela**: se instala aparte de la edición estable y actualiza a las paralelas anteriores.\n\n## Comprobar la descarga\n\nLas huellas SHA-256 están en [SHA256SUMS](https://gitlab.com/Ivory37goku/ivory37-control-laboral/-/releases/v3.3.45/downloads/SHA256SUMS). Son los mismos instaladores publicados en GitHub.\n"
+  }
+ ]
+}

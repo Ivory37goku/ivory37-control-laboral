@@ -1,0 +1,34 @@
+{
+ "paquete": "gestion-clientes",
+ "versiones": [
+  {
+   "tag": "v1.0.76",
+   "nombre": "Gestión Clientes 1.0.76",
+   "fecha": "2026-12-23T10:16:05Z",
+   "origen": "https://github.com/Ivory37goku/gestion-clientes/releases/download/v1.0.76/",
+   "archivos": [
+    {
+     "nombre": "gestion-clientes-1.0.76-android.apk",
+     "sha256": "e3768fb2d579aff31028e5129ef5e7bdd02abbfcb13e86ec95f8abb7d8e51f74"
+    },
+    {
+     "nombre": "gestion-clientes-1.0.76-windows.exe",
+     "sha256": "2d5af48686d69b5215409126234186526284c98a04f080aef1313bd60d691041"
+    },
+    {
+     "nombre": "gestion-clientes-1.0.76-linux-x64.AppImage",
+     "sha256": "cd4365ffd291179d7babfc1a1098d6df7c91507c353c374353c01fc13859d637"
+    },
+    {
+     "nombre": "gestion-clientes-1.0.76-linux-amd64.deb",
+     "sha256": "614a90befcd5fdb8851df4bd51ce8f3cd05a0b1c623a73de87bafdcc0521dfa8"
+    },
+    {
+     "nombre": "gestion-clientes-1.0.76-linux-x86_64.rpm",
+     "sha256": "8167359d242317b840b4ad098b7bf087e3cd567e345cb1749964511ef0d220da"
+    }
+   ],
+   "descripcion": "## Chat en la Bandeja\n\n- La Bandeja es ahora un chat: lista de conversaciones, respuestas rápidas con el nombre del cliente y mensajes enviados que se recuerdan.\n- Botones para llamar y escribir desde la lista de clientes.\n- En el móvil: barra inferior, letra de 12 px como mínimo, botones más grandes y listas en lugar de columnas.\n- Los botones de la Agenda ya no se salen de la pantalla.\n- Resumen con una sola acción principal.\n- Mejoras de seguridad y sincronización. Incluye los cambios de la 1.0.75, que no llegó a publicarse.\n\n## Descargas\n\n| Sistema | Instalador |\n|---|---|\n| Android | [gestion-clientes-1.0.76-android.apk](https://gitlab.com/Ivory37goku/gestion-clientes/-/releases/v1.0.76/downloads/gestion-clientes-1.0.76-android.apk) |\n| Windows | [gestion-clientes-1.0.76-windows.exe](https://gitlab.com/Ivory37goku/gestion-clientes/-/releases/v1.0.76/downloads/gestion-clientes-1.0.76-windows.exe) |\n| Linux (AppImage) | [gestion-clientes-1.0.76-linux-x64.AppImage](https://gitlab.com/Ivory37goku/gestion-clientes/-/releases/v1.0.76/downloads/gestion-clientes-1.0.76-linux-x64.AppImage) |\n| Linux Debian/Ubuntu (DEB) | [gestion-clientes-1.0.76-linux-amd64.deb](https://gitlab.com/Ivory37goku/gestion-clientes/-/releases/v1.0.76/downloads/gestion-clientes-1.0.76-linux-amd64.deb) |\n| Linux Fedora (RPM) | [gestion-clientes-1.0.76-linux-x86_64.rpm](https://gitlab.com/Ivory37goku/gestion-clientes/-/releases/v1.0.76/downloads/gestion-clientes-1.0.76-linux-x86_64.rpm) |\n\nEl APK conserva la firma de siempre: se instala encima de la versión que ya tengas.\n\n## Comprobar la descarga\n\nLas huellas SHA-256 están en [SHA256SUMS](https://gitlab.com/Ivory37goku/gestion-clientes/-/releases/v1.0.76/downloads/SHA256SUMS). Son los mismos instaladores publicados en GitHub.\n"
+  }
+ ]
+}
