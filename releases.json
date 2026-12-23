@@ -3,6 +3,43 @@
   "repository": "Ivory37goku/ivory37-control-laboral",
   "releases": [
     {
+      "tag_name": "v3.3.44",
+      "published_at": "2026-12-23T08:23:10Z",
+      "body": "Android incluye el APK de la edición paralela. Se instala por separado del APK estable.\n\n**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.43...v3.3.44",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.44-android-paralelo.apk",
+          "state": "uploaded",
+          "size": 1300849,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.44/control-laboral-3.3.44-android-paralelo.apk"
+        },
+        {
+          "name": "control-laboral-3.3.44-linux-amd64.deb",
+          "state": "uploaded",
+          "size": 103348088,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.44/control-laboral-3.3.44-linux-amd64.deb"
+        },
+        {
+          "name": "control-laboral-3.3.44-linux-x64.AppImage",
+          "state": "uploaded",
+          "size": 125917312,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.44/control-laboral-3.3.44-linux-x64.AppImage"
+        },
+        {
+          "name": "control-laboral-3.3.44-linux-x86_64.rpm",
+          "state": "uploaded",
+          "size": 97837091,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.44/control-laboral-3.3.44-linux-x86_64.rpm"
+        },
+        {
+          "name": "control-laboral-3.3.44-windows.exe",
+          "state": "uploaded",
+          "size": 121658863,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.44/control-laboral-3.3.44-windows.exe"
+        }
+      ]
+    },
+    {
       "tag_name": "v3.3.43",
       "published_at": "2026-12-23T07:35:29Z",
       "body": "Android incluye el APK de la edición paralela. Se instala por separado del APK estable.\n\n## What's Changed\n* Conservar formularios al instalar la PWA y centralizar el calendario by @Ivory37goku in https://github.com/Ivory37goku/ivory37-control-laboral/pull/17\n\n\n**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.42...v3.3.43",
