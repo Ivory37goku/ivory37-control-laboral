@@ -1,5 +1,5 @@
 # Cambios
-## Sin publicar — Revisión estética
+## 3.3.45 — Revisión estética
 
 - Resumen con anillo de progreso, contador en vivo mientras trabajas y horas de las últimas ocho semanas. El gráfico «Esta semana» vuelve a mostrarse.
 - Jornadas empieza por el título, añade un calendario del mes por colores y pliega los filtros. Los ajustes empiezan plegados en el móvil.
