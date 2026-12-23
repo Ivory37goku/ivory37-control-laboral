@@ -3,7 +3,7 @@
 
 const CACHE_PREFIX = 'control-laboral-';
 const RELEASE_VERSION = '3.3.42';
-const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-sync-d1-calendar';
+const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-sync-d1-calendar-focus';
 const ASSETS = [
   './',
   './index.html',
