@@ -26,8 +26,8 @@ android {
         applicationId 'com.ivory37.controllaboral'
         minSdk 24
         targetSdk 34
-        versionCode 51
-        versionName '3.3.42'
+        versionCode 52
+        versionName '3.3.43'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 

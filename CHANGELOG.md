@@ -1,4 +1,10 @@
 # Cambios
+## 3.3.43 — Fichaje y navegación por teclado
+
+- Mantiene abiertos los formularios al instalar la aplicación web por primera vez.
+- Muestra el foco del teclado en campos de búsqueda y edición.
+- Actualiza las dependencias de compilación y comprueba el fichaje manual y automático.
+
 ## 3.3.42 — Estado claro de recordatorios Android
 
 - Muestra por separado si los recordatorios están activados, el permiso de notificaciones y la precisión del horario.

@@ -2,7 +2,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.42';
+const RELEASE_VERSION = '3.3.43';
 const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-sync-d1-calendar-focus';
 const ASSETS = [
   './',
