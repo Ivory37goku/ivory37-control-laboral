@@ -1,8 +1,8 @@
-<p align="center">
-  <img src="docs/aurora-cover.svg" alt="Control Laboral · Aurora" width="100%">
-</p>
+<img src="presentacion.png" width="100%" alt="工V龱尺ㄚ㇌7 · Control Laboral · Jornadas · Horas extra · Nóminas">
 
-<h1 align="center">Control Laboral</h1>
+# Control Laboral
+
+Registra el turno aunque estés sin conexión. Al cerrar el mes, compara las horas normales y extra con los viajes, la nómina y los pagos que aún faltan. La sincronización entre dispositivos es opcional.
 
 <p align="center">
   <strong>Tu jornada, tus extras y tus cobros en un solo lugar.</strong><br>
@@ -23,10 +23,6 @@
   <a href="#datos-y-privacidad">Datos y privacidad</a> ·
   <a href="#desarrollo">Desarrollo</a>
 </p>
-
----
-
-Control Laboral te ayuda a registrar turnos y pausas, revisar horas extra y seguir nóminas, viajes y pagos pendientes. La interfaz Aurora se adapta a móvil y escritorio. Puedes usar la aplicación localmente y sin conexión; la sincronización entre dispositivos es opcional.
 
 ## Descargas
 
