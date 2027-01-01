@@ -3287,7 +3287,9 @@
     };
     show();
   });
-  window.addEventListener('ivory37:sync-acknowledged', () => { syncErrorShown = false; clearTimeout(syncErrorTimer); if (!demoMode && data && ui.tab === 'jornadas') renderJornadas(); });
+  const resetSyncError = () => { syncErrorShown = false; clearTimeout(syncErrorTimer); };
+  window.addEventListener('ivory37:sync-signed-out', resetSyncError);
+  window.addEventListener('ivory37:sync-acknowledged', () => { resetSyncError(); if (!demoMode && data && ui.tab === 'jornadas') renderJornadas(); });
 
   function processImage(file, maxSize, callback) {
     if (!file || !file.type || file.type.indexOf('image/') !== 0) { toast('Debe ser una imagen.', 'error'); return; }
@@ -3378,9 +3380,11 @@
     setInterval(tick, 1000); setInterval(reminderTick, 30000);
     window.addEventListener('focus', reminderTick);
     reminderTick();
+    // Un consejo no tapa el error de un formulario ya abierto.
+    const tip = (message, delay) => setTimeout(() => { if ($('#modal').hidden) toast(message, 'info'); }, delay);
     if (loadError) { setTimeout(() => toast('No se pudieron leer los datos o tienen fechas no válidas. No se ha sobrescrito nada: importa un backup correcto.', 'error'), 500); }
-    else if (!data.jornadas.length && !data.viajes.length && !data.pagos.length && !data.ausencias.length) { setTimeout(() => toast('Empieza fichando la entrada o crea una jornada.', 'info'), 700); }
-    else if (!setting('user_name')) { setTimeout(() => toast('Completa tu perfil en Ajustes → Mi perfil.', 'info'), 900); }
+    else if (!data.jornadas.length && !data.viajes.length && !data.pagos.length && !data.ausencias.length) tip('Empieza fichando la entrada o crea una jornada.', 700);
+    else if (!setting('user_name')) tip('Completa tu perfil en Ajustes → Mi perfil.', 900);
     if (loadError) {
       const cloudStatus = $('#cloud-status');
       if (cloudStatus) { cloudStatus.textContent = 'Sincronización pausada hasta recuperar los datos.'; cloudStatus.dataset.state = 'error'; }
@@ -3394,7 +3398,7 @@
       if (lastDay - now.getDate() <= 2) {
         const open = data.jornadas.filter(row => row.fecha.startsWith(month) && row.entrada && !row.salida).length;
         const pendingTrips = data.viajes.filter(row => row.fecha.startsWith(month) && !row.pagado).length;
-        if (open || pendingTrips) setTimeout(() => toast('Fin de mes · ' + plural(open, 'jornada', 'jornadas') + ' sin salida y ' + plural(pendingTrips, 'viaje pendiente', 'viajes pendientes') + '. Revisa Pagos.', 'info'), 1200);
+        if (open || pendingTrips) tip('Fin de mes · ' + plural(open, 'jornada', 'jornadas') + ' sin salida y ' + plural(pendingTrips, 'viaje pendiente', 'viajes pendientes') + '. Revisa Pagos.', 1200);
       }
     }
     window.IVORY37AppReady = !loadError;

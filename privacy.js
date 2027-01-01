@@ -11,6 +11,9 @@
   const maxTotalAttempts = 20;
   let hiddenAt = 0;
   let locked = false;
+  let checking = false;
+  // Una comprobación cada vez, también entre pestañas: así no se pierde ningún intento en la cuenta.
+  const exclusive = run => navigator.locks ? navigator.locks.request(attemptsKey, run) : run();
   const bytes = value => Uint8Array.from(atob(value), character => character.charCodeAt(0));
   const base64 = value => btoa(String.fromCharCode(...new Uint8Array(value)));
   async function derive(pin, salt) {
@@ -28,7 +31,7 @@
     for (const child of document.body.children) if (!['SCRIPT', 'STYLE'].includes(child.tagName)) child.inert = true;
     document.body.appendChild(overlay);
     document.getElementById('privacy-pin').focus();
-    document.getElementById('privacy-unlock').onclick = async () => {
+    const unlock = async () => {
       const status = document.getElementById('privacy-error'); const input = document.getElementById('privacy-pin'); const pin = input.value; input.value = '';
       const current = config();
       const wait = (attempts().blockedUntil || 0) - Date.now();
@@ -38,12 +41,18 @@
       if (!current || await derive(pin, current.salt) !== current.hash) {
         totalFailed++;
         const previous = attempts(); const failed = (previous.failed || 0) + 1;
-        try { localStorage.setItem(attemptsKey, JSON.stringify({ failed: failed % 5, blockedUntil: failed >= 5 ? Date.now() + 30000 : previous.blockedUntil || 0 })); } catch (_) { /* Sigue el límite de esta sesión. */ }
-        status.textContent = totalFailed >= maxTotalAttempts ? 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.' : 'PIN incorrecto. Intentos restantes: ' + (maxTotalAttempts - totalFailed) + '.'; return;
+        let saved = true;
+        try { localStorage.setItem(attemptsKey, JSON.stringify({ failed: failed % 5, blockedUntil: failed >= 5 ? Date.now() + 30000 : previous.blockedUntil || 0 })); } catch (_) { saved = false; }
+        status.textContent = totalFailed >= maxTotalAttempts ? 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.' : 'PIN incorrecto. Intentos restantes: ' + (maxTotalAttempts - totalFailed) + '.' + (saved ? '' : ' No se pudo guardar el intento: la espera de 30 segundos puede no aplicarse.'); return;
       }
-      localStorage.removeItem(attemptsKey);
+      try { localStorage.removeItem(attemptsKey); } catch (_) { /* El PIN es correcto: se desbloquea igualmente. */ }
       locked = false; overlay.remove();
       for (const child of document.body.children) child.inert = false;
+    };
+    document.getElementById('privacy-unlock').onclick = async () => {
+      if (checking) return;
+      checking = true;
+      try { await exclusive(unlock); } finally { checking = false; }
     };
   }
   storage.ready.then(() => {

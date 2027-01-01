@@ -18,15 +18,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Obtener herramientas de publicación de Ivory37
-        uses: actions/checkout@v4
-        with:
-          repository: Ivory37goku/ivory37-terminal
-          ref: 9d1d7b5afb2ab4a7fb780b6563687dddea34ad9a
-          sparse-checkout: tools/ivory37_build
-          persist-credentials: false
-          path: .ivory37-build
-      - run: python3 .ivory37-build/tools/ivory37_build/estable.py
+      - run: gh api "repos/$GITHUB_REPOSITORY/releases/latest" | node scripts/update-readme.cjs
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Guardar solo la ficha de descarga

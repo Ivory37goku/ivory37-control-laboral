@@ -489,7 +489,33 @@ test('a session rejected by the server raises one sync alert unless the user sig
   };
   assert.deepEqual(await run(Response.json({ error: 'Sesión caducada' }, { status: 401 })), ['ivory37:sync-error']);
   assert.deepEqual(await run(new Response('', { status: 401 })), ['ivory37:sync-error']);
+  assert.deepEqual(await run(new Response('null', { status: 401 })), ['ivory37:sync-error']);
   assert.deepEqual(await run(Response.json({}, { status: 401 }), true), []);
+});
+
+test('a session that expires on the device raises an alert, but having no session does not', async () => {
+  const run = async previous => {
+    const qa = createSyncHarness({ online: true });
+    qa.localStorage.setItem('工V龱尺ㄚ㇌7_data_v1', JSON.stringify(base));
+    qa.sync.init(base);
+    qa.core.setSyncContext({ auth: { getSession: async () => ({ data: { session: null } }) } }, previous);
+    await qa.sync.syncNow();
+    return { events: qa.events.map(event => event.type), status: qa.statusElement.textContent };
+  };
+  const expired = await run({ user: { id: 'account-a' }, access_token: 'x' });
+  assert.deepEqual(expired.events, ['ivory37:sync-error']);
+  assert.match(expired.status, /sesión ha caducado/);
+  assert.deepEqual((await run(null)).events, []);
+});
+
+test('signing out cancels any pending sync alert', async () => {
+  let click;
+  const fields = { '#cloud-logout': { addEventListener(_, listener) { click = listener; } } };
+  const qa = createSyncHarness({ fields });
+  qa.core.setSyncContext({ auth: { signOut: async () => ({ error: null }) } }, { user: { id: 'account-a' } });
+  qa.core.bindButtons();
+  await click();
+  assert.deepEqual(qa.events.map(event => event.type), ['ivory37:sync-signed-out']);
 });
 
 test('signing out during a cloud read prevents applying or uploading its result', async () => {

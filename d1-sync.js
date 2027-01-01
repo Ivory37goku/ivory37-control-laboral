@@ -438,7 +438,7 @@
     if (response.status === 409) return { conflict: true };
     var result = await response.json().catch(function (error) { if (sessionExpired) return {}; throw error; });
     if (!response.ok) {
-      var failure = new Error(result.error || 'D1 no pudo sincronizar los datos.');
+      var failure = new Error(result?.error || 'D1 no pudo sincronizar los datos.');
       failure.sessionExpired = sessionExpired;
       throw failure;
     }
@@ -489,6 +489,11 @@
     var user = session && session.user;
     showUser(user && user.email);
     if (!user) {
+      if (startingSession && startingSession.user) {
+        var expired = new Error('La sesión ha caducado. Vuelve a iniciar sesión.');
+        expired.sessionExpired = true;
+        throw expired;
+      }
       showStatus('Sin sesión · los datos siguen guardándose en este dispositivo.', 'neutral');
       return;
     }
@@ -692,6 +697,7 @@
       try {
         authGeneration += 1;
         session = null; remoteRowCache = undefined; showUser('');
+        window.dispatchEvent(new CustomEvent('ivory37:sync-signed-out'));
         var result = await client.auth.signOut();
         showStatus(result.error ? 'Sesión local cerrada. No se pudo revocar la sesión remota.' : 'Sesión cerrada. Los datos locales siguen en este dispositivo.', 'neutral');
       } catch (error) { showStatus(friendlyAuthError(error), 'error'); }

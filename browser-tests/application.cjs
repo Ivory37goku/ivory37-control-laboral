@@ -519,14 +519,16 @@ test('the PIN delay survives reopening the app and a correct PIN clears it', asy
     await page.getByText('Intentos restantes: ' + left + '.', { exact: false }).waitFor();
   }
   await page.evaluate(() => {
-    // Una comprobación que ya estaba en curso no debe anular la espera.
+    // Pulsar dos veces cuenta como un solo intento.
     localStorage.setItem('ivory37_local_lock_attempts_v1', JSON.stringify({ failed: 4, blockedUntil: 0 }));
     for (let i = 0; i < 2; i++) {
       document.querySelector('#privacy-pin').value = '000000';
       document.querySelector('#privacy-unlock').click();
     }
   });
-  await page.getByText('Intentos restantes: 13.', { exact: false }).waitFor();
+  await page.getByText('Intentos restantes: 14.', { exact: false }).waitFor();
+  await page.waitForTimeout(500);
+  assert.match(await page.locator('#privacy-error').textContent(), /restantes: 14\./);
   await page.reload();
   await attempt('123456');
   await page.getByText('Espera 30 segundos', { exact: false }).waitFor();
@@ -590,4 +592,55 @@ test('a shift with history can be calculated, restored and is not lost after a f
   await page.locator('[data-action="open-schedule"]').click();
   await page.waitForFunction(() => document.activeElement.id === 'cfg-schedule');
   assert.deepEqual(errors, []);
+});
+
+test('startup tips and alerts from a closed session do not hide or replace messages', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  await page.goto(url + '/#viajes');
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  const text = () => page.locator('#toast-text').textContent();
+  await page.evaluate(() => {
+    [...document.querySelectorAll('[data-action="new-trip"]')].find(button => button.offsetParent).click();
+    document.querySelector('#modal-save').click();
+    dispatchEvent(new CustomEvent('ivory37:sync-error', { detail: { message: 'Fallo antiguo' } }));
+  });
+  await page.waitForTimeout(1300);
+  assert.equal(await text(), 'Indica concepto.');
+  await page.evaluate(() => {
+    document.querySelector('.modal-foot [data-action="close-modal"]').click();
+    dispatchEvent(new CustomEvent('ivory37:sync-signed-out'));
+  });
+  await page.waitForTimeout(1300);
+  assert.equal(await text(), 'Indica concepto.');
+});
+
+test('a failing browser storage does not block the right PIN, and tabs share the failed attempts', async t => {
+  const { page: first, url } = await openApp(t);
+  const context = await first.context().browser().newContext({ serviceWorkers: 'block' });
+  context.setDefaultTimeout(5000);
+  const page = await context.newPage();
+  await page.goto(url);
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  await page.evaluate(() => {
+    document.querySelector('#lock-new').value = document.querySelector('#lock-confirm').value = '123456';
+    document.querySelector('#lock-enable').click();
+  });
+  await page.waitForFunction(() => document.querySelector('#lock-status').textContent.startsWith('PIN activado'));
+  const other = await context.newPage();
+  await other.goto(url);
+  await page.reload();
+  const attempt = (tab, pin) => tab.evaluate(value => {
+    document.querySelector('#privacy-pin').value = value;
+    document.querySelector('#privacy-unlock').click();
+  }, pin);
+  await Promise.all([page, other].map(tab => tab.locator('#privacy-pin').waitFor()));
+  await Promise.all([page, other].map(tab => attempt(tab, '000000')));
+  await Promise.all([page, other].map(tab => tab.getByText('Intentos restantes: 19.', { exact: false }).waitFor()));
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('ivory37_local_lock_attempts_v1')).failed), 2);
+
+  await page.evaluate(() => { Storage.prototype.setItem = Storage.prototype.removeItem = () => { throw new Error('sin almacenamiento'); }; });
+  await attempt(page, '000000');
+  await page.getByText('No se pudo guardar el intento', { exact: false }).waitFor();
+  await attempt(page, '123456');
+  await page.locator('#privacy-overlay').waitFor({ state: 'detached' });
 });
