@@ -38,7 +38,7 @@
           // Se guarda para que cerrar y abrir la app no reinicie la espera.
           const latest = config() || current;
           const failed = (latest.failed || 0) + 1;
-          storage.setItem(key, JSON.stringify({ ...latest, failed: failed % 5, blockedUntil: failed >= 5 ? Date.now() + 30000 : 0 }));
+          storage.setItem(key, JSON.stringify({ ...latest, failed: failed % 5, blockedUntil: failed >= 5 ? Date.now() + 30000 : latest.blockedUntil || 0 }));
         }
         status.textContent = totalFailed >= maxTotalAttempts ? 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.' : 'PIN incorrecto. Intentos restantes: ' + (maxTotalAttempts - totalFailed) + '.'; return;
       }

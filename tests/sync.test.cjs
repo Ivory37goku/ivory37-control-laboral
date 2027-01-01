@@ -476,6 +476,17 @@ test('reading login credentials clears the password field before the network req
   assert.equal(fields['#cloud-password'].value, '');
 });
 
+test('a session rejected by the server raises one sync alert', async () => {
+  const session = { user: { id: 'account-a' }, access_token: 'x' };
+  const qa = createSyncHarness({ online: true, fetch: async () => Response.json({ error: 'Sesión caducada' }, { status: 401 }) });
+  qa.localStorage.setItem('工V龱尺ㄚ㇌7_data_v1', JSON.stringify(base));
+  qa.sync.init(base);
+  qa.core.setSyncContext({ auth: { getSession: async () => ({ data: { session } }), signOut: async () => {} } }, session);
+  await qa.sync.syncNow();
+  assert.deepEqual(qa.events.map(event => event.type), ['ivory37:sync-error']);
+  assert.match(qa.events[0].detail.message, /Sesión caducada/);
+});
+
 test('signing out during a cloud read prevents applying or uploading its result', async () => {
   let release, started;
   const gate = new Promise(resolve => { release = resolve; });

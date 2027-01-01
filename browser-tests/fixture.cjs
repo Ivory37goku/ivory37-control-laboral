@@ -20,7 +20,8 @@ async function openApp(t, options) {
     } catch (_) { response.writeHead(404).end(); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => new Promise(resolve => server.close(resolve)));
+  // Chromium abre conexiones que no llega a usar y server.close() las esperaría para siempre.
+  t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
   const browser = await chromium.launch({ executablePath: process.env.TEST_CHROMIUM_PATH });
   t.after(() => browser.close());
   const page = await browser.newPage(options);

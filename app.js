@@ -1910,6 +1910,8 @@
     toast('Hay cambios sin guardar. Repite para descartarlos.', 'warn');
   }
   $('#modal-body')?.addEventListener('input', () => { modalDirty = true; });
+  // Calcular, aplicar plantilla o recuperar valores rellenan campos sin emitir «input».
+  $('#modal-body')?.addEventListener('click', event => { if (event.target.closest('button')) modalDirty = true; });
   window.IVORY37Back = () => {
     if ($('#modal').hidden || $('#privacy-overlay')) return false;
     dismissModal();
@@ -3277,7 +3279,13 @@
     // Se reintenta cada 30 s: avisa una vez por caída, hasta que vuelva a sincronizar.
     if (syncErrorShown) return;
     syncErrorShown = true;
-    toast(event.detail?.message || 'No se pudo sincronizar.', 'error');
+    const show = () => {
+      if (!syncErrorShown) return;
+      // No tapa el error del formulario abierto: espera a que se cierre.
+      if (!$('#modal').hidden) { setTimeout(show, 1000); return; }
+      toast(event.detail?.message || 'No se pudo sincronizar.', 'error');
+    };
+    show();
   });
   window.addEventListener('ivory37:sync-acknowledged', () => { syncErrorShown = false; if (!demoMode && data && ui.tab === 'jornadas') renderJornadas(); });
 

@@ -457,6 +457,9 @@ test('form errors stay visible and Escape, backdrop and Back do not discard edit
   await page.locator('#modal-save').click();
   await page.waitForTimeout(4200);
   assert.equal(await page.locator('#toast.error.show').count(), 1);
+  const formError = await page.locator('#toast-text').textContent();
+  await page.evaluate(() => dispatchEvent(new CustomEvent('ivory37:sync-error', { detail: { message: 'Fallo de nube' } })));
+  assert.equal(await page.locator('#toast-text').textContent(), formError);
 
   await page.locator('#t-importe').fill('18');
   await page.locator('.modal-backdrop').click({ position: { x: 5, y: 5 } });
@@ -466,7 +469,7 @@ test('form errors stay visible and Escape, backdrop and Back do not discard edit
   assert.equal(await modal.isVisible(), true);
   await back();
   await modal.waitFor({ state: 'hidden' });
-  await page.locator('#toast.show').waitFor({ state: 'hidden' }).catch(() => {});
+  await page.locator('#toast-text').filter({ hasText: 'Fallo de nube' }).waitFor();
   await page.waitForFunction(() => !document.querySelector('#toast').classList.contains('show'));
 });
 
@@ -515,6 +518,17 @@ test('the PIN delay survives reopening the app and a correct PIN clears it', asy
     await attempt('000000');
     await page.getByText('Intentos restantes: ' + left + '.', { exact: false }).waitFor();
   }
+  await page.evaluate(async () => {
+    // Una comprobación que ya estaba en curso no debe anular la espera.
+    const key = 'ivory37_local_lock_v1';
+    const saved = JSON.parse(window.IVORY37Storage.getItem(key));
+    window.IVORY37Storage.setItem(key, JSON.stringify({ ...saved, failed: 4, blockedUntil: 0 }));
+    for (let i = 0; i < 2; i++) {
+      document.querySelector('#privacy-pin').value = '000000';
+      document.querySelector('#privacy-unlock').click();
+    }
+  });
+  await page.getByText('Intentos restantes: 13.', { exact: false }).waitFor();
   await page.evaluate(() => window.IVORY37Storage.flush());
   await page.reload();
   await attempt('123456');
@@ -550,6 +564,15 @@ test('a shift with history can be calculated, restored and is not lost after a f
   await page.getByText('Historial de esta jornada').click();
   await page.locator('[data-history-index]').click();
   assert.equal(await page.locator('#f-notas').inputValue(), initial.jornadas[0].notas);
+
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#modal').isVisible(), true, 'changes made by buttons also count');
+  await page.keyboard.press('Escape');
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await edit();
+  await page.locator('[data-history-index]').evaluate(button => button.click());
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#modal').isVisible(), true, 'restoring history alone counts as a change');
 
   await page.locator('#f-extra').fill('30');
   await page.keyboard.press('Escape');

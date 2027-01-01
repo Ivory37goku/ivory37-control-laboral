@@ -435,7 +435,11 @@
     }
     if (response.status === 409) return { conflict: true };
     var result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'D1 no pudo sincronizar los datos.');
+    if (!response.ok) {
+      var failure = new Error(result.error || 'D1 no pudo sincronizar los datos.');
+      failure.sessionExpired = response.status === 401;
+      throw failure;
+    }
     return result;
   }
 
@@ -567,7 +571,7 @@
         var offline = navigator.onLine === false;
         var msg = offline ? 'Sin conexión · cambios guardados localmente; se reintentarán al volver internet.' : 'No se pudo sincronizar. ' + (error.message || 'Comprueba la conexión y pulsa «Sincronizar ahora».');
         showStatus(msg, 'error');
-        if (!offline && session && session.user) window.dispatchEvent(new CustomEvent('ivory37:sync-error', { detail: { message: msg } }));
+        if (!offline && (error.sessionExpired || (session && session.user))) window.dispatchEvent(new CustomEvent('ivory37:sync-error', { detail: { message: msg } }));
       })
       .finally(function () {
         inFlight = null;
