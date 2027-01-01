@@ -10,7 +10,7 @@ Registra el turno aunque estés sin conexión. Al cerrar el mes, compara las hor
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest"><img src="https://img.shields.io/badge/Descargar-v3.3.45-9bd83f?style=for-the-badge" alt="Descargar Control Laboral 3.3.45"></a>
+  <a href="https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest"><img src="https://img.shields.io/badge/Descargar-v3.3.46-9bd83f?style=for-the-badge" alt="Descargar Control Laboral 3.3.46"></a>
   <a href="https://ivory37goku.github.io/ivory37-control-laboral/"><img src="https://img.shields.io/badge/Abrir_app_web-152824?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=b5eed8" alt="Abrir la aplicación web"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Historial_de_cambios-152824?style=for-the-badge&amp;logo=github&amp;logoColor=b5eed8" alt="Consultar cambios"></a>
 </p>
@@ -26,31 +26,33 @@ Registra el turno aunque estés sin conexión. Al cerrar el mes, compara las hor
 
 ## Descargas
 
-La versión estable actual es **3.3.45**. Descarga el instalador correspondiente a tu dispositivo:
+La versión estable actual es **3.3.46**. Descarga el instalador correspondiente a tu dispositivo:
 
 | Plataforma | Instalador |
 | --- | --- |
-| Android | [APK paralelo](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-android-paralelo.apk) |
-| Windows x64 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-windows.exe) |
-| Linux · Ubuntu, Debian y Mint | [Paquete DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-amd64.deb) |
-| Linux · Fedora y derivados | [Paquete RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-x86_64.rpm) |
-| Linux · portátil | [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.45/control-laboral-3.3.45-linux-x64.AppImage) |
+| Android | [APK paralelo](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-android-paralelo.apk) |
+| Windows x64 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-windows.exe) |
+| Linux · Ubuntu, Debian y Mint | [Paquete DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-amd64.deb) |
+| Linux · Fedora y derivados | [Paquete RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-x86_64.rpm) |
+| Linux · portátil | [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-x64.AppImage) |
 | Web / PWA | [Abrir la app](https://ivory37goku.github.io/ivory37-control-laboral/) |
 
-También puedes consultar [todos los instaladores y sus sumas SHA-256](https://github.com/Ivory37goku/ivory37-control-laboral/releases/tag/v3.3.45) o abrir el [catálogo Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-control-laboral).
+También puedes consultar [todos los instaladores y sus sumas SHA-256](https://github.com/Ivory37goku/ivory37-control-laboral/releases/tag/v3.3.46) o abrir el [catálogo Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-control-laboral).
 
 El APK publicado es la edición paralela: se instala junto a la edición original y conserva sus propios datos. Para instalarlo, descarga el archivo y autoriza la instalación desde el navegador o gestor de archivos cuando Android lo solicite. En Windows, ejecuta el EXE y sigue el asistente. En iPhone y iPad, abre la web en Safari y elige **Compartir → Añadir a pantalla de inicio**.
 
 ## Novedades
 
-La versión **3.3.45** mejora la lectura y el manejo diario:
+La versión **3.3.46** hace más seguras las ediciones:
 
-- El resumen incorpora un anillo de progreso, un contador que se actualiza mientras trabajas y el registro de las últimas ocho semanas.
-- La vista de jornadas presenta el calendario mensual por colores; los filtros y ajustes se pliegan para dar más espacio al contenido en móvil.
-- Los viajes ocupan menos espacio y las acciones para eliminar quedan dentro de un menú.
-- Las horas se muestran en formato fácil de leer, como **7 h 30 min**; los cálculos y los informes mantienen los valores decimales.
-- El cierre mensual se presenta como un recibo, y «Cobrado» indica la parte ya recibida.
-- Mejoras de tipografía, avisos y foco al abrir formularios.
+- «Calcular» y «Cargar valores anteriores» vuelven a funcionar al editar una jornada ya modificada.
+- Al cambiar las horas extra se descarta la compensación anterior, que reducía el importe pendiente.
+- Escape, tocar fuera del formulario y el botón Atrás de Android avisan antes de descartar cambios.
+- Los errores de un formulario siguen visibles hasta que los corriges.
+- Las vacaciones de varios días avisan si cambiaron en otro dispositivo.
+- La espera tras cinco PIN incorrectos se mantiene al reabrir la app.
+- «Borrar todo» elimina también los borradores y la copia de recuperación.
+- La app avisa una vez cuando falla la sincronización.
 
 En Android, **Ajustes → Privacidad y recordatorios** muestra por separado si los recordatorios están activados, el permiso de notificaciones y la precisión del horario. Android puede aplazar alarmas por ahorro de batería; la precisión al minuto depende del dispositivo.
 
@@ -139,7 +141,7 @@ Las guías de plataforma están en [Android](android-app/README.md) y [Windows](
 - [Catálogo de descargas](https://creaciones.widelemon6.chatgpt.site/)
 - [Informar de un problema](https://github.com/Ivory37goku/ivory37-control-laboral/issues)
 
-Al comunicar un fallo, indica **3.3.45**, el dispositivo y los pasos para reproducirlo. Oculta datos personales en capturas o archivos de ejemplo.
+Al comunicar un fallo, indica **3.3.46**, el dispositivo y los pasos para reproducirlo. Oculta datos personales en capturas o archivos de ejemplo.
 
 ## Créditos y licencia
 
