@@ -41,7 +41,7 @@ function appHarness(seed, options = {}) {
     renderAll = renderAjustes = applyBranding = updateStorageUsage = () => {};
     data = loadData();
     window.qa = {
-      jornadaModal, extraModal, tripModal, payrollModal, syncPayrolls, effectivePayments, totals,
+      jornadaModal, extraModal, tripModal, calendarModal, payrollModal, syncPayrolls, effectivePayments, totals,
       monthBreakdown, restoreNativeStorage, storageSnapshot, renderTodayClock,
       num, uid, rateOn, setSetting, printPreparedReport, notify, requestNotifications, notificationState, renderNotifState,
       loadError: () => loadError,
@@ -314,4 +314,64 @@ test('an overnight open shift stays accessible even beside a closed record for t
   assert.equal(button.dataset.action, 'clock-out');
   assert.equal(label.textContent, 'Fichar salida');
   assert.equal(state.textContent, 'Trabajando');
+});
+
+test('changing overtime in a jornada discards the obsolete compensation so the new hours are billed', () => {
+  const compensated = { ...shift, horas_extra: 5, horas_compensadas: 3, fecha_compensacion: '2026-11-10' };
+  const qa = appHarness({ jornadas: [compensated],
+    ajustes: [{ clave: 'tarifa_historial', valor: JSON.stringify([{ desde: '2026-01-01', normal: 10, extra: 20, jornada: 8 }]) }] });
+  assert.equal(qa.totals().extraValue, 40);
+
+  qa.jornadaModal(shift.id);
+  shiftFields(qa, '5');
+  assert.equal(qa.dialog.onSave(), true);
+  assert.equal(qa.saved().jornadas[0].horas_compensadas, 3, 'unchanged overtime keeps its compensation');
+
+  qa.jornadaModal(shift.id);
+  shiftFields(qa, '2');
+  assert.equal(qa.dialog.onSave(), true);
+  const [saved] = qa.saved().jornadas;
+  assert.equal(saved.horas_extra, 2);
+  assert.equal('horas_compensadas' in saved, false);
+  assert.equal('fecha_compensacion' in saved, false);
+  assert.equal(qa.totals().extraH, 2);
+  assert.equal(qa.totals().extraValue, 40);
+});
+
+const leave = ['2026-11-09', '2026-11-10', '2026-11-11'].map((fecha, index) => ({
+  id: 'dia-' + index, grupo: 'vacas', fecha, tipo: 'vacaciones', concepto: 'Viaje', notas: '', creado: '2026-11-01T00:00:00.000Z' }));
+
+for (const [change, remote] of [
+  ['removed', leave.slice(0, 1)],
+  ['added', [...leave, { ...leave[2], id: 'dia-3', fecha: '2026-11-12' }]]
+]) {
+  test('a multi-day absence with days ' + change + ' remotely while open is not overwritten', () => {
+    const qa = appHarness({ ausencias: leave });
+    qa.calendarModal(leave[0].id);
+    qa.fields({ 'c-desde': '2026-11-09', 'c-hasta': '2026-11-11', 'c-tipo': 'vacaciones', 'c-concepto': 'Viaje', 'c-notas': '' });
+    qa.cloud({ ausencias: remote });
+    assert.equal(qa.dialog.onSave(), false);
+    assert.match(qa.toasts.at(-1), /cambió en otro dispositivo/);
+    assert.equal(qa.saved().ausencias.map(row => row.fecha).sort().join(), remote.map(row => row.fecha).join());
+  });
+}
+
+test('a cloud refresh while editing breaks only blocks when the breaks changed remotely', () => {
+  const edit = remoteBreaks => {
+    const qa = appHarness({ jornadas: [{ ...shift, interrupciones: [{ desde: '12:00', hasta: '13:00' }] }] });
+    qa.jornadaModal(shift.id);
+    shiftFields(qa, '1');
+    qa.fields({ 'shift-gaps': '12:00-12:30' });
+    qa.element('#f-extra', { value: '1', dataset: {} });
+    const remote = qa.current();
+    remote.jornadas[0].interrupciones = remoteBreaks;
+    qa.cloud(remote);
+    return { qa, saved: qa.dialog.onSave() };
+  };
+  const same = edit([{ desde: '12:00', hasta: '13:00' }]);
+  assert.equal(same.saved, true);
+  assert.equal(same.qa.saved().jornadas[0].interrupciones[0].hasta, '12:30');
+  const changed = edit([{ desde: '14:00', hasta: '14:30' }]);
+  assert.equal(changed.saved, false);
+  assert.match(changed.qa.toasts.at(-1), /cambió en otro dispositivo/);
 });

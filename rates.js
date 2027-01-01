@@ -30,9 +30,7 @@
   }
 
   function atDate(history, date, kind, fallback) {
-    var selected = null;
-    normalize(history, validDateKey).forEach(function (item) { if (item.desde <= date) selected = item; });
-    return selected ? selected[kind] : Number(fallback[kind]) || 0;
+    return active(history, date, fallback)[kind];
   }
 
   function upsert(history, version, fallback) {

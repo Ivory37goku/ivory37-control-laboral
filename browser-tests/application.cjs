@@ -207,6 +207,9 @@ test('reuses a mileage route, warns on a duplicate and includes the trip in its 
   await page.locator('#modal-save').click();
   await page.locator('#trip-warning').filter({ hasText: 'Ya existe un viaje parecido' }).waitFor();
   await page.keyboard.press('Escape');
+  await page.getByText('Hay cambios sin guardar', { exact: false }).waitFor();
+  assert.equal(await page.locator('#modal').isVisible(), true);
+  await page.keyboard.press('Escape');
   await page.locator('#modal').waitFor({ state: 'hidden' });
   await page.locator('[data-action="tab"][data-tab="pagos"]:visible').first().click();
   await page.getByText('Horas y viajes por obra o empresa', { exact: true }).click();
@@ -396,4 +399,195 @@ test('shows a running clock and progress ring while working', async t => {
   await page.clock.runFor(1100);
   assert.match(await page.locator('#hero-today-hours').textContent(), /^2:00:\d\d$/);
   assert.ok(parseFloat(await page.locator('#hero-ring').getAttribute('stroke-dasharray')) > 50);
+});
+
+test('editing overtime drops its compensation and a remotely shortened absence is not resurrected', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  await page.clock.setFixedTime(new Date('2026-11-14T11:00:00Z'));
+  const leave = ['2026-11-09', '2026-11-10', '2026-11-11'].map((fecha, index) => ({
+    id: 'dia-' + index, grupo: 'vacas', fecha, tipo: 'vacaciones', concepto: 'Puente' }));
+  await page.addInitScript(({ key, leave }) => {
+    if (localStorage.getItem(key + '_test_loaded')) return;
+    localStorage.setItem(key + '_test_loaded', '1');
+    localStorage.setItem(key, JSON.stringify({
+      jornadas: [{ id: 'compensada', fecha: '2026-11-04', horas_normales: 8, horas_extra: 5,
+        horas_compensadas: 3, fecha_compensacion: '2026-11-10', estado: 'confirmado' }],
+      ausencias: leave,
+      ajustes: [{ clave: 'auto_fichaje', valor: '0' }]
+    }));
+  }, { key, leave });
+  await page.goto(url + '/#jornadas');
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  const stored = () => page.evaluate(key => JSON.parse(window.IVORY37Storage.getItem(key)), key);
+
+  await page.locator('[data-action="edit-jornada"][data-id="compensada"]:visible').first().click();
+  await page.locator('#f-extra').fill('2');
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  const [shift] = (await stored()).jornadas;
+  assert.equal(shift.horas_extra, 2);
+  assert.equal('horas_compensadas' in shift, false);
+  assert.equal('fecha_compensacion' in shift, false);
+
+  await page.locator('[data-action="edit-calendar"][data-id="dia-0"]:visible').first().click();
+  await page.locator('#c-hasta').fill('2026-11-11');
+  const current = await stored();
+  await page.evaluate(detail => dispatchEvent(new CustomEvent('ivory37:cloud-data', { detail })),
+    { ...current, ausencias: current.ausencias.slice(0, 1) });
+  await page.locator('#modal-save').click();
+  await page.getByText('La incidencia cambió en otro dispositivo', { exact: false }).waitFor();
+  assert.equal(await page.locator('#modal').isVisible(), true);
+  assert.deepEqual((await stored()).ausencias.map(row => row.fecha), ['2026-11-09']);
+});
+
+test('form errors stay visible and Escape, backdrop and Back do not discard edits at once', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  await page.goto(url + '/#viajes');
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  const back = () => page.evaluate(() => window.IVORY37Back());
+  const modal = page.locator('#modal');
+  assert.equal(await back(), false);
+  const open = () => page.locator('[data-action="new-trip"]:visible').first().click();
+
+  await open();
+  assert.equal(await back(), true);
+  await modal.waitFor({ state: 'hidden' });
+
+  await open();
+  await page.locator('#modal-save').click();
+  await page.waitForTimeout(4200);
+  assert.equal(await page.locator('#toast.error.show').count(), 1);
+  const formError = await page.locator('#toast-text').textContent();
+  await page.evaluate(() => dispatchEvent(new CustomEvent('ivory37:sync-error', { detail: { message: 'Fallo de nube' } })));
+  assert.equal(await page.locator('#toast-text').textContent(), formError);
+
+  await page.locator('#t-importe').fill('18');
+  await page.locator('.modal-backdrop').click({ position: { x: 5, y: 5 } });
+  assert.equal(await modal.isVisible(), true);
+  await page.locator('#t-importe').fill('19');
+  assert.equal(await back(), true);
+  assert.equal(await modal.isVisible(), true);
+  await back();
+  await modal.waitFor({ state: 'hidden' });
+  await page.locator('#toast-text').filter({ hasText: 'Fallo de nube' }).waitFor();
+  await page.waitForFunction(() => !document.querySelector('#toast').classList.contains('show'));
+});
+
+test('wiping all data also removes shift drafts and the recovery copy', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  await page.goto(url);
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  await page.evaluate(key => {
+    localStorage.setItem(key + '_shift_draft_new', '{"values":{"f-notas":"privado"}}');
+    localStorage.setItem('ajeno', '1');
+    window.IVORY37Storage.setItem(key + '_recovery', '{"jornadas":[]}');
+  }, key);
+  const wipe = async () => {
+    await page.evaluate(() => document.querySelector('[data-action="reset"]').click());
+    await page.locator('#modal-save').click();
+    await page.locator('#modal').waitFor({ state: 'hidden' });
+  };
+  const draft = () => page.evaluate(key => localStorage.getItem(key + '_shift_draft_new'), key);
+  await page.goto(url + '/?demo=1');
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  await wipe();
+  assert.notEqual(await draft(), null, 'the demo never touches real drafts');
+  await page.goto(url);
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  await wipe();
+  assert.equal(await draft(), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('ajeno')), '1');
+  assert.equal(await page.evaluate(key => window.IVORY37Storage.getItem(key + '_recovery'), key), null);
+});
+
+test('the PIN delay survives reopening the app and a correct PIN clears it', async t => {
+  const { page, url } = await openApp(t, { serviceWorkers: 'block' });
+  await page.goto(url);
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  await page.evaluate(() => {
+    document.querySelector('#lock-new').value = document.querySelector('#lock-confirm').value = '123456';
+    document.querySelector('#lock-enable').click();
+  });
+  await page.waitForFunction(() => document.querySelector('#lock-status').textContent.startsWith('PIN activado'));
+  await page.reload();
+  const attempt = async pin => {
+    await page.locator('#privacy-pin').fill(pin);
+    await page.locator('#privacy-unlock').click();
+  };
+  for (let left = 19; left >= 15; left--) {
+    await attempt('000000');
+    await page.getByText('Intentos restantes: ' + left + '.', { exact: false }).waitFor();
+  }
+  await page.evaluate(() => {
+    // Una comprobación que ya estaba en curso no debe anular la espera.
+    localStorage.setItem('ivory37_local_lock_attempts_v1', JSON.stringify({ failed: 4, blockedUntil: 0 }));
+    for (let i = 0; i < 2; i++) {
+      document.querySelector('#privacy-pin').value = '000000';
+      document.querySelector('#privacy-unlock').click();
+    }
+  });
+  await page.getByText('Intentos restantes: 13.', { exact: false }).waitFor();
+  await page.reload();
+  await attempt('123456');
+  await page.getByText('Espera 30 segundos', { exact: false }).waitFor();
+  await page.clock.setFixedTime(new Date(Date.now() + 31000));
+  await attempt('123456');
+  await page.locator('#privacy-overlay').waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => localStorage.getItem('ivory37_local_lock_attempts_v1')), null);
+  // Un fallo no reescribe el PIN: otra pestaña podría haberlo cambiado.
+  const pin = () => page.evaluate(() => window.IVORY37Storage.getItem('ivory37_local_lock_v1'));
+  const saved = await pin();
+  await page.reload();
+  await attempt('000000');
+  await page.getByText('Intentos restantes: 19.', { exact: false }).waitFor();
+  assert.equal(await pin(), saved);
+});
+
+test('a shift with history can be calculated, restored and is not lost after a failed save', async t => {
+  const { page, url } = await openApp(t, { viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(({ key, initial }) => {
+    if (localStorage.getItem(key + '_test_loaded')) return;
+    localStorage.setItem(key + '_test_loaded', '1');
+    localStorage.setItem(key, JSON.stringify(initial));
+  }, { key, initial });
+  await page.goto(url + '/#jornadas');
+  await page.waitForFunction(() => window.IVORY37AppReady);
+  const edit = () => page.locator('[data-action="edit-jornada"][data-id="jornada-antigua"]:visible').first().click();
+  await edit();
+  await page.locator('#f-notas').fill('Nota corregida');
+  await page.locator('#modal-save').click();
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+
+  await edit();
+  await page.locator('#f-salida').fill('20:00');
+  await page.locator('#calc-hours').click();
+  assert.equal(await page.locator('#f-extra').inputValue(), '4');
+  await page.getByText('Historial de esta jornada').click();
+  await page.locator('[data-history-index]').click();
+  assert.equal(await page.locator('#f-notas').inputValue(), initial.jornadas[0].notas);
+
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#modal').isVisible(), true, 'changes made by buttons also count');
+  await page.keyboard.press('Escape');
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await edit();
+  await page.locator('[data-history-index]').evaluate(button => button.click());
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#modal').isVisible(), true, 'restoring history alone counts as a change');
+
+  await page.locator('#f-extra').fill('30');
+  await page.keyboard.press('Escape');
+  await page.locator('#modal-save').click();
+  await page.locator('#toast.error.show').waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#modal').isVisible(), true);
+  await page.keyboard.press('Escape');
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+
+  await page.locator('[data-action="tab"][data-tab="dashboard"]:visible').first().click();
+  await page.locator('[data-action="open-schedule"]').click();
+  await page.waitForFunction(() => document.activeElement.id === 'cfg-schedule');
+  assert.deepEqual(errors, []);
 });

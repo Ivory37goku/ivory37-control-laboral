@@ -453,8 +453,13 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (webView == null) { super.onBackPressed(); return; }
+        // La web cierra primero el formulario abierto y avisa si hay cambios sin guardar.
+        webView.evaluateJavascript("window.IVORY37Back ? window.IVORY37Back() : false", handled -> {
+            if ("true".equals(handled)) return;
+            if (webView != null && webView.canGoBack()) webView.goBack();
+            else super.onBackPressed();
+        });
     }
 
     @Override

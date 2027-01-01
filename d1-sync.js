@@ -424,6 +424,7 @@
       method: change ? 'POST' : 'GET', headers: headers, body: change && JSON.stringify(change)
     });
     assertSyncOwner(userId);
+    var sessionExpired = false;
     if (response.status === 401) {
       await client.auth.signOut();
       if (session?.user.id === userId) {
@@ -431,11 +432,16 @@
         session = null;
         remoteRowCache = undefined;
         showUser('');
+        sessionExpired = true;
       }
     }
     if (response.status === 409) return { conflict: true };
-    var result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'D1 no pudo sincronizar los datos.');
+    var result = await response.json().catch(function (error) { if (sessionExpired) return {}; throw error; });
+    if (!response.ok) {
+      var failure = new Error(result.error || 'D1 no pudo sincronizar los datos.');
+      failure.sessionExpired = sessionExpired;
+      throw failure;
+    }
     return result;
   }
 
@@ -564,7 +570,10 @@
     inFlight = performSync({ quiet: quiet })
       .catch(function (error) {
         console.error('Sincronización IVORY37:', error);
-        showStatus(navigator.onLine === false ? 'Sin conexión · cambios guardados localmente; se reintentarán al volver internet.' : 'No se pudo sincronizar. ' + (error.message || 'Comprueba la conexión y pulsa «Sincronizar ahora».'), 'error');
+        var offline = navigator.onLine === false;
+        var msg = offline ? 'Sin conexión · cambios guardados localmente; se reintentarán al volver internet.' : 'No se pudo sincronizar. ' + (error.message || 'Comprueba la conexión y pulsa «Sincronizar ahora».');
+        showStatus(msg, 'error');
+        if (!offline && (error.sessionExpired || (session && session.user))) window.dispatchEvent(new CustomEvent('ivory37:sync-error', { detail: { message: msg } }));
       })
       .finally(function () {
         inFlight = null;

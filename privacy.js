@@ -4,8 +4,9 @@
   if (new URLSearchParams(location.search).get('demo') === '1') return;
   const storage = window.IVORY37Storage;
   const key = 'ivory37_local_lock_v1';
-  let blockedUntil = 0;
-  let failed = 0;
+  // En localStorage y aparte del PIN: se guarda al instante y lo comparten todas las pestañas.
+  const attemptsKey = 'ivory37_local_lock_attempts_v1';
+  const attempts = () => { try { return JSON.parse(localStorage.getItem(attemptsKey)) || {}; } catch (_) { return {}; } };
   let totalFailed = 0;
   const maxTotalAttempts = 20;
   let hiddenAt = 0;
@@ -23,21 +24,25 @@
     const overlay = document.createElement('div'); overlay.id = 'privacy-overlay';
     overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Desbloquear Control Laboral');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0d1613;display:grid;place-items:center;padding:24px';
-    overlay.innerHTML = '<div style="width:min(100%,360px)"><h1>Control Laboral</h1><p>Introduce tu PIN local.</p><label class="field"><span>PIN</span><input class="input" id="privacy-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="btn primary" id="privacy-unlock" type="button">Desbloquear</button><p id="privacy-error" role="status"></p><p class="hint">Este bloqueo protege la pantalla. No cifra los archivos del dispositivo. Guarda el PIN: no puede recuperarse desde la nube.</p></div>';
+    overlay.innerHTML = '<div class="pin-box"><h1>Control Laboral</h1><p>Introduce tu PIN local.</p><label class="field"><span>PIN</span><input class="input" id="privacy-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="btn primary" id="privacy-unlock" type="button">Desbloquear</button><p id="privacy-error" role="status"></p><p class="hint">Este bloqueo protege la pantalla. No cifra los archivos del dispositivo. Guarda el PIN: no puede recuperarse desde la nube.</p></div>';
     for (const child of document.body.children) if (!['SCRIPT', 'STYLE'].includes(child.tagName)) child.inert = true;
     document.body.appendChild(overlay);
     document.getElementById('privacy-pin').focus();
     document.getElementById('privacy-unlock').onclick = async () => {
       const status = document.getElementById('privacy-error'); const input = document.getElementById('privacy-pin'); const pin = input.value; input.value = '';
-      if (Date.now() < blockedUntil) { status.textContent = 'Espera 30 segundos antes de reintentar.'; return; }
-      if (totalFailed >= maxTotalAttempts) { status.textContent = 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.'; return; }
       const current = config();
+      const wait = (attempts().blockedUntil || 0) - Date.now();
+      // El tope de 30 s evita un bloqueo largo si cambia la hora del dispositivo.
+      if (wait > 0 && wait <= 30000) { status.textContent = 'Espera 30 segundos antes de reintentar.'; return; }
+      if (totalFailed >= maxTotalAttempts) { status.textContent = 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.'; return; }
       if (!current || await derive(pin, current.salt) !== current.hash) {
         totalFailed++;
-        if (++failed >= 5) { blockedUntil = Date.now() + 30000; failed = 0; }
+        const previous = attempts(); const failed = (previous.failed || 0) + 1;
+        try { localStorage.setItem(attemptsKey, JSON.stringify({ failed: failed % 5, blockedUntil: failed >= 5 ? Date.now() + 30000 : previous.blockedUntil || 0 })); } catch (_) { /* Sigue el límite de esta sesión. */ }
         status.textContent = totalFailed >= maxTotalAttempts ? 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.' : 'PIN incorrecto. Intentos restantes: ' + (maxTotalAttempts - totalFailed) + '.'; return;
       }
-      locked = false; failed = 0; overlay.remove();
+      localStorage.removeItem(attemptsKey);
+      locked = false; overlay.remove();
       for (const child of document.body.children) child.inert = false;
     };
   }

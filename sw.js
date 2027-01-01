@@ -2,7 +2,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.45';
+const RELEASE_VERSION = '3.3.46';
 const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-estetica';
 const ASSETS = [
   './',
@@ -11,9 +11,7 @@ const ASSETS = [
   './aurora-ui.css?v=' + RELEASE_VERSION + '',
   './app.js',
   './i18n.js',
-  './ui-shifts.js',
-  './ui-payroll.js',
-  './ui-renderer.js',
+  './ui-shifts.js',  './ui-renderer.js',
   './assets/manrope.woff2',
   './vendor/fflate.js',
   './holidays.js',

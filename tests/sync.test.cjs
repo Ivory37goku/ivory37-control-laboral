@@ -69,6 +69,10 @@ test('offline installments reconcile by ID and competing edits retain unrelated 
   const deletion = mergeData(data([]), data([row('existing', 50), row('pc', 200)]), meta, meta, base);
   assert.equal(deletion.data.pagos[0].abonos.map(part => part.id).join(','), 'pc');
   assert.equal(deletion.conflicts.length, 0);
+  const overpaid = mergeData(data([row('existing', 50), row('mobile', 600)]), data([row('existing', 50), row('pc', 700)]), meta, meta, base);
+  assert.equal(overpaid.data.pagos[0].abonos.map(part => part.id).join(','), 'existing,mobile', 'receipts above the payroll amount are not added up');
+  assert.equal(overpaid.conflicts.length, 1);
+  assert.equal(overpaid.conflicts[0].alternate.abonos.map(part => part.id).join(','), 'existing,pc');
 });
 
 test('field-by-field resolution preserves the selected mix and refuses to overwrite a newer edit', () => {
@@ -470,6 +474,22 @@ test('reading login credentials clears the password field before the network req
   assert.equal(credentials.email, 'user@example.com');
   assert.equal(credentials.password, 'test-only-password');
   assert.equal(fields['#cloud-password'].value, '');
+});
+
+test('a session rejected by the server raises one sync alert unless the user signed out meanwhile', async () => {
+  const run = async (response, signsOut) => {
+    const session = { user: { id: 'account-a' }, access_token: 'x' };
+    const qa = createSyncHarness({ online: true, fetch: async () => response });
+    qa.localStorage.setItem('工V龱尺ㄚ㇌7_data_v1', JSON.stringify(base));
+    qa.sync.init(base);
+    const client = { auth: { getSession: async () => ({ data: { session } }), signOut: async () => { if (signsOut) qa.core.setSyncContext(client, null); } } };
+    qa.core.setSyncContext(client, session);
+    await qa.sync.syncNow();
+    return qa.events.map(event => event.type);
+  };
+  assert.deepEqual(await run(Response.json({ error: 'Sesión caducada' }, { status: 401 })), ['ivory37:sync-error']);
+  assert.deepEqual(await run(new Response('', { status: 401 })), ['ivory37:sync-error']);
+  assert.deepEqual(await run(Response.json({}, { status: 401 }), true), []);
 });
 
 test('signing out during a cloud read prevents applying or uploading its result', async () => {
