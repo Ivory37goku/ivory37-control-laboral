@@ -43,7 +43,14 @@ El APK publicado es la edición paralela: se instala junto a la edición origina
 
 ## Novedades
 
-La versión **3.3.46** hace más seguras las ediciones:
+La versión **3.3.47** mejora el PIN y los avisos:
+
+- Pulsar «Desbloquear» dos veces seguidas cuenta como un solo intento; con dos pestañas abiertas no se pierde ninguno de la cuenta.
+- El PIN correcto desbloquea aunque falle el almacenamiento del navegador.
+- La app avisa si tu sesión de sincronización caduca mientras la usas.
+- Los consejos del arranque ya no tapan el error de un formulario.
+
+La versión **3.3.46** hizo más seguras las ediciones:
 
 - «Calcular» y «Cargar valores anteriores» vuelven a funcionar al editar una jornada ya modificada.
 - Al cambiar las horas extra se descarta la compensación anterior, que reducía el importe pendiente.

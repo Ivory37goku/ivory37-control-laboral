@@ -1,4 +1,11 @@
 # Cambios
+## 3.3.47 — PIN y avisos más fiables
+
+- Pulsar «Desbloquear» dos veces seguidas cuenta como un solo intento, y dos pestañas abiertas a la vez no pierden intentos en la cuenta.
+- El PIN correcto desbloquea aunque falle el almacenamiento, y la app avisa si no puede guardar un intento fallido.
+- Avisa cuando la sesión de sincronización caduca mientras usas la app. Cerrar sesión cancela los avisos antiguos.
+- Los consejos del arranque ya no tapan el error de un formulario abierto.
+
 ## 3.3.46 — Ediciones más seguras
 
 - Corrige el error que dejaba sin función «Calcular» y «Cargar valores anteriores» al volver a editar una jornada ya modificada.

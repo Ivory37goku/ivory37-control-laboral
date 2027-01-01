@@ -2,7 +2,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'control-laboral-';
-const RELEASE_VERSION = '3.3.46';
+const RELEASE_VERSION = '3.3.47';
 const CACHE_NAME = CACHE_PREFIX + 'v' + RELEASE_VERSION + '-estetica';
 const ASSETS = [
   './',
