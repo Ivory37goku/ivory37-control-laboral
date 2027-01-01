@@ -1,4 +1,14 @@
 # Cambios
+## 3.3.46 — Ediciones más seguras
+
+- Corrige el error que dejaba sin función «Calcular» y «Cargar valores anteriores» al volver a editar una jornada ya modificada.
+- Cambiar las horas extra descarta la compensación anterior, que reducía el importe pendiente.
+- Las vacaciones de varios días avisan si cambiaron en otro dispositivo, y sincronizar mientras editas pausas ya no da un aviso falso.
+- Escape, tocar fuera del formulario y el botón Atrás de Android avisan antes de descartar cambios. Los errores siguen visibles hasta que los corriges.
+- La espera tras cinco PIN incorrectos se mantiene al reabrir la app.
+- «Borrar todo» elimina también los borradores y la copia de recuperación.
+- Avisa una vez cuando falla la sincronización y recupera los estilos que bloqueaba la política de seguridad.
+
 ## 3.3.45 — Revisión estética
 
 - Resumen con anillo de progreso, contador en vivo mientras trabajas y horas de las últimas ocho semanas. El gráfico «Esta semana» vuelve a mostrarse.
