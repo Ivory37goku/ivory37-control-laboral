@@ -10,7 +10,7 @@ Registra el turno aunque estés sin conexión. Al cerrar el mes, compara las hor
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest"><img src="https://img.shields.io/badge/Descargar-v3.3.46-9bd83f?style=for-the-badge" alt="Descargar Control Laboral 3.3.46"></a>
+  <a href="https://github.com/Ivory37goku/ivory37-control-laboral/releases/latest"><img src="https://img.shields.io/badge/Descargar-v3.3.47-9bd83f?style=for-the-badge" alt="Descargar Control Laboral 3.3.47"></a>
   <a href="https://ivory37goku.github.io/ivory37-control-laboral/"><img src="https://img.shields.io/badge/Abrir_app_web-152824?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=b5eed8" alt="Abrir la aplicación web"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Historial_de_cambios-152824?style=for-the-badge&amp;logo=github&amp;logoColor=b5eed8" alt="Consultar cambios"></a>
 </p>
@@ -26,18 +26,18 @@ Registra el turno aunque estés sin conexión. Al cerrar el mes, compara las hor
 
 ## Descargas
 
-La versión estable actual es **3.3.46**. Descarga el instalador correspondiente a tu dispositivo:
+La versión estable actual es **3.3.47**. Descarga el instalador correspondiente a tu dispositivo:
 
 | Plataforma | Instalador |
 | --- | --- |
-| Android | [APK paralelo](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-android-paralelo.apk) |
-| Windows x64 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-windows.exe) |
-| Linux · Ubuntu, Debian y Mint | [Paquete DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-amd64.deb) |
-| Linux · Fedora y derivados | [Paquete RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-x86_64.rpm) |
-| Linux · portátil | [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-x64.AppImage) |
+| Android | [APK paralelo](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.47/control-laboral-3.3.47-android-paralelo.apk) |
+| Windows x64 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.47/control-laboral-3.3.47-windows.exe) |
+| Linux · Ubuntu, Debian y Mint | [Paquete DEB](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.47/control-laboral-3.3.47-linux-amd64.deb) |
+| Linux · Fedora y derivados | [Paquete RPM](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.47/control-laboral-3.3.47-linux-x86_64.rpm) |
+| Linux · portátil | [AppImage](https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.47/control-laboral-3.3.47-linux-x64.AppImage) |
 | Web / PWA | [Abrir la app](https://ivory37goku.github.io/ivory37-control-laboral/) |
 
-También puedes consultar [todos los instaladores y sus sumas SHA-256](https://github.com/Ivory37goku/ivory37-control-laboral/releases/tag/v3.3.46) o abrir el [catálogo Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-control-laboral).
+También puedes consultar [todos los instaladores y sus sumas SHA-256](https://github.com/Ivory37goku/ivory37-control-laboral/releases/tag/v3.3.47) o abrir el [catálogo Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-control-laboral).
 
 El APK publicado es la edición paralela: se instala junto a la edición original y conserva sus propios datos. Para instalarlo, descarga el archivo y autoriza la instalación desde el navegador o gestor de archivos cuando Android lo solicite. En Windows, ejecuta el EXE y sigue el asistente. En iPhone y iPad, abre la web en Safari y elige **Compartir → Añadir a pantalla de inicio**.
 
@@ -148,7 +148,7 @@ Las guías de plataforma están en [Android](android-app/README.md) y [Windows](
 - [Catálogo de descargas](https://creaciones.widelemon6.chatgpt.site/)
 - [Informar de un problema](https://github.com/Ivory37goku/ivory37-control-laboral/issues)
 
-Al comunicar un fallo, indica **3.3.46**, el dispositivo y los pasos para reproducirlo. Oculta datos personales en capturas o archivos de ejemplo.
+Al comunicar un fallo, indica **3.3.47**, el dispositivo y los pasos para reproducirlo. Oculta datos personales en capturas o archivos de ejemplo.
 
 ## Créditos y licencia
 
