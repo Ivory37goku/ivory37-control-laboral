@@ -3,6 +3,43 @@
   "repository": "Ivory37goku/ivory37-control-laboral",
   "releases": [
     {
+      "tag_name": "v3.3.46",
+      "published_at": "2027-01-01T15:26:55Z",
+      "body": "Android incluye el APK de la edición paralela. Se instala por separado del APK estable.\n\n## What's Changed\n* Control Laboral 3.3.46: ediciones más seguras by @Ivory37goku in https://github.com/Ivory37goku/ivory37-control-laboral/pull/18\n\n\n**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.45...v3.3.46",
+      "assets": [
+        {
+          "name": "control-laboral-3.3.46-android-paralelo.apk",
+          "state": "uploaded",
+          "size": 1303115,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-android-paralelo.apk"
+        },
+        {
+          "name": "control-laboral-3.3.46-linux-amd64.deb",
+          "state": "uploaded",
+          "size": 103353080,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-amd64.deb"
+        },
+        {
+          "name": "control-laboral-3.3.46-linux-x64.AppImage",
+          "state": "uploaded",
+          "size": 125917336,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-x64.AppImage"
+        },
+        {
+          "name": "control-laboral-3.3.46-linux-x86_64.rpm",
+          "state": "uploaded",
+          "size": 97841100,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-linux-x86_64.rpm"
+        },
+        {
+          "name": "control-laboral-3.3.46-windows.exe",
+          "state": "uploaded",
+          "size": 121662830,
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-control-laboral/releases/download/v3.3.46/control-laboral-3.3.46-windows.exe"
+        }
+      ]
+    },
+    {
       "tag_name": "v3.3.45",
       "published_at": "2026-12-23T09:34:19Z",
       "body": "Android incluye el APK de la edición paralela. Se instala por separado del APK estable.\n\n**Full Changelog**: https://github.com/Ivory37goku/ivory37-control-laboral/compare/v3.3.44...v3.3.45",
