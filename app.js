@@ -27,6 +27,7 @@
   let data = null;
   let loadError = false;
   let modalSave = null;
+  let modalDirty = false;
   let modalDelete = null;
   let lastFocus = null;
   let lastAutoCheck = 0;
@@ -866,7 +867,9 @@
       else if (difference < 0) comparison = fmtMoney(-difference) + ' por encima';
       else comparison = 'Coincide con la tarifa';
     }
-    const rate = (amount) => fmtMoney(amount / row.extraHours) + '/h';
+    // La media €/h se calcula sobre las horas facturables (las que se pagan), no sobre las trabajadas, que pueden incluir horas compensadas con descanso.
+    const billableH = row.paidExtraHours + row.pendingExtraHours;
+    const rate = (amount) => billableH > 0 ? fmtMoney(amount / billableH) + '/h' : '—';
     return `<article class="chart-extra-month">
       <header class="chart-extra-top"><h3>${esc(month)}</h3><strong>${esc(fmtHours(row.extraHours))}</strong></header>
       <dl class="chart-extra-values">
@@ -883,11 +886,11 @@
   function renderRecentPayrolls() {
     const box = $('#recent-payrolls'); if (!box) return;
     const rows = effectivePayments().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 3);
-    if (!rows.length) { box.innerHTML = '<div class="empty" style="padding:22px"><strong>Sin nóminas</strong>Añade jornadas y pulsa «Recalcular» en Pagos.</div>'; return; }
+    if (!rows.length) { box.innerHTML = '<div class="empty"><strong>Sin nóminas</strong>Añade jornadas y pulsa «Recalcular» en Pagos.</div>'; return; }
     box.innerHTML = rows.map((p) => {
       const ok = p.confirmado; const meta = [fmtMonth(p.mes_key || p.fecha.slice(0, 7))];
       if (p.horas_normales_mes) meta.push(fmtHours(p.horas_normales_mes)); if (p.dias_laborables) meta.push(p.dias_laborables + ' días');
-      return '<div class="row" style="--edge:' + (ok ? 'var(--ok)' : 'var(--warn)') + '"><div class="main"><p class="title">' + esc(p.concepto) + '</p><p class="sub">' + esc(meta.join(' · ')) + '</p></div><div class="row-actions"><span class="amount">' + fmtMoney(p.importe) + '</span><span class="badge ' + (ok ? 'ok' : 'warn') + '">' + (ok ? 'Confirmada' : 'Pendiente') + '</span></div></div>';
+      return '<div class="row ' + (ok ? 'edge-ok' : 'edge-warn') + '"><div class="main"><p class="title">' + esc(p.concepto) + '</p><p class="sub">' + esc(meta.join(' · ')) + '</p></div><div class="row-actions"><span class="amount">' + fmtMoney(p.importe) + '</span><span class="badge ' + (ok ? 'ok' : 'warn') + '">' + (ok ? 'Confirmada' : 'Pendiente') + '</span></div></div>';
     }).join('');
   }
 
@@ -896,7 +899,7 @@
     if (setting('setup_dismissed') === '1') { card.hidden = true; return; }
     const hasData = data.jornadas.length || data.viajes.length || data.pagos.length || data.ausencias.length;
     const items = [{ done: Boolean(String(setting('user_name') || '').trim()), label: 'Pon tu nombre', action: 'open-profile' },{ done: Boolean(scheduleWindow()), label: 'Configura tu horario', action: 'open-schedule' },{ done: data.jornadas.length > 0, label: 'Registra tu primera jornada', action: 'new-jornada' }];
-    if (hasData) items.push({ done: recentBackup(), label: 'Descarga copia de seguridad', action: 'export-json' });
+    if (hasData) items.push({ done: recentBackup(), label: 'Descarga copia de seguridad', action: 'export-encrypted' });
     const done = items.filter((i) => i.done).length;
     const progEl = $('#setup-progress'); if (progEl) progEl.textContent = done + '/' + items.length;
     const barEl = $('#setup-bar'); if (barEl) {
@@ -909,17 +912,6 @@
 
   function recentBackup() { const key = setting('last_backup'); if (!isDateKey(key)) return false; return (Date.now() - parseKey(key).getTime()) <= 30 * 86400000; }
   function renderBackupInfo() { const el = $('#last-backup'); if (!el) return; const key = setting('last_backup'); el.textContent = isDateKey(key) ? fmtDate(key) : 'nunca'; }
-
-  function visibleJornadas() {
-    let list = data.jornadas.slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
-    if (ui.filter === 'confirmado') list = list.filter((j) => j.estado === 'confirmado'); else if (ui.filter === 'provisional') list = list.filter((j) => j.estado === 'provisional'); else if (ui.filter === 'extra') list = list.filter((j) => j.horas_extra > 0); else if (ui.filter === 'pendiente') list = list.filter((j) => j.estado === 'confirmado' && hoursToBill(j) > 0 && !j.pagado_extras);
-    const month = $('#jornadas-month')?.value;
-    if (month) list = list.filter(j => j.fecha.startsWith(month));
-    const project = $('#jornadas-project')?.value.trim().toLocaleLowerCase('es');
-    if (project) list = list.filter(j => j.proyectos?.some(row => row.nombre.toLocaleLowerCase('es').includes(project)));
-    const q = ui.query.trim().toLowerCase(); if (q) list = list.filter((j) => (j.fecha + ' ' + j.notas + ' ' + j.estado).toLowerCase().indexOf(q) !== -1);
-    return list;
-  }
 
   function badgeFor(j) { const state = j.estado === 'provisional' ? '<span class="badge warn">Provisional</span>' : '<span class="badge ok">Confirmada</span>'; return state + (j.auto ? '<span class="badge info">Auto</span>' : '') + '<span class="badge muted">' + esc(cloudSync?.jornadaSyncStatus?.(j) || 'Guardada en este dispositivo') + '</span>'; }
 
@@ -949,39 +941,11 @@
     const provisional = data.jornadas.filter((j) => j.estado === 'provisional').length;
     const confirmAll = $('#confirm-all-btn');
     if (confirmAll) { confirmAll.hidden = provisional === 0; const label = $('#confirm-all-label'); if (label) label.textContent = provisional === 1 ? 'Confirmar 1 provisional' : 'Confirmar ' + provisional + ' provisionales'; }
-    if (window.IVORY37UIRenderer) {
-      window.IVORY37UIRenderer.renderJornadas(data, ui, esc, fmtHours, hoursFmt, badgeFor, shiftDetailsMarkup, hoursToBill);
-    } else {
-      const all = visibleJornadas(); const shown = all.slice(0, ui.limit);
-      const cards = $('#jornadas-cards'); const rows = $('#jornadas-rows'); const empty = $('#jornadas-empty'); const more = $('#load-more');
-      const countEl = $('#jornadas-count'); if (countEl) countEl.textContent = all.length + (all.length === 1 ? ' jornada' : ' jornadas') + (shown.length < all.length ? ' (mostrando ' + shown.length + ')' : '') + (ui.query ? ' para «' + ui.query + '»' : '');
-      if (!shown.length) { if (cards) cards.innerHTML = ''; if (rows) rows.innerHTML = ''; if (empty) { empty.hidden = false; empty.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-calendar"></use></svg><strong>Sin jornadas</strong>' + (ui.query || ui.filter !== 'all' ? 'Prueba otro filtro.' : 'Crea la primera con «Nueva».'); } if (more) more.hidden = true; return; }
-      if (empty) empty.hidden = true;
-      if (cards) cards.innerHTML = shown.map((j) => {
-        const date = parseKey(j.fecha); const day = date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }); const weekday = date.toLocaleDateString('es-ES', { weekday: 'long' }); const clock = j.entrada && j.salida ? esc(j.entrada + ' – ' + j.salida) : (j.entrada ? esc(j.entrada + ' – …') : 'Sin fichaje'); const net = j.entrada && !j.salida ? 'En curso' : fmtHours(round2(j.horas_normales + j.horas_extra)) + ' netas';
-        return '<article class="card day-card"><div class="top"><div><div class="day-date">' + esc(day) + '</div><div class="day-week">' + esc(weekday) + '</div></div>' + badgeFor(j) + '</div><div class="day-hours"><span class="mono">' + clock + '</span><strong>' + esc(net) + '</strong></div>' + shiftDetailsMarkup(j) + '<div class="day-actions" style="margin-top:10px"><button class="btn ghost sm" type="button" data-action="add-extra" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-plus"></use></svg> Extra</button><button class="btn ghost sm" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-pen"></use></svg> Editar</button></div></article>';
-      }).join('');
-      if (rows) rows.innerHTML = shown.map((j) => {
-        const date = parseKey(j.fecha); const clock = j.entrada && j.salida ? esc(j.entrada + ' – ' + j.salida) : (j.entrada ? esc(j.entrada + ' – …') : '<span class="muted">Sin fichaje</span>');
-        return '<tr><td><div class="t-date">' + esc(date.toLocaleDateString('es-ES')) + '</div><div class="t-week">' + esc(date.toLocaleDateString('es-ES', { weekday: 'short' })) + '</div></td><td class="mono">' + clock + shiftDetailsMarkup(j) + '</td><td class="t-num">' + (j.entrada && !j.salida ? 'En curso' : hoursFmt.format(round2(j.horas_normales + j.horas_extra))) + '</td><td class="t-num" style="color:' + (j.horas_extra > 0 ? 'var(--brand)' : 'var(--muted)') + '">' + (j.horas_extra > 0 ? '+' + hoursFmt.format(j.horas_extra) : '—') + '</td><td>' + badgeFor(j) + '</td><td><div class="t-actions"><button class="icon-btn" type="button" data-action="add-extra" data-id="' + esc(j.id) + '" aria-label="Añadir extra"><svg class="i"><use href="#i-plus"></use></svg></button><button class="icon-btn" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button></div></td></tr>';
-      }).join('');
-      if (more) more.hidden = all.length <= ui.limit;
-    }
+    window.IVORY37UIRenderer.renderJornadas(data, ui, esc, fmtHours, hoursFmt, badgeFor, shiftDetailsMarkup, hoursToBill);
   }
 
   function renderTrips() {
-    if (window.IVORY37UIRenderer) {
-      window.IVORY37UIRenderer.renderTrips(data, esc, fmtDate, fmtMoney);
-    } else {
-      const list = data.viajes.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)); const box = $('#trips-list'); const empty = $('#trips-empty');
-      if (!box) return;
-      if (!list.length) { box.innerHTML = ''; if (empty) { empty.hidden = false; empty.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-car"></use></svg><strong>Sin viajes</strong>Añade dietas o kilometraje.'; } return; }
-      if (empty) empty.hidden = true;
-      box.innerHTML = list.map((v) => {
-        const paid = v.pagado === 1;
-        return '<div class="row" style="--edge:' + (paid ? 'var(--ok)' : 'var(--bad)') + '"><div class="main"><p class="title">' + esc(v.concepto) + '</p><p class="sub"><span>' + esc(fmtDate(v.fecha)) + '</span>' + (v.notas ? '<span>' + esc(v.notas) + '</span>' : '') + '<span class="badge ' + (paid ? 'ok' : 'bad') + '">' + (paid ? 'Cobrado' : 'Pendiente') + '</span></p></div><div class="row-actions"><span class="amount">' + fmtMoney(v.importe) + '</span>' + (paid ? '<button class="btn ghost sm" type="button" data-action="unmark-trip" data-id="' + esc(v.id) + '">Deshacer</button>' : '<button class="btn primary sm" type="button" data-action="mark-trip" data-id="' + esc(v.id) + '">Cobrado</button>') + '<button class="icon-btn" type="button" data-action="edit-trip" data-id="' + esc(v.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button><button class="icon-btn bad" type="button" data-action="delete-trip" data-id="' + esc(v.id) + '" aria-label="Eliminar"><svg class="i"><use href="#i-trash"></use></svg></button></div></div>';
-      }).join('');
-    }
+    window.IVORY37UIRenderer.renderTrips(data, esc, fmtDate, fmtMoney);
   }
 
   let closingMonth = '';
@@ -1561,21 +1525,21 @@
     const subEl = $('#sum-pending-payrolls-sub'); if (subEl) subEl.textContent = products.filter((p) => !p.confirmado && p.tipo === 'nomina_auto').length + ' sin confirmar';
     const payroll = $('#payroll-list');
     if (payroll) {
-      if (!products.length) { payroll.innerHTML = '<div class="empty" style="padding:22px"><strong>Sin nóminas</strong>Se generan al añadir jornadas.</div>'; }
+      if (!products.length) { payroll.innerHTML = '<div class="empty"><strong>Sin nóminas</strong>Se generan al añadir jornadas.</div>'; }
       else {
         payroll.innerHTML = products.map((p) => {
           const ok = p.confirmado; const meta = [fmtMonth(p.mes_key || p.fecha.slice(0, 7))]; if (p.dias_laborables) meta.push(p.dias_laborables + ' días'); if (p.horas_normales_mes) meta.push(fmtHours(p.horas_normales_mes));
-          return '<div class="row payroll-record" style="--edge:' + (ok ? 'var(--ok)' : 'var(--warn)') + '"><div class="main"><p class="title">' + esc(p.concepto) + '</p><p class="sub">' + esc(meta.join(' · ')) + ' <span class="badge ' + (p.tipo === 'nomina_auto' ? 'info' : 'muted') + '">' + (p.tipo === 'nomina_auto' ? 'Auto' : 'Manual') + '</span></p><details class="record-details"><summary><span>Previsto <b>' + fmtMoney(p.importe) + '</b></span><span>Cobrado <b>' + fmtMoney(paidPayroll(p)) + '</b></span><span>Pendiente <b>' + fmtMoney(round2(p.importe - paidPayroll(p))) + '</b></span></summary>' + payrollBreakdownMarkup(p) + '</details></div><div class="row-actions"><button class="btn ghost sm" type="button" data-action="' + (ok ? 'unconfirm-payroll' : 'confirm-payroll') + '" data-id="' + esc(p.id) + '">' + (ok ? 'Deshacer' : p.abonos?.length ? 'Ver abonos' : 'Confirmar') + '</button>' + (!ok && p.tipo === 'nomina_auto' && !p.abonos?.length ? '<button class="btn ghost sm" type="button" data-action="partial-payroll" data-id="' + esc(p.id) + '">Abono</button>' : '') + '<button class="btn ghost sm" type="button" data-action="receipt-payroll" data-id="' + esc(p.id) + '">Justificante</button><button class="icon-btn" type="button" data-action="edit-payroll" data-id="' + esc(p.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button><button class="icon-btn bad" type="button" data-action="delete-payroll" data-id="' + esc(p.id) + '" aria-label="Eliminar"><svg class="i"><use href="#i-trash"></use></svg></button></div></div>';
+          return '<div class="row payroll-record ' + (ok ? 'edge-ok' : 'edge-warn') + '"><div class="main"><p class="title">' + esc(p.concepto) + '</p><p class="sub">' + esc(meta.join(' · ')) + ' <span class="badge ' + (p.tipo === 'nomina_auto' ? 'info' : 'muted') + '">' + (p.tipo === 'nomina_auto' ? 'Auto' : 'Manual') + '</span></p><details class="record-details"><summary><span>Previsto <b>' + fmtMoney(p.importe) + '</b></span><span>Cobrado <b>' + fmtMoney(paidPayroll(p)) + '</b></span><span>Pendiente <b>' + fmtMoney(round2(p.importe - paidPayroll(p))) + '</b></span></summary>' + payrollBreakdownMarkup(p) + '</details></div><div class="row-actions"><button class="btn ghost sm" type="button" data-action="' + (ok ? 'unconfirm-payroll' : 'confirm-payroll') + '" data-id="' + esc(p.id) + '">' + (ok ? 'Deshacer' : p.abonos?.length ? 'Ver abonos' : 'Confirmar') + '</button>' + (!ok && p.tipo === 'nomina_auto' && !p.abonos?.length ? '<button class="btn ghost sm" type="button" data-action="partial-payroll" data-id="' + esc(p.id) + '">Abono</button>' : '') + '<button class="btn ghost sm" type="button" data-action="receipt-payroll" data-id="' + esc(p.id) + '">Justificante</button><button class="icon-btn" type="button" data-action="edit-payroll" data-id="' + esc(p.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button><button class="icon-btn bad" type="button" data-action="delete-payroll" data-id="' + esc(p.id) + '" aria-label="Eliminar"><svg class="i"><use href="#i-trash"></use></svg></button></div></div>';
         }).join('');
       }
     }
     const extras = data.jornadas.filter((j) => j.estado === 'confirmado' && j.horas_extra > 0).sort((a, b) => b.fecha.localeCompare(a.fecha)); const box = $('#extras-list');
     const totalHours = round2(extras.reduce((sum, j) => sum + j.horas_extra, 0)); const totEl = $('#extras-total'); if (totEl) totEl.textContent = fmtHours(totalHours);
     if (!box) return;
-    if (!extras.length) { box.innerHTML = '<div class="empty" style="padding:22px"><strong>Sin horas extra</strong>Añádelas desde una jornada.</div>'; return; }
+    if (!extras.length) { box.innerHTML = '<div class="empty"><strong>Sin horas extra</strong>Añádelas desde una jornada.</div>'; return; }
     box.innerHTML = extras.map((j) => {
       const paid = j.pagado_extras; const compensated = j.fecha_compensacion; const value = round2(hoursToBill(j) * rateOn(j.fecha, 'extra'));
-      return '<div class="row" style="--edge:' + (paid ? 'var(--ok)' : 'var(--bad)') + '"><div class="main"><p class="title">' + esc(fmtDate(j.fecha)) + ' · +' + fmtHours(j.horas_extra) + '</p><p class="sub">' + fmtMoney(value) + ' · <span class="badge ' + (paid ? 'ok' : 'bad') + '">' + (paid ? 'Pagado' : compensated && !hoursToBill(j) ? 'Compensado con descanso' : 'Pendiente') + '</span></p></div><div class="row-actions">' + (paid ? '<button class="btn ghost sm" type="button" data-action="mark-extra-unpaid" data-id="' + esc(j.id) + '">Deshacer</button>' : '<button class="btn primary sm" type="button" data-action="mark-extra-paid" data-id="' + esc(j.id) + '">Pagado</button>') + (!paid ? '<button class="btn ghost sm" type="button" data-action="compensate-extra" data-id="' + esc(j.id) + '">' + (compensated ? 'Editar descanso' : 'Compensar con descanso') + '</button>' : '') + '</div></div>';
+      return '<div class="row ' + (paid ? 'edge-ok' : 'edge-bad') + '"><div class="main"><p class="title">' + esc(fmtDate(j.fecha)) + ' · +' + fmtHours(j.horas_extra) + '</p><p class="sub">' + fmtMoney(value) + ' · <span class="badge ' + (paid ? 'ok' : 'bad') + '">' + (paid ? 'Pagado' : compensated && !hoursToBill(j) ? 'Compensado con descanso' : 'Pendiente') + '</span></p></div><div class="row-actions">' + (paid ? '<button class="btn ghost sm" type="button" data-action="mark-extra-unpaid" data-id="' + esc(j.id) + '">Deshacer</button>' : '<button class="btn primary sm" type="button" data-action="mark-extra-paid" data-id="' + esc(j.id) + '">Pagado</button>') + (!paid ? '<button class="btn ghost sm" type="button" data-action="compensate-extra" data-id="' + esc(j.id) + '">' + (compensated ? 'Editar descanso' : 'Compensar con descanso') + '</button>' : '') + '</div></div>';
     }).join('');
   }
 
@@ -1631,6 +1595,8 @@
     if (!card) return;
     card.classList.toggle('is-collapsed', !open);
     card.querySelector('.collapse-toggle')?.setAttribute('aria-expanded', String(open));
+    // Una sección plegada no debe recibir foco de teclado ni del lector (campos invisibles).
+    for (const child of card.children) if (!child.classList.contains('collapse-toggle')) child.inert = !open;
   }
   // En el móvil, Ajustes empieza plegado: solo queda abierto el perfil.
   function setupCollapsibleSettings() {
@@ -1669,10 +1635,10 @@
   function renderRateHistory() {
     const box = $('#rate-history-list'); if (!box) return;
     const rows = rateHistory().slice().reverse();
-    if (!rows.length) { box.innerHTML = '<p class="muted small" style="margin:0">Aún no hay cambios históricos. Al guardar, se conservará la tarifa actual como base para las fechas anteriores.</p>'; return; }
+    if (!rows.length) { box.innerHTML = '<p class="muted small mz">Aún no hay cambios históricos. Al guardar, se conservará la tarifa actual como base para las fechas anteriores.</p>'; return; }
     const today = dateKey(new Date());
     const active = rows.filter((item) => item.desde <= today)[0];
-    box.innerHTML = '<p class="eyebrow" style="margin:8px 0 0">Histórico de tarifas</p>' + rows.map((item) => {
+    box.innerHTML = '<p class="eyebrow mt8">Histórico de tarifas</p>' + rows.map((item) => {
       const label = item.desde === '1970-01-01' ? 'Tarifa base anterior al histórico' : 'Desde ' + fmtDate(item.desde);
       const state = item.desde > today ? 'Programada' : active && active.desde === item.desde ? 'Vigente' : 'Histórica';
       return '<div class="row"><div class="main"><p class="title">' + esc(label) + ' <span class="badge info">' + state + '</span></p><p class="sub">Normal ' + fmtMoney(item.normal) + '/h · Extra ' + fmtMoney(item.extra) + '/h · Jornada ' + fmtHours(item.jornada) + '</p></div><div class="row-actions"><button class="btn ghost sm" type="button" data-action="load-rate" data-date="' + esc(item.desde) + '">Editar</button>' + (item.desde === '1970-01-01' ? '' : '<button class="icon-btn bad" type="button" data-action="delete-rate" data-date="' + esc(item.desde) + '" aria-label="Eliminar tarifa de ' + esc(fmtDate(item.desde)) + '"><svg class="i"><use href="#i-trash"></use></svg></button>') + '</div></div>';
@@ -1824,8 +1790,8 @@
     const box = $('#sync-conflicts'); if (!box) return;
     const conflicts = cloudSync?.getConflicts() || [];
     const pending = conflicts.filter((item) => !item.resolved).slice().reverse();
-    if (!pending.length) { box.innerHTML = conflicts.length ? '<p class="muted small" style="margin:0">Conflictos revisados: ' + conflicts.length + '</p>' : ''; return; }
-    box.innerHTML = '<p class="eyebrow" style="margin:8px 0 0">Revisar cambios entre dispositivos</p>' + pending.map((item) => '<div class="row" style="--edge:var(--warn)"><div class="main"><p class="title">' + esc(({ jornadas: 'Jornada', viajes: 'Viaje', pagos: 'Pago', ausencias: 'Incidencia' })[item.collection] || 'Registro') + ' · dos versiones</p><p class="sub"><b>Campos distintos:</b> ' + esc(conflictDifferences(item.chosen, item.alternate).join(' · ') || 'Ninguno (solo metadatos)') + '<br><b>Versión aplicada:</b> ' + esc(conflictItemLabel(item.collection, item.chosen)) + '<br><b>Versión alternativa:</b> ' + esc(conflictItemLabel(item.collection, item.alternate)) + '</p></div><div class="row-actions"><button class="btn ghost sm" type="button" data-action="resolve-conflict" data-id="' + esc(item.id) + '" data-choice="keep">Conservar aplicada</button><button class="btn primary sm" type="button" data-action="resolve-conflict" data-id="' + esc(item.id) + '" data-choice="restore">Restaurar alternativa</button>' + (item.collection === 'jornadas' ? '<button class="btn ghost sm" type="button" data-action="merge-shift-conflict" data-id="' + esc(item.id) + '">Combinar campos</button>' : '') + '</div></div>').join('');
+    if (!pending.length) { box.innerHTML = conflicts.length ? '<p class="muted small mz">Conflictos revisados: ' + conflicts.length + '</p>' : ''; return; }
+    box.innerHTML = '<p class="eyebrow mt8">Revisar cambios entre dispositivos</p>' + pending.map((item) => '<div class="row edge-warn"><div class="main"><p class="title">' + esc(({ jornadas: 'Jornada', viajes: 'Viaje', pagos: 'Pago', ausencias: 'Incidencia' })[item.collection] || 'Registro') + ' · dos versiones</p><p class="sub"><b>Campos distintos:</b> ' + esc(conflictDifferences(item.chosen, item.alternate).join(' · ') || 'Ninguno (solo metadatos)') + '<br><b>Versión aplicada:</b> ' + esc(conflictItemLabel(item.collection, item.chosen)) + '<br><b>Versión alternativa:</b> ' + esc(conflictItemLabel(item.collection, item.alternate)) + '</p></div><div class="row-actions"><button class="btn ghost sm" type="button" data-action="resolve-conflict" data-id="' + esc(item.id) + '" data-choice="keep">Conservar aplicada</button><button class="btn primary sm" type="button" data-action="resolve-conflict" data-id="' + esc(item.id) + '" data-choice="restore">Restaurar alternativa</button>' + (item.collection === 'jornadas' ? '<button class="btn ghost sm" type="button" data-action="merge-shift-conflict" data-id="' + esc(item.id) + '">Combinar campos</button>' : '') + '</div></div>').join('');
   }
 
   function applyBrandColor(value) {
@@ -1916,21 +1882,42 @@
     box.className = 'toast show ' + (type === 'warn' ? 'warn' : type === 'error' ? 'error' : type === 'info' ? 'info' : '');
     if (icon) icon.setAttribute('href', type === 'warn' || type === 'error' || type === 'info' ? '#i-alert' : '#i-check');
     box.classList.toggle('at-top', !$('#modal').hidden);
-    clearTimeout(toast._timer); toast._timer = setTimeout(() => { box.classList.remove('show'); }, 3200);
+    clearTimeout(toast._timer);
+    // Con un formulario abierto, el motivo del fallo sigue a la vista mientras se corrige.
+    const hide = () => { if ((type === 'error' || type === 'warn') && !$('#modal').hidden) toast._timer = setTimeout(hide, 500); else box.classList.remove('show'); };
+    toast._timer = setTimeout(hide, 3200);
   }
 
   function openModal(options) {
-    lastFocus = document.activeElement; modalSave = options.onSave || null; modalDelete = options.onDelete || null;
+    lastFocus = document.activeElement; modalSave = options.onSave || null; modalDelete = options.onDelete || null; modalDirty = false;
     $('#modal-title').textContent = options.title || ''; $('#modal-body').innerHTML = options.body || '';
     const save = $('#modal-save'); save.textContent = options.saveText || 'Guardar'; save.className = 'btn ' + (options.danger ? 'danger' : 'primary'); save.hidden = Boolean(options.hideSave);
     $('#modal-delete').hidden = !modalDelete; $('#modal').hidden = false; document.body.style.overflow = 'hidden';
-    setTimeout(() => { const first = $('#modal-body input:not([type="hidden"]), #modal-body select, #modal-body textarea, #modal-save:not([hidden])') || $('.modal-panel'); if (first && !$('#modal-body').contains(document.activeElement)) first.focus(); }, 40);
+    setTimeout(() => {
+      // En una acción peligrosa el foco va a Cancelar, no al botón que borra (evita borrar con un Enter de más).
+      const cancel = options.danger ? $('.modal-foot [data-action="close-modal"]') : null;
+      const first = cancel || $('#modal-body input:not([type="hidden"]), #modal-body select, #modal-body textarea, #modal-save:not([hidden])') || $('.modal-panel');
+      if (first && !$('#modal-body').contains(document.activeElement)) first.focus();
+    }, 40);
   }
 
   function closeModal() { $('#modal').hidden = true; document.body.style.overflow = ''; modalSave = null; modalDelete = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 
+  // Salidas fáciles de pulsar sin querer: Escape, fondo y botón Atrás.
+  function dismissModal() {
+    if (!modalDirty) { closeModal(); return; }
+    modalDirty = false;
+    toast('Hay cambios sin guardar. Repite para descartarlos.', 'warn');
+  }
+  $('#modal-body')?.addEventListener('input', () => { modalDirty = true; });
+  window.IVORY37Back = () => {
+    if ($('#modal').hidden || $('#privacy-overlay')) return false;
+    dismissModal();
+    return true;
+  };
+
   function confirmAction(title, message, confirmText, onConfirm, danger) {
-    openModal({ title, body: '<p class="muted" style="white-space:pre-line">' + esc(message) + '</p>', saveText: confirmText || 'Confirmar', danger: Boolean(danger), onSave: async () => {
+    openModal({ title, body: '<p class="muted pre-line">' + esc(message) + '</p>', saveText: confirmText || 'Confirmar', danger: Boolean(danger), onSave: async () => {
       const previous = JSON.parse(JSON.stringify(data));
       const result = await onConfirm();
       if (result === false) return false;
@@ -1957,10 +1944,11 @@
 
   function changesFromForm(original, current, payload) {
     const changes = {};
+    const comparable = value => typeof value === 'string' ? value.trim() : Array.isArray(value) ? JSON.stringify(value) : value;
     for (const [key, value] of Object.entries(payload)) {
-      const before = typeof original[key] === 'string' ? original[key].trim() : original[key];
-      const latest = typeof current[key] === 'string' ? current[key].trim() : current[key];
-      if (value === before || value === latest) continue;
+      const before = comparable(original[key]);
+      const latest = comparable(current[key]);
+      if (comparable(value) === before || comparable(value) === latest) continue;
       if (before !== latest) {
         toast('Este registro cambió en otro dispositivo. Vuelve a abrirlo para revisar la última versión.', 'warn');
         return null;
@@ -2387,7 +2375,7 @@
             delete j.pausa_desde;
             delete j.pausa_epoch;
           }
-          if (extrasChanged) { j.pagado_extras = false; j.fecha_pago_extras = ''; delete j.reparto_extras; }
+          if (extrasChanged) { j.pagado_extras = false; j.fecha_pago_extras = ''; delete j.reparto_extras; delete j.horas_compensadas; delete j.fecha_compensacion; }
         } else data.jornadas.push({ id: uid(), pagado_extras: false, fecha_pago_extras: '', creado: new Date().toISOString(), ...payload, auto: false, backfill: false });
         const finish = saved => {
           if (saved) {
@@ -2424,7 +2412,7 @@
       $('#calc-hours').click();
     });
     const fields = { entrada: 'f-entrada', salida: 'f-salida', descanso_minutos: 'f-pausa', horas_normales: 'f-normales', horas_extra: 'f-extra', notas: 'f-notas', estado: 'f-estado' };
-    if (item.historial?.length) $('[data-history-index]').forEach(button => button.addEventListener('click', () => {
+    if (item.historial?.length) $$('[data-history-index]').forEach(button => button.addEventListener('click', () => {
       const entry = item.historial[item.historial.length - 1 - Number(button.dataset.historyIndex)];
       if (!entry) return;
       for (const [field, id] of Object.entries(fields)) if (Object.prototype.hasOwnProperty.call(entry.campos, field)) $('#' + id).value = entry.campos[field];
@@ -2453,7 +2441,7 @@
     const j = data.jornadas.find((x) => String(x.id) === String(id)); if (!j) return;
     openModal({
       title: 'Añadir horas extra', saveText: 'Añadir',
-      body: '<div class="card" style="padding:12px;margin-bottom:14px;background:rgba(0,0,0,.2)"><p class="small muted" style="margin:0 0 2px">Jornada</p><strong>' + esc(fmtDate(j.fecha)) + '</strong><p class="small muted" style="margin:4px 0 0">Actualmente: <b style="color:var(--brand)">' + fmtHours(j.horas_extra) + '</b> (normales ' + fmtHours(j.horas_normales) + ')</p></div><label class="field"><span>Horas a añadir</span><input class="input mono" id="x-hours" type="text" inputmode="decimal" placeholder="1,5"></label><label class="field"><span>Motivo (opcional)</span><input class="input" id="x-note" maxlength="120"></label>',
+      body: '<div class="card note-card"><p class="small muted mb2">Jornada</p><strong>' + esc(fmtDate(j.fecha)) + '</strong><p class="small muted mt4">Actualmente: <b class="brand-text">' + fmtHours(j.horas_extra) + '</b> (normales ' + fmtHours(j.horas_normales) + ')</p></div><label class="field"><span>Horas a añadir</span><input class="input mono" id="x-hours" type="text" inputmode="decimal" placeholder="1,5"></label><label class="field"><span>Motivo (opcional)</span><input class="input" id="x-note" maxlength="120"></label>',
       onSave: () => {
         const j = editableRecord('jornadas', id);
         if (!j) return false;
@@ -2509,14 +2497,22 @@
     if (id && !existing) return;
     const item = existing || { fecha: selectedDate || dateKey(new Date()), tipo: 'vacaciones', concepto: '', notas: '' };
     const group = existing ? String(existing.grupo || existing.id) : uid();
+    const groupDatesArr = existing ? data.ausencias.filter((row) => String(row.grupo || row.id) === group).map((row) => row.fecha).sort() : [];
+    const groupDates = groupDatesArr.join(',');
+    const fromDefault = existing ? groupDatesArr[0] : item.fecha;
+    const toDefault = existing ? groupDatesArr[groupDatesArr.length - 1] : item.fecha;
     openModal({
       title: existing ? 'Editar incidencia' : 'Añadir al calendario',
-      body: '<div class="form-grid"><label class="field"><span>Desde</span><input class="input" id="c-desde" type="date" value="' + esc(item.fecha) + '"></label><label class="field"><span>Hasta</span><input class="input" id="c-hasta" type="date" value="' + esc(item.fecha) + '"></label><label class="field"><span>Tipo</span><select class="input" id="c-tipo"><option value="descanso"' + (item.tipo === 'descanso' ? ' selected' : '') + '>Descanso</option><option value="vacaciones"' + (item.tipo === 'vacaciones' ? ' selected' : '') + '>Vacaciones</option><option value="baja"' + (item.tipo === 'baja' ? ' selected' : '') + '>Baja</option><option value="festivo"' + (item.tipo === 'festivo' ? ' selected' : '') + '>Festivo</option><option value="otro"' + (item.tipo === 'otro' ? ' selected' : '') + '>Otra incidencia</option></select></label></div><label class="field"><span>Nombre o motivo</span><input class="input" id="c-concepto" maxlength="80" value="' + esc(item.concepto) + '" placeholder="Opcional"></label><label class="field"><span>Notas</span><textarea class="input" id="c-notas" rows="2" maxlength="240">' + esc(item.notas) + '</textarea></label><p class="hint">La incidencia se guarda como anotación. No altera jornadas ya registradas ni calcula importes de vacaciones o bajas.</p>',
+      body: '<div class="form-grid"><label class="field"><span>Desde</span><input class="input" id="c-desde" type="date" value="' + esc(fromDefault) + '"></label><label class="field"><span>Hasta</span><input class="input" id="c-hasta" type="date" value="' + esc(toDefault) + '"></label><label class="field"><span>Tipo</span><select class="input" id="c-tipo"><option value="descanso"' + (item.tipo === 'descanso' ? ' selected' : '') + '>Descanso</option><option value="vacaciones"' + (item.tipo === 'vacaciones' ? ' selected' : '') + '>Vacaciones</option><option value="baja"' + (item.tipo === 'baja' ? ' selected' : '') + '>Baja</option><option value="festivo"' + (item.tipo === 'festivo' ? ' selected' : '') + '>Festivo</option><option value="otro"' + (item.tipo === 'otro' ? ' selected' : '') + '>Otra incidencia</option></select></label></div><label class="field"><span>Nombre o motivo</span><input class="input" id="c-concepto" maxlength="80" value="' + esc(item.concepto) + '" placeholder="Opcional"></label><label class="field"><span>Notas</span><textarea class="input" id="c-notas" rows="2" maxlength="240">' + esc(item.notas) + '</textarea></label><p class="hint">La incidencia se guarda como anotación. No altera jornadas ya registradas ni calcula importes de vacaciones o bajas.</p>',
       onSave: () => {
         const from = $('#c-desde').value; const to = $('#c-hasta').value; const tipo = $('#c-tipo').value;
         const current = existing ? editableRecord('ausencias', id) : null;
         if (existing && !current) return false;
         if (current && ['fecha', 'grupo', 'tipo', 'concepto', 'notas'].some((key) => current[key] !== existing[key])) {
+          toast('La incidencia cambió en otro dispositivo. Vuelve a abrirla para revisar la última versión.', 'warn');
+          return false;
+        }
+        if (existing && data.ausencias.filter((row) => String(row.grupo || row.id) === group).map((row) => row.fecha).sort().join(',') !== groupDates) {
           toast('La incidencia cambió en otro dispositivo. Vuelve a abrirla para revisar la última versión.', 'warn');
           return false;
         }
@@ -2684,7 +2680,7 @@
       { label: 'Horas extra sin pagar', detail: fmtHours(extraHours) + ' · tarifas aplicadas por fecha', value: extraTotal },
       { label: 'Viajes sin cobrar', detail: pendingTrips.length === 1 ? '1 viaje' : pendingTrips.length + ' viajes', value: tripTotal }
     ];
-    openModal({ title: 'Composición de lo pendiente', hideSave: true, body: '<div class="detail-list">' + rows.map((r) => '<div class="detail-row"><div><span>' + esc(r.label) + '</span><small>' + esc(r.detail) + '</small></div><b>' + fmtMoney(r.value) + '</b></div>').join('') + '<div class="detail-row total"><div><span>Total a cobrar</span></div><b>' + fmtMoney(total) + '</b></div></div><p class="hint" style="margin:8px 0 0">Para reducirlo: confirma nóminas, marca extras pagadas y viajes cobrados.</p>' });
+    openModal({ title: 'Composición de lo pendiente', hideSave: true, body: '<div class="detail-list">' + rows.map((r) => '<div class="detail-row"><div><span>' + esc(r.label) + '</span><small>' + esc(r.detail) + '</small></div><b>' + fmtMoney(r.value) + '</b></div>').join('') + '<div class="detail-row total"><div><span>Total a cobrar</span></div><b>' + fmtMoney(total) + '</b></div></div><p class="hint mt8">Para reducirlo: confirma nóminas, marca extras pagadas y viajes cobrados.</p>' });
   }
 
   let nativeSaveSequence = 0;
@@ -3025,7 +3021,7 @@
   document.addEventListener('click', (event) => {
     const el = event.target.closest('[data-action]'); if (!el) return;
     const action = el.dataset.action; const id = el.dataset.id;
-    if (action === 'tab') { showTab(el.dataset.tab); return; } if (action === 'close-modal') { closeModal(); return; }
+    if (action === 'tab') { showTab(el.dataset.tab); return; } if (action === 'close-modal') { if (el.classList.contains('modal-backdrop')) dismissModal(); else closeModal(); return; }
     switch (action) {
       case 'clock-in': clockIn(); break;
       case 'live-pause': toggleLivePause(); break;
@@ -3093,7 +3089,7 @@
       case 'export-project-hours': {
         const project = $('#jornadas-project').value.trim().toLocaleLowerCase('es');
         const rows = [['Fecha', 'Empresa, obra o proyecto', 'Horas']];
-        for (const shift of visibleJornadas()) {
+        for (const shift of window.IVORY37UIRenderer.visibleJornadas(data, ui, hoursToBill)) {
           for (const allocation of shift.proyectos || []) {
             if (!project || allocation.nombre.toLocaleLowerCase('es').includes(project)) rows.push([shift.fecha, allocation.nombre, fmtInput(allocation.horas)]);
           }
@@ -3151,7 +3147,7 @@
       case 'request-exact-reminders': requestExactReminders(); break;
       case 'settings-jump': { const target = el.dataset.target ? document.querySelector(el.dataset.target) : null; setSectionOpen(target?.closest('.collapsible'), true); if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
       case 'open-profile': { showTab('ajustes'); setTimeout(() => { const field = $('#cfg-user-name'); if (field) { field.focus(); if (field.scrollIntoView) field.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 120); break; }
-      case 'open-schedule': { showTab('ajustes'); setTimeout(() => { const field = $('#cfg-schedule'); if (field) { field.focus(); if (field.scrollIntoView) field.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 120); break; }
+      case 'open-schedule': { showTab('ajustes'); setTimeout(() => { const field = $('#cfg-schedule'); if (field) { setSectionOpen(field.closest('.collapsible'), true); field.focus(); if (field.scrollIntoView) field.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 120); break; }
       case 'setup-dismiss': { setSetting('setup_dismissed', '1'); persist('Ocultos'); break; }
       case 'setup-show': { setSetting('setup_dismissed', ''); persist('Activados'); break; }
       case 'logo-bg': { setSetting('logo_bg', el.dataset.bg === 'dark' ? 'dark' : 'light'); applyBranding(); renderLogoPreview(); persist('Logo actualizado'); break; }
@@ -3162,7 +3158,7 @@
       case 'confirm-all': { const provisional = data.jornadas.filter((j) => j.estado === 'provisional'); if (!provisional.length) { toast('No hay provisionales.', 'info'); break; } confirmAction('Confirmar provisionales', 'Se marcarán ' + provisional.length + ' como confirmadas; sus horas pasarán a los cálculos de nómina y cobro.', 'Confirmar ' + provisional.length, () => { provisional.forEach((j) => { j.estado = 'confirmado'; if (!/\[confirmado\]/i.test(j.notas)) j.notas = ('[CONFIRMADO] ' + (j.notas || '')).trim(); }); persist(provisional.length + (provisional.length === 1 ? ' jornada confirmada' : ' jornadas confirmadas')); }); break; }
       case 'reset-logo': { setSetting('custom_logo', ''); setSetting('logo_ratio', ''); applyBranding(); renderLogoPreview(); persist('Logo personalizado eliminado'); break; }
       case 'restore-internal-backup': restoreInternalBackup(); break;
-      case 'reset': { confirmAction('Borrar todos los datos', 'Se eliminarán jornadas, calendario, viajes, pagos y ajustes.', 'Borrar todo', () => { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_backup'); localStorage.removeItem(KEY + '_backup_date'); localStorage.removeItem(NOTIF_KEY); } catch (err) {} loadError = false; data = normalize({}); applyBranding(); renderAjustes(); persist('Datos borrados'); showTab('dashboard'); }, true); break; }
+      case 'reset': { confirmAction('Borrar todos los datos', 'Se eliminarán jornadas, calendario, viajes, pagos y ajustes.', 'Borrar todo', () => { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_backup'); localStorage.removeItem(KEY + '_backup_date'); localStorage.removeItem(NOTIF_KEY); localStorage.removeItem(KEY + '_recovery'); const drafts = shiftDraftStorage(); for (let i = drafts.length - 1; i >= 0; i--) { const k = drafts.key(i); if (k && k.startsWith(KEY + '_shift_draft_')) drafts.removeItem(k); } } catch (err) {} loadError = false; data = normalize({}); applyBranding(); renderAjustes(); persist('Datos borrados'); showTab('dashboard'); }, true); break; }
       default: break;
     }
   });
@@ -3211,7 +3207,7 @@
   if (modalSaveBtn) modalSaveBtn.addEventListener('click', async () => {
     if (!modalSave || modalSaveBtn.disabled) return;
     const save = modalSave; modalSaveBtn.disabled = true;
-    try { const result = await save(); if (result !== false && modalSave === save) closeModal(); }
+    try { const result = await save(); if (modalSave === save) { if (result === false) modalDirty = true; else closeModal(); } }
     catch (error) { toast('No se pudo guardar: ' + error.message, 'error'); }
     finally { modalSaveBtn.disabled = false; }
   });
@@ -3264,7 +3260,7 @@
 
   document.addEventListener('keydown', (event) => {
     const modal = $('#modal'); if (!modal || modal.hidden) return;
-    if (event.key === 'Escape') { event.preventDefault(); closeModal(); return; }
+    if (event.key === 'Escape') { event.preventDefault(); dismissModal(); return; }
     if (event.key !== 'Tab') return;
     const focusable = $$('button, input, select, textarea, [href]', modal).filter((el) => !el.hidden && !el.disabled && el.offsetParent !== null);
     if (!focusable.length) { event.preventDefault(); $('.modal-panel')?.focus(); return; }
@@ -3276,7 +3272,14 @@
   $('#weekly-shifts')?.closest('details').addEventListener('toggle', renderWeeklyShifts);
   window.addEventListener('storage', (event) => { if (event.key !== KEY) return; data = loadData(); applyBranding(); probeLogoRatio(); renderAll(); renderAjustes(); toast('Datos sincronizados.', 'info'); });
   window.addEventListener('ivory37:sync-conflicts', renderSyncConflicts);
-  window.addEventListener('ivory37:sync-acknowledged', () => { if (!demoMode && data && ui.tab === 'jornadas') renderJornadas(); });
+  let syncErrorShown = false;
+  window.addEventListener('ivory37:sync-error', (event) => {
+    // Se reintenta cada 30 s: avisa una vez por caída, hasta que vuelva a sincronizar.
+    if (syncErrorShown) return;
+    syncErrorShown = true;
+    toast(event.detail?.message || 'No se pudo sincronizar.', 'error');
+  });
+  window.addEventListener('ivory37:sync-acknowledged', () => { syncErrorShown = false; if (!demoMode && data && ui.tab === 'jornadas') renderJornadas(); });
 
   function processImage(file, maxSize, callback) {
     if (!file || !file.type || file.type.indexOf('image/') !== 0) { toast('Debe ser una imagen.', 'error'); return; }

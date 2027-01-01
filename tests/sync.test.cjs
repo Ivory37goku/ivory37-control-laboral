@@ -69,6 +69,10 @@ test('offline installments reconcile by ID and competing edits retain unrelated 
   const deletion = mergeData(data([]), data([row('existing', 50), row('pc', 200)]), meta, meta, base);
   assert.equal(deletion.data.pagos[0].abonos.map(part => part.id).join(','), 'pc');
   assert.equal(deletion.conflicts.length, 0);
+  const overpaid = mergeData(data([row('existing', 50), row('mobile', 600)]), data([row('existing', 50), row('pc', 700)]), meta, meta, base);
+  assert.equal(overpaid.data.pagos[0].abonos.map(part => part.id).join(','), 'existing,mobile', 'receipts above the payroll amount are not added up');
+  assert.equal(overpaid.conflicts.length, 1);
+  assert.equal(overpaid.conflicts[0].alternate.abonos.map(part => part.id).join(','), 'existing,pc');
 });
 
 test('field-by-field resolution preserves the selected mix and refuses to overwrite a newer edit', () => {

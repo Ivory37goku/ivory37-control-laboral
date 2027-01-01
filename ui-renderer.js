@@ -20,8 +20,8 @@
     const month = monthEl ? monthEl.value : '';
     if (month) list = list.filter(j => j.fecha.startsWith(month));
     const projectEl = document.getElementById('jornadas-project');
-    const project = projectEl ? projectEl.value.trim().toLowerCase() : '';
-    if (project) list = list.filter(j => j.proyectos?.some(row => row.nombre.toLocaleLowerCase().includes(project)));
+    const project = projectEl ? projectEl.value.trim().toLocaleLowerCase('es') : '';
+    if (project) list = list.filter(j => j.proyectos?.some(row => row.nombre.toLocaleLowerCase('es').includes(project)));
     const q = (ui.query || '').trim().toLowerCase();
     if (q) list = list.filter((j) => (j.fecha + ' ' + j.notas + ' ' + j.estado).toLowerCase().indexOf(q) !== -1);
     return list;
@@ -63,7 +63,7 @@
         const weekday = date.toLocaleDateString('es-ES', { weekday: 'long' });
         const clock = j.entrada && j.salida ? esc(j.entrada + ' – ' + j.salida) : (j.entrada ? esc(j.entrada + ' – …') : 'Sin fichaje');
         const net = j.entrada && !j.salida ? 'En curso' : fmtHours(j.horas_normales + j.horas_extra) + ' netas';
-        return '<article class="card day-card"><div class="top"><div><div class="day-date">' + esc(day) + '</div><div class="day-week">' + esc(weekday) + '</div></div>' + badgeFor(j) + '</div><div class="day-hours"><span class="mono">' + clock + '</span><strong>' + esc(net) + '</strong></div>' + shiftDetailsMarkup(j) + '<div class="day-actions" style="margin-top:10px"><button class="btn ghost sm" type="button" data-action="add-extra" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-plus"></use></svg> Extra</button><button class="btn ghost sm" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-pen"></use></svg> Editar</button></div></article>';
+        return '<article class="card day-card"><div class="top"><div><div class="day-date">' + esc(day) + '</div><div class="day-week">' + esc(weekday) + '</div></div>' + badgeFor(j) + '</div><div class="day-hours"><span class="mono">' + clock + '</span><strong>' + esc(net) + '</strong></div>' + shiftDetailsMarkup(j) + '<div class="day-actions day-actions-mt"><button class="btn ghost sm" type="button" data-action="add-extra" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-plus"></use></svg> Extra</button><button class="btn ghost sm" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '"><svg class="i"><use href="#i-pen"></use></svg> Editar</button></div></article>';
       }).join('');
     }
 
@@ -71,7 +71,7 @@
       rows.innerHTML = shown.map((j) => {
         const date = new Date(j.fecha + 'T12:00:00');
         const clock = j.entrada && j.salida ? esc(j.entrada + ' – ' + j.salida) : (j.entrada ? esc(j.entrada + ' – …') : '<span class="muted">Sin fichaje</span>');
-        return '<tr><td><div class="t-date">' + esc(date.toLocaleDateString('es-ES')) + '</div><div class="t-week">' + esc(date.toLocaleDateString('es-ES', { weekday: 'short' })) + '</div></td><td class="mono">' + clock + shiftDetailsMarkup(j) + '</td><td class="t-num">' + (j.entrada && !j.salida ? 'En curso' : hoursFmt.format(j.horas_normales + j.horas_extra)) + '</td><td class="t-num" style="color:' + (j.horas_extra > 0 ? 'var(--brand)' : 'var(--muted)') + '">' + (j.horas_extra > 0 ? '+' + hoursFmt.format(j.horas_extra) : '—') + '</td><td>' + badgeFor(j) + '</td><td><div class="t-actions"><button class="icon-btn" type="button" data-action="add-extra" data-id="' + esc(j.id) + '" aria-label="Añadir extra"><svg class="i"><use href="#i-plus"></use></svg></button><button class="icon-btn" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button></div></td></tr>';
+        return '<tr><td><div class="t-date">' + esc(date.toLocaleDateString('es-ES')) + '</div><div class="t-week">' + esc(date.toLocaleDateString('es-ES', { weekday: 'short' })) + '</div></td><td class="mono">' + clock + shiftDetailsMarkup(j) + '</td><td class="t-num">' + (j.entrada && !j.salida ? 'En curso' : hoursFmt.format(j.horas_normales + j.horas_extra)) + '</td><td class="t-num ' + (j.horas_extra > 0 ? 'x-pos' : 'x-neg') + '">' + (j.horas_extra > 0 ? '+' + hoursFmt.format(j.horas_extra) : '—') + '</td><td>' + badgeFor(j) + '</td><td><div class="t-actions"><button class="icon-btn" type="button" data-action="add-extra" data-id="' + esc(j.id) + '" aria-label="Añadir extra"><svg class="i"><use href="#i-plus"></use></svg></button><button class="icon-btn" type="button" data-action="edit-jornada" data-id="' + esc(j.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button></div></td></tr>';
       }).join('');
     }
 
@@ -108,26 +108,9 @@
     }).join('');
   }
 
-  function renderPayrolls(products, esc, fmtMonth, fmtHours, fmtMoney, paidPayroll, round2) {
-    const box = document.getElementById('payroll-list');
-    if (!box) return;
-    if (!products.length) {
-      box.innerHTML = '<div class="empty" style="padding:22px"><strong>Sin nóminas</strong>Se generan al añadir jornadas.</div>';
-      return;
-    }
-    box.innerHTML = products.map((p) => {
-      const ok = p.confirmado;
-      const meta = [fmtMonth(p.mes_key || p.fecha.slice(0, 7))];
-      if (p.dias_laborables) meta.push(p.dias_laborables + ' días');
-      if (p.horas_normales_mes) meta.push(fmtHours(p.horas_normales_mes));
-      return '<div class="row payroll-record" style="--edge:' + (ok ? 'var(--ok)' : 'var(--warn)') + '"><div class="main"><p class="title">' + esc(p.concepto) + '</p><p class="sub">' + esc(meta.join(' · ')) + ' <span class="badge ' + (p.tipo === 'nomina_auto' ? 'info' : 'muted') + '">' + (p.tipo === 'nomina_auto' ? 'Auto' : 'Manual') + '</span></p><details class="record-details"><summary><span>Previsto <b>' + fmtMoney(p.importe) + '</b></span><span>Cobrado <b>' + fmtMoney(paidPayroll(p)) + '</b></span><span>Pendiente <b>' + fmtMoney(round2(p.importe - paidPayroll(p))) + '</b></span></summary></details></div><div class="row-actions"><button class="btn ghost sm" type="button" data-action="' + (ok ? 'unconfirm-payroll' : 'confirm-payroll') + '" data-id="' + esc(p.id) + '">' + (ok ? 'Deshacer' : p.abonos?.length ? 'Ver abonos' : 'Confirmar') + '</button>' + (!ok && p.tipo === 'nomina_auto' && !p.abonos?.length ? '<button class="btn ghost sm" type="button" data-action="partial-payroll" data-id="' + esc(p.id) + '">Abono</button>' : '') + '<button class="btn ghost sm" type="button" data-action="receipt-payroll" data-id="' + esc(p.id) + '">Justificante</button><button class="icon-btn" type="button" data-action="edit-payroll" data-id="' + esc(p.id) + '" aria-label="Editar"><svg class="i"><use href="#i-pen"></use></svg></button><button class="icon-btn bad" type="button" data-action="delete-payroll" data-id="' + esc(p.id) + '" aria-label="Eliminar"><svg class="i"><use href="#i-trash"></use></svg></button></div></div>';
-    }).join('');
-  }
-
   root.IVORY37UIRenderer = {
     renderJornadas,
     renderTrips,
-    renderPayrolls,
     visibleJornadas,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

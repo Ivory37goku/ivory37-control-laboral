@@ -564,7 +564,10 @@
     inFlight = performSync({ quiet: quiet })
       .catch(function (error) {
         console.error('Sincronización IVORY37:', error);
-        showStatus(navigator.onLine === false ? 'Sin conexión · cambios guardados localmente; se reintentarán al volver internet.' : 'No se pudo sincronizar. ' + (error.message || 'Comprueba la conexión y pulsa «Sincronizar ahora».'), 'error');
+        var offline = navigator.onLine === false;
+        var msg = offline ? 'Sin conexión · cambios guardados localmente; se reintentarán al volver internet.' : 'No se pudo sincronizar. ' + (error.message || 'Comprueba la conexión y pulsa «Sincronizar ahora».');
+        showStatus(msg, 'error');
+        if (!offline && session && session.user) window.dispatchEvent(new CustomEvent('ivory37:sync-error', { detail: { message: msg } }));
       })
       .finally(function () {
         inFlight = null;

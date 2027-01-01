@@ -214,6 +214,20 @@ h2{margin:0;font-size:16px;letter-spacing:-.01em}
 .t-date{font-weight:700;white-space:nowrap}
 .t-week{font-size:12px;color:var(--muted);text-transform:capitalize}
 .t-num{font-family:var(--mono);text-align:center;white-space:nowrap}
+.t-num.x-pos{color:var(--brand)}
+.t-num.x-neg{color:var(--muted)}
+.edge-ok{--edge:var(--ok)}
+.edge-warn{--edge:var(--warn)}
+.edge-bad{--edge:var(--bad)}
+.day-actions-mt{margin-top:10px}
+.brand-text{color:var(--brand)}
+.pre-line{white-space:pre-line}
+.note-card{padding:12px;margin-bottom:14px;background:rgba(0,0,0,.2)}
+.pin-box{width:min(100%,360px)}
+.mz{margin:0}
+.mt8{margin:8px 0 0}
+.mt4{margin:4px 0 0}
+.mb2{margin:0 0 2px}
 .t-actions{display:flex;gap:6px;justify-content:flex-end}
 
 .empty{padding:34px 18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);background:rgba(255,255,255,.015)}
