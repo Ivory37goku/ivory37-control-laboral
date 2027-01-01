@@ -3275,19 +3275,19 @@
   window.addEventListener('storage', (event) => { if (event.key !== KEY) return; data = loadData(); applyBranding(); probeLogoRatio(); renderAll(); renderAjustes(); toast('Datos sincronizados.', 'info'); });
   window.addEventListener('ivory37:sync-conflicts', renderSyncConflicts);
   let syncErrorShown = false;
+  let syncErrorTimer;
   window.addEventListener('ivory37:sync-error', (event) => {
     // Se reintenta cada 30 s: avisa una vez por caída, hasta que vuelva a sincronizar.
     if (syncErrorShown) return;
     syncErrorShown = true;
     const show = () => {
-      if (!syncErrorShown) return;
       // No tapa el error del formulario abierto: espera a que se cierre.
-      if (!$('#modal').hidden) { setTimeout(show, 1000); return; }
+      if (!$('#modal').hidden) { syncErrorTimer = setTimeout(show, 1000); return; }
       toast(event.detail?.message || 'No se pudo sincronizar.', 'error');
     };
     show();
   });
-  window.addEventListener('ivory37:sync-acknowledged', () => { syncErrorShown = false; if (!demoMode && data && ui.tab === 'jornadas') renderJornadas(); });
+  window.addEventListener('ivory37:sync-acknowledged', () => { syncErrorShown = false; clearTimeout(syncErrorTimer); if (!demoMode && data && ui.tab === 'jornadas') renderJornadas(); });
 
   function processImage(file, maxSize, callback) {
     if (!file || !file.type || file.type.indexOf('image/') !== 0) { toast('Debe ser una imagen.', 'error'); return; }

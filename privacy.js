@@ -4,6 +4,9 @@
   if (new URLSearchParams(location.search).get('demo') === '1') return;
   const storage = window.IVORY37Storage;
   const key = 'ivory37_local_lock_v1';
+  // En localStorage y aparte del PIN: se guarda al instante y lo comparten todas las pestañas.
+  const attemptsKey = 'ivory37_local_lock_attempts_v1';
+  const attempts = () => { try { return JSON.parse(localStorage.getItem(attemptsKey)) || {}; } catch (_) { return {}; } };
   let totalFailed = 0;
   const maxTotalAttempts = 20;
   let hiddenAt = 0;
@@ -28,21 +31,17 @@
     document.getElementById('privacy-unlock').onclick = async () => {
       const status = document.getElementById('privacy-error'); const input = document.getElementById('privacy-pin'); const pin = input.value; input.value = '';
       const current = config();
-      const wait = (current?.blockedUntil || 0) - Date.now();
+      const wait = (attempts().blockedUntil || 0) - Date.now();
       // El tope de 30 s evita un bloqueo largo si cambia la hora del dispositivo.
       if (wait > 0 && wait <= 30000) { status.textContent = 'Espera 30 segundos antes de reintentar.'; return; }
       if (totalFailed >= maxTotalAttempts) { status.textContent = 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.'; return; }
       if (!current || await derive(pin, current.salt) !== current.hash) {
         totalFailed++;
-        if (current) {
-          // Se guarda para que cerrar y abrir la app no reinicie la espera.
-          const latest = config() || current;
-          const failed = (latest.failed || 0) + 1;
-          storage.setItem(key, JSON.stringify({ ...latest, failed: failed % 5, blockedUntil: failed >= 5 ? Date.now() + 30000 : latest.blockedUntil || 0 }));
-        }
+        const previous = attempts(); const failed = (previous.failed || 0) + 1;
+        try { localStorage.setItem(attemptsKey, JSON.stringify({ failed: failed % 5, blockedUntil: failed >= 5 ? Date.now() + 30000 : previous.blockedUntil || 0 })); } catch (_) { /* Sigue el límite de esta sesión. */ }
         status.textContent = totalFailed >= maxTotalAttempts ? 'Límite de intentos alcanzado. Cierra y vuelve a abrir la app para continuar.' : 'PIN incorrecto. Intentos restantes: ' + (maxTotalAttempts - totalFailed) + '.'; return;
       }
-      if (current.failed || current.blockedUntil) storage.setItem(key, JSON.stringify({ salt: current.salt, hash: current.hash }));
+      localStorage.removeItem(attemptsKey);
       locked = false; overlay.remove();
       for (const child of document.body.children) child.inert = false;
     };

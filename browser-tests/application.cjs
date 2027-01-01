@@ -518,26 +518,29 @@ test('the PIN delay survives reopening the app and a correct PIN clears it', asy
     await attempt('000000');
     await page.getByText('Intentos restantes: ' + left + '.', { exact: false }).waitFor();
   }
-  await page.evaluate(async () => {
+  await page.evaluate(() => {
     // Una comprobación que ya estaba en curso no debe anular la espera.
-    const key = 'ivory37_local_lock_v1';
-    const saved = JSON.parse(window.IVORY37Storage.getItem(key));
-    window.IVORY37Storage.setItem(key, JSON.stringify({ ...saved, failed: 4, blockedUntil: 0 }));
+    localStorage.setItem('ivory37_local_lock_attempts_v1', JSON.stringify({ failed: 4, blockedUntil: 0 }));
     for (let i = 0; i < 2; i++) {
       document.querySelector('#privacy-pin').value = '000000';
       document.querySelector('#privacy-unlock').click();
     }
   });
   await page.getByText('Intentos restantes: 13.', { exact: false }).waitFor();
-  await page.evaluate(() => window.IVORY37Storage.flush());
   await page.reload();
   await attempt('123456');
   await page.getByText('Espera 30 segundos', { exact: false }).waitFor();
   await page.clock.setFixedTime(new Date(Date.now() + 31000));
   await attempt('123456');
   await page.locator('#privacy-overlay').waitFor({ state: 'detached' });
-  const saved = await page.evaluate(() => Object.keys(JSON.parse(window.IVORY37Storage.getItem('ivory37_local_lock_v1'))));
-  assert.deepEqual(saved.sort(), ['hash', 'salt']);
+  assert.equal(await page.evaluate(() => localStorage.getItem('ivory37_local_lock_attempts_v1')), null);
+  // Un fallo no reescribe el PIN: otra pestaña podría haberlo cambiado.
+  const pin = () => page.evaluate(() => window.IVORY37Storage.getItem('ivory37_local_lock_v1'));
+  const saved = await pin();
+  await page.reload();
+  await attempt('000000');
+  await page.getByText('Intentos restantes: 19.', { exact: false }).waitFor();
+  assert.equal(await pin(), saved);
 });
 
 test('a shift with history can be calculated, restored and is not lost after a failed save', async t => {

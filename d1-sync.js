@@ -424,6 +424,7 @@
       method: change ? 'POST' : 'GET', headers: headers, body: change && JSON.stringify(change)
     });
     assertSyncOwner(userId);
+    var sessionExpired = false;
     if (response.status === 401) {
       await client.auth.signOut();
       if (session?.user.id === userId) {
@@ -431,13 +432,14 @@
         session = null;
         remoteRowCache = undefined;
         showUser('');
+        sessionExpired = true;
       }
     }
     if (response.status === 409) return { conflict: true };
-    var result = await response.json();
+    var result = await response.json().catch(function (error) { if (sessionExpired) return {}; throw error; });
     if (!response.ok) {
       var failure = new Error(result.error || 'D1 no pudo sincronizar los datos.');
-      failure.sessionExpired = response.status === 401;
+      failure.sessionExpired = sessionExpired;
       throw failure;
     }
     return result;
